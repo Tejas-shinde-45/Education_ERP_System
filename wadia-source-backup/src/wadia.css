@@ -1,0 +1,91 @@
+:root {
+  --wadia-crest-blue: #4eb2fd;
+  --wadia-yellow: #fecc00;
+}
+
+@media screen {
+  .wadia-sidebar-crest {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    object-fit: contain;
+  }
+
+  .sidebar { overflow: auto; scrollbar-width: none; }
+  .sidebar .academic-nav { flex: 0 0 auto; overflow: visible; }
+  .sidebar .brand-lockup { flex-shrink: 0; }
+
+  .nav-link.active { border-radius: 10px; }
+
+  [data-theme="wadia-blue"] {
+    --border: #c4dcef;
+    --muted: #375c7a;
+  }
+
+  [data-theme="wadia-blue"] .sidebar {
+    background-image: linear-gradient(155deg, #092c50, #0c4777);
+  }
+
+  [data-theme="wadia-blue"] .sidebar .term-progress span { background: var(--wadia-yellow); }
+  [data-theme="wadia-blue"] .nav-link.active { background: var(--wadia-yellow); color: #10243f; }
+  [data-theme="wadia-blue"] .nav-link.active::before { content: none; }
+
+  [data-theme="wadia-blue"] .main-shell {
+    background-color: #f2f8fe;
+    background-image: linear-gradient(155deg, #4eb2fd14, #fff 66%, #fecc0010);
+  }
+
+  [data-theme="wadia-blue"] .topbar { border-bottom-color: #a8d2f1; }
+
+  [data-theme="wadia-blue"] .button-primary {
+    background: var(--wadia-crest-blue);
+    color: #0a2b48;
+  }
+
+  [data-theme="wadia-blue"] .nav-link.active > svg { color: currentColor; }
+  [data-theme="wadia-blue"] .button-primary:hover { background: #75c4ff; color: #0a2b48; }
+  [data-theme="wadia-blue"] .button-outline { border-color: #9bc9ee; }
+  [data-theme="wadia-blue"] .table-wrap th { background: #e5f4ff; }
+  [data-theme="wadia-blue"] :is(.panel, .metric-card, .table-wrap) { border-radius: 12px; }
+  [data-theme="wadia-blue"] :focus-visible { outline: 2px solid #1273b9; outline-offset: 2px; }
+}
+
+.theme-settings fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.theme-settings legend { padding: 0; font-size: 19px; font-weight: 700; }
+.theme-settings p { margin: 6px 0 18px; }
+.theme-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px; max-width: 570px; }
+.theme-option { display: grid; grid-template-columns: auto 1fr; gap: 7px 9px; align-items: center; padding: 12px; border: 1px solid #bfd2e5; border-radius: 12px; cursor: pointer; }
+.theme-option:has(input:checked) { border-color: #176fc1; box-shadow: inset 0 0 0 1px #176fc1; }
+.theme-option input { grid-area: 2 / 1; margin: 0; accent-color: #176fc1; }
+.theme-option small { grid-column: 1 / -1; font-size: 14px; }
+.theme-preview { grid-column: 1 / -1; display: flex; align-items: end; gap: 6px; height: 48px; padding: 8px; background: #102c4b; border-radius: 7px; }
+.theme-preview i { height: 32px; width: 28px; border-radius: 5px; background: #fff; opacity: .8; }
+.theme-preview i:first-child { background: #3674ab; opacity: 1; }
+.theme-preview-wadia-blue { background: #0c4777; }
+.theme-preview-wadia-blue i:nth-child(2) { background: var(--wadia-crest-blue); opacity: 1; }
+.theme-preview-wadia-blue i:first-child { background: var(--wadia-yellow); }
+
+.wadia-print-letterhead { display: none; }
+
+@media print {
+  .wadia-print-letterhead {
+    display: grid;
+    grid-template-columns: 24mm minmax(0, 1fr) 24mm;
+    column-gap: 4mm;
+    align-items: center;
+    text-align: center;
+    margin: 0 0 6mm;
+    padding: 0 0 3mm;
+    border-bottom: 0.45mm solid #00a0e3;
+    break-inside: avoid;
+    break-after: avoid;
+    font: 10pt/1.3 Georgia, "Times New Roman", serif;
+    color: #192b43;
+  }
+
+  .wadia-print-letterhead img { display: block; width: 100%; height: auto; }
+  .wadia-print-letterhead strong { display: block; font-size: 19pt; font-weight: 600; }
+  .wadia-print-letterhead span { display: block; }
+  .wadia-print-society { font-size: 12pt; }
+  .wadia-print-accreditation { margin-top: 1mm; }
+}

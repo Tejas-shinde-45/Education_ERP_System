@@ -1,0 +1,128 @@
+.student-attendance-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.student-attendance-layout > * { min-width: 0; }
+.student-attendance-layout .table-wrap table { min-width: 360px; }
+.student-attendance-layout .table-wrap td { white-space: normal; }
+.student-attendance-records > .panel + .panel { margin-top: 16px; }
+
+.student-attendance-panel {
+  --attendance-series-0: var(--blue);
+  --attendance-series-1: #09877b;
+  --attendance-series-2: #6552b7;
+  --attendance-series-3: #a86118;
+  --attendance-series-4: #a44878;
+  --attendance-track: #dce6f0;
+}
+
+[data-theme="wadia-blue"] .student-attendance-panel {
+  --attendance-series-0: #1379bb;
+  --attendance-series-1: #b47a00;
+  --attendance-series-2: #3e9fdf;
+  --attendance-series-3: #0c4777;
+  --attendance-series-4: #dfad19;
+  --attendance-track: #dceaf5;
+}
+
+.student-attendance-panel [data-series="0"] { --attendance-color: var(--attendance-series-0); }
+.student-attendance-panel [data-series="1"] { --attendance-color: var(--attendance-series-1); }
+.student-attendance-panel [data-series="2"] { --attendance-color: var(--attendance-series-2); }
+.student-attendance-panel [data-series="3"] { --attendance-color: var(--attendance-series-3); }
+.student-attendance-panel [data-series="4"] { --attendance-color: var(--attendance-series-4); }
+
+.student-attendance-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.student-attendance-filters:empty { display: none; }
+.student-attendance-filters > * { max-width: 100%; min-width: 0; }
+.student-attendance-filters select { max-width: 100%; }
+
+.student-attendance-summary {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.student-attendance-chart {
+  position: relative;
+  width: min(100%, 236px);
+}
+
+.student-attendance-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.student-attendance-ring { cursor: pointer; }
+.student-attendance-ring circle { fill: none; }
+.attendance-ring-track { stroke: var(--attendance-track); pointer-events: stroke; }
+.attendance-ring-progress { stroke: var(--attendance-color); pointer-events: none; }
+.student-attendance-ring.is-muted { opacity: .42; }
+.student-attendance-ring.is-highlighted .attendance-ring-track {
+  stroke: color-mix(in srgb, var(--attendance-color) 22%, var(--panel));
+}
+.student-attendance-ring:focus-visible { outline: none; }
+.student-attendance-ring:focus-visible .attendance-ring-track { stroke: color-mix(in srgb, var(--attendance-color) 35%, var(--panel)); }
+
+.attendance-chart-value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--navy);
+  pointer-events: none;
+}
+
+.attendance-chart-value strong { font-size: 1.35rem; line-height: 1.1; }
+.attendance-chart-value small { font-size: .72rem; color: var(--muted); }
+.student-attendance-legend { display: grid; justify-items: center; gap: 5px; color: var(--muted); font-size: .85rem; text-align: center; }
+.student-attendance-legend strong { color: var(--navy); overflow-wrap: anywhere; }
+.student-attendance-legend span { display: flex; align-items: center; gap: 6px; }
+.student-attendance-legend i, .student-attendance-subjects button i {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--attendance-color, var(--attendance-series-0));
+}
+.student-attendance-legend i + i { background: var(--attendance-track); margin-left: 6px; }
+
+.student-attendance-subjects { list-style: none; padding: 0; margin: 0; }
+.student-attendance-subjects li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 10px;
+  padding: 10px 4px;
+  border-top: 1px solid var(--border);
+  color: var(--navy);
+  font-size: .84rem;
+}
+
+.student-attendance-subjects li.is-selected {
+  background: color-mix(in srgb, var(--attendance-color) 12%, var(--panel));
+}
+.student-attendance-subjects button {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  overflow-wrap: anywhere;
+  color: var(--blue);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font-weight: 700;
+}
+.student-attendance-subjects button:hover { text-decoration: underline; }
+.student-attendance-subjects small { grid-column: 1 / -1; display: grid; gap: 2px; color: var(--muted); }
+
+@media (max-width: 960px) {
+  .student-attendance-layout { grid-template-columns: minmax(0, 1fr); }
+  .student-attendance-panel { grid-row: 1; }
+}

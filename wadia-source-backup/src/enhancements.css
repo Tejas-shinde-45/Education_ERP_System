@@ -1,0 +1,32 @@
+.faculty-radial{height:135px;width:100%;margin-top:5px}
+.ratio-legend{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px}
+.ratio-legend>div{display:flex;align-items:center;gap:5px;font-size:13px;color:#68798d;min-width:0}
+.ratio-legend i{width:6px;height:6px;flex:none}
+.ratio-legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ratio-legend b{font-size:13px;color:#41566b}
+.workload-chart{height:145px;margin:10px -3px 0}
+.defaulter-summary{display:flex;align-items:center;gap:9px;background:#fbf8f5;border:1px solid #f0e7df;padding:7px 9px;margin-top:8px}
+.defaulter-donut{width:38px;height:38px;position:relative;flex:none}
+.defaulter-donut strong{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#a65e4e}
+.defaulter-summary>span{display:flex;flex-direction:column;gap:3px;flex:1}
+.defaulter-summary b{font-size:13px;color:#4e5968}
+.defaulter-summary small{font-size:13px;color:#8b929a}
+.defaulter-summary>em{font-style:normal;font-size:13px;color:#ad6959;white-space:nowrap}
+.passfail-mini{border-top:1px solid #eff2f5;margin-top:5px;padding-top:7px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.passfail-mini>span{grid-column:1/-1;font-size:13px;letter-spacing:.5px;font-weight:700;color:#8996a5}
+.passfail-mini>div{display:grid;grid-template-columns:35px 1fr 26px;align-items:center;gap:5px;font-size:13px;color:#7e8da0}
+.passfail-mini>div>i{height:5px;background:#f2e3df;display:block}
+.passfail-mini em{height:100%;display:block;background:#45a78f}
+.passfail-mini small{text-align:right;font-size:13px;color:#526a7e}
+@media(max-width:620px){.faculty-radial{height:125px}.workload-chart{height:155px}.defaulter-summary{gap:6px;padding:6px}.defaulter-summary>em{font-size:13px}}
+@page{size:landscape;margin:12mm}
+@media print{
+  .sidebar,.topbar,.page-footer,.data-tools,.heading-actions,.workspace-controls,.mobile-scrim,.toast,.workspace-toolbar>.button{display:none!important}
+  html,body,#root,.app-shell,.main-shell{width:100%!important;min-width:0!important;margin:0!important;padding:0!important;background:#fff!important;color:#17283d!important}
+  .page-content{max-width:none!important;margin:0!important;padding:0!important}
+  .page-heading{margin:0 0 14px!important;padding:0 0 10px!important;border-bottom:1px solid #ccd5df}
+  .metric-card,.panel,.table-wrap{break-inside:avoid;box-shadow:none!important}
+  .chart-grid,.bottom-grid,.workspace-lower-grid{break-inside:avoid}
+  .workspace-content{min-height:0!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}

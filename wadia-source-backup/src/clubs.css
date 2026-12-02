@@ -1,0 +1,368 @@
+.club-workspace {
+  --subject-border: #c9d8e7;
+  --subject-ink: #172f46;
+  --subject-surface: #fff;
+  --subject-tint: #eef5fc;
+  color: var(--subject-ink);
+  display: grid;
+  gap: 1rem;
+}
+[data-theme='wadia-blue'] .club-workspace {
+  --subject-tint: #eaf6ff;
+}
+.club-toolbar,
+.club-actions,
+.club-filter,
+.club-calendar-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.club-toolbar,
+.club-calendar-tools {
+  justify-content: space-between;
+}
+.club-filter .form-field {
+  flex: 1 1 13rem;
+}
+.club-workspace [aria-pressed='true'] {
+  background: #dcecfb;
+  border-color: #1c6098;
+  color: #173b60;
+}
+[data-theme='wadia-blue'] .club-workspace [aria-pressed='true'] {
+  background: #fff2bd;
+}
+.club-workspace :focus-visible {
+  outline: 2px solid #075c97;
+  outline-offset: 2px;
+}
+.club-workspace h2,
+.club-workspace h3,
+.club-workspace h4 {
+  margin: 0;
+}
+.club-results h2 {
+  margin-bottom: 1rem;
+}
+.club-discovery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 1rem;
+}
+.club-event-card {
+  display: grid;
+  align-content: start;
+  border: 1px solid var(--subject-border);
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: left;
+  color: inherit;
+  padding: 0;
+  background: white;
+}
+.club-event-card:hover {
+  box-shadow: 0 5px 15px #183b5924;
+}
+.club-event-art {
+  position: relative;
+  display: block;
+}
+.club-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.club-poster-empty {
+  display: grid;
+  place-items: center;
+  color: #f3f8ff;
+  padding: 1.2rem;
+  background: linear-gradient(150deg, #142e50, #235d88);
+  font-weight: 700;
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  overflow-wrap: anywhere;
+}
+.club-date-strip {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.6rem;
+  background: #132e48;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.77rem;
+}
+.club-event-summary {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.club-event-summary > span {
+  color: #405971;
+}
+.club-room {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+}
+.club-pagination {
+  justify-content: center;
+  margin-top: 1rem;
+}
+.club-status,
+.club-pill {
+  display: inline-flex;
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.77rem;
+  font-weight: 650;
+  background: #eef2f6;
+  color: #263f58;
+  margin-right: 0.35rem;
+}
+.club-pending_approval,
+.club-changes_requested {
+  background: #fff0c8;
+  color: #653c00;
+}
+.club-approved_published,
+.club-completed {
+  background: #e0f5e9;
+  color: #174b35;
+}
+.club-rejected {
+  background: #fbe6e8;
+  color: #7e2431;
+}
+.club-review-list {
+  display: grid;
+  gap: 0.65rem;
+}
+.club-review {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.club-review > div {
+  flex: 1 1 16rem;
+}
+.club-review p,
+.club-review h3 {
+  margin: 0.15rem 0;
+}
+.club-review small,
+.club-alerts small {
+  display: block;
+  color: #435970;
+}
+.club-alerts {
+  margin: 0.5rem 0 0;
+}
+.club-alerts li {
+  margin: 0.35rem 0;
+}
+.club-calendar-tools {
+  margin-bottom: 0.65rem;
+}
+.club-calendar-tools h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.1rem;
+}
+.club-calendar-body {
+  min-height: 28rem;
+}
+.club-calendar-scroll {
+  overflow-x: auto;
+  padding: 2px;
+}
+.club-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(115px, 1fr));
+  gap: 1px;
+  background: var(--subject-border);
+  border: 1px solid var(--subject-border);
+}
+.club-time-grid {
+  display: grid;
+  grid-template-columns: 3.5rem repeat(7, minmax(140px, 1fr));
+  min-width: max-content;
+}
+.club-time-grid.single-day {
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+}
+.club-time-title {
+  padding: 0.5rem 0.35rem;
+  background: #e9f2fa;
+  font-size: 0.84rem;
+  border-inline-end: 1px solid var(--subject-border);
+}
+.club-hour-axis span {
+  display: block;
+  height: 72px;
+  padding: 0.15rem 0.35rem;
+  color: #435970;
+  font-size: 0.75rem;
+}
+.club-time-day {
+  position: relative;
+  border-inline-start: 1px solid var(--subject-border);
+  background: repeating-linear-gradient(white 0 71px, var(--subject-border) 71px 72px);
+}
+.club-time-day .club-calendar-event {
+  position: absolute;
+  min-height: 54px;
+  align-content: start;
+  z-index: 1;
+}
+.club-time-day .club-calendar-event:focus-visible {
+  z-index: 2;
+}
+.club-calendar-cell,
+.club-calendar-dayname {
+  background: white;
+  min-width: 0;
+  padding: 0.4rem;
+}
+.club-calendar-cell {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  min-height: 5rem;
+}
+.club-calendar-cell h3 {
+  font-size: 0.9rem;
+  padding: 0.35rem;
+}
+.club-calendar-cell p {
+  padding: 0.35rem;
+  margin: 0;
+  color: #435970;
+}
+.club-calendar-cell.other-month {
+  background: #f1f5f9;
+}
+.club-date-number {
+  justify-self: start;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 0.2rem 0.4rem;
+  color: #172f46;
+}
+.club-calendar [aria-current='date'] {
+  background: #1a5b8e;
+  color: white;
+  border-radius: 5px;
+}
+.club-calendar-event {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  display: grid;
+  gap: 0.12rem;
+  background: #e7f1ff;
+  border: 1px solid #7197bd;
+  border-radius: 5px;
+  padding: 0.3rem;
+  color: #17334d;
+  overflow-wrap: anywhere;
+}
+.club-calendar-event span {
+  font-size: 0.72rem;
+}
+.club-calendar-event.is-pending {
+  border-style: dashed;
+  border-width: 2px;
+}
+.club-calendar-event.rose,
+.club-pill.rose {
+  background: #f7e5ea;
+}
+.club-calendar-event.amber,
+.club-pill.amber {
+  background: #fff0cc;
+}
+.club-calendar-event.green,
+.club-pill.green {
+  background: #def4e8;
+}
+.club-calendar-event.violet,
+.club-pill.violet {
+  background: #eee8fa;
+}
+.club-event-detail,
+.club-proposal {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr);
+  gap: 0.8rem;
+  align-items: start;
+}
+.club-event-detail .club-poster,
+.club-live-preview .club-poster {
+  aspect-ratio: 2/3;
+  border-radius: 8px;
+}
+.club-event-detail p {
+  margin: 0.5rem 0;
+}
+.club-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.club-live-preview {
+  display: grid;
+  gap: 0.4rem;
+}
+.club-check {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.club-note {
+  background: #fff4d4;
+  color: #583800;
+  border-radius: 6px;
+  padding: 0.5rem;
+}
+.club-profile-entry {
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+}
+.club-profile-entry .club-poster {
+  flex: 0 0 60px;
+  width: 60px;
+  border-radius: 6px;
+  padding: 0;
+}
+.club-profile-entry .club-poster-empty span {
+  display: none;
+}
+@media (max-width: 600px) {
+  .club-proposal,
+  .club-event-detail {
+    grid-template-columns: 1fr;
+  }
+  .club-event-detail .club-poster,
+  .club-live-preview .club-poster {
+    max-width: 145px;
+  }
+  .club-discovery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .club-date-strip {
+    font-size: 0.7rem;
+    padding: 0.35rem;
+  }
+}
