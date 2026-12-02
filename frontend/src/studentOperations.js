@@ -49,7 +49,9 @@ export function timetableConflicts(candidate, schedule) {
     const reasons = []
     if (same(item.instructor, candidate.instructor)) reasons.push('Faculty')
     if (same(item.room, candidate.room)) reasons.push('Room')
-    if (item.department === candidate.department && item.cohort === candidate.cohort) reasons.push('Cohort')
+    const candidateCohorts = candidate.cohorts || [candidate.cohort]
+    const itemCohorts = item.cohorts || [item.cohort]
+    if (item.department === candidate.department && candidateCohorts.some(cohort => itemCohorts.includes(cohort))) reasons.push('Cohort')
     return reasons.length ? [{ item, reasons }] : []
   })
 }

@@ -3,6 +3,27 @@ from django.db import models
 from apps.accounts.models import TimestampedModel
 
 
+class StudyMaterial(TimestampedModel):
+    course_key = models.CharField(max_length=100, db_index=True)
+    owner = models.ForeignKey("accounts.AccountProfile", on_delete=models.PROTECT)
+    document = models.ForeignKey("students.WorkspaceDocument", on_delete=models.PROTECT)
+    details = models.JSONField(default=dict)
+    divisions = models.JSONField(default=list)
+    deleted = models.BooleanField(default=False)
+    views = models.PositiveIntegerField(default=0)
+    downloads = models.PositiveIntegerField(default=0)
+
+
+class MaterialAccess(TimestampedModel):
+    material = models.ForeignKey(StudyMaterial, on_delete=models.CASCADE)
+    student = models.ForeignKey("accounts.AccountProfile", on_delete=models.CASCADE)
+    viewed = models.BooleanField(default=False)
+    bookmarked = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("material", "student"), name="unique_material_access")]
+
+
 class Department(TimestampedModel):
     code = models.CharField(max_length=20, unique=True)
     name = models.CharField(max_length=120, unique=True)

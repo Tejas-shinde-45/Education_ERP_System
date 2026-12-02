@@ -4,6 +4,14 @@ from django.db.models.functions import Lower, Trim
 from apps.accounts.models import TimestampedModel
 
 
+class PlannerBook(TimestampedModel):
+    """A timetable editor book with board definitions and weekly lesson placements."""
+    name = models.CharField(max_length=32, unique=True, default="campus")
+    boards = models.JSONField(default=list)
+    lessons = models.JSONField(default=list)
+    revision = models.PositiveIntegerField(default=0)
+
+
 class Room(TimestampedModel):
     name = models.CharField(max_length=80)
     is_active = models.BooleanField(default=True)

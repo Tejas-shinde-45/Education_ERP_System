@@ -18,7 +18,6 @@
     "react": "latest",
     "react-dom": "latest",
     "recharts": "latest",
-    "sql.js": "1.13.0",
     "vite": "latest",
     "xlsx": "^0.18.5"
   },

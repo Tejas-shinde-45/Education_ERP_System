@@ -1,4 +1,6 @@
-export const wadiaCrest = new URL('./wadia-crest.png', import.meta.url)
+export const wadiaCrest = typeof window === 'undefined'
+  ? new URL('./wadia-crest.png', import.meta.url)
+  : new URL(import.meta.env.BASE_URL + 'images/wadia-logo.png', window.location.origin)
 export const wadiaCollege = 'Wadia College of Engineering'
 export const wadiaName = [
   'Modern Education Society’s',

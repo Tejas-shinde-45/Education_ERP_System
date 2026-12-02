@@ -5,6 +5,7 @@ import { activeYear, activityRegister, attendanceStates, availableCourses, displ
 import { departmentNames } from './academicData'
 import { exportReport } from './academicExports'
 import AttendanceImport from './AttendanceImport'
+import StudentAttendance from './StudentAttendance.jsx'
 
 const choose = (label, values) => [['', label], ...values]
 const row = (id, ...cells) => ({ id, cells })
@@ -37,8 +38,8 @@ export function CampusOverview({ campus, registers, account, navigate }) {
   const courses = availableCourses(campus, account)
   const visible = new Set(courses.map(course => course.id))
   const own = account.role === 'Student'
-  const attendance = campus.attendance.filter(item => visible.has(item.courseId))
-    .flatMap(item => own ? [item.entries[account.id]] : Object.values(item.entries))
+  const attendance = own ? [] : campus.attendance.filter(item => visible.has(item.courseId))
+    .flatMap(item => Object.values(item.entries))
     .filter(value => value && value !== 'Excused')
   const marks = campus.assessments.filter(item => visible.has(item.courseId))
     .flatMap(item => (own ? [item.marks[account.id]] : Object.values(item.marks))
@@ -47,17 +48,20 @@ export function CampusOverview({ campus, registers, account, navigate }) {
   return <div className="academic-workspace campus-stack">
     <div className="workspace-controls academic-controls">
       <Panel title={String(courses.length)} subtitle={own ? 'Registered course sections' : 'Visible course sections'}/>
-      <Panel title={percent(attendance.filter(value => ['Present', 'Late'].includes(value)).length, attendance.length)} subtitle="Recorded attendance"/>
+      {!own && <Panel title={percent(attendance.filter(value => ['Present', 'Late'].includes(value)).length, attendance.length)} subtitle="Recorded attendance"/>}
       <Panel title={percent(marks.reduce((sum, value) => sum + value, 0), marks.length * 100)} subtitle="Average assessment result"/>
     </div>
-    <Register title={own ? 'My courses' : 'Teaching sections'} headers={['Course', 'Department', 'Instructor']}
-      rows={courses.map(course => row(course.id, course.title, course.department, displayPerson(campus, course.facultyId)))}>
-      <div className="campus-actions">
-        <Action onClick={() => navigate('Academics')}>Course attendance</Action>
-        <Action onClick={() => navigate('Examinations')}>Assessment marks</Action>
-        <Action onClick={() => navigate('Mentoring & student support')}>{own ? 'My profile and evidence' : 'Student support'}</Action>
-      </div>
-    </Register>
+    <div className={own ? 'student-attendance-layout' : undefined}>
+      <Register title={own ? 'My courses' : 'Teaching sections'} headers={['Course', 'Department', 'Instructor']}
+        rows={courses.map(course => row(course.id, course.title, course.department, displayPerson(campus, course.facultyId)))}>
+        <div className="campus-actions">
+          <Action onClick={() => navigate('Academics')}>Open Academics</Action>
+          <Action onClick={() => navigate('Examinations')}>Assessment marks</Action>
+          <Action onClick={() => navigate(own ? 'Student profile' : 'Mentoring & student support')}>{own ? 'My student profile' : 'Student support'}</Action>
+        </div>
+      </Register>
+      {own && <StudentAttendance campus={campus} account={account} courses={courses}/>}
+    </div>
     {has(account, 'HOD') && <Panel title="Department activity review" subtitle={String((registers[activityRegister] || [])
       .filter(item => item.department === account.department && item.status === 'Submitted').length) + ' proposals awaiting HOD review'}>
       <Action onClick={() => navigate('Activities & approvals')}>Open activity queue</Action>
@@ -85,9 +89,9 @@ export function Directory({ campus, role, navigate }) {
   </div>
 }
 
-export function Teaching({ campus, account, save, mode }) {
+export function Teaching({ campus, account, save, mode, initialCourse = '' }) {
   const courses = availableCourses(campus, account)
-  const [selected, setSelected] = useState('')
+  const [selected, setSelected] = useState(initialCourse)
   const [edit, setEdit] = useState(null)
   const [manage, setManage] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -99,12 +103,19 @@ export function Teaching({ campus, account, save, mode }) {
   const people = course.studentIds.filter(id => account.role !== 'Student' || account.id === id)
   const title = marks ? 'Assessment marks' : 'Course attendance'
   const headers = [marks ? 'Assessment' : 'Date', ...(marks ? ['Maximum'] : ['Topic']), ...people.map(id => displayPerson(campus, id))]
-  const rows = records.map(record => row(record.id, ...(marks ? [record.title, record.maximum] : [record.date, record.topic]),
+  const studentAttendance = !marks && account.role === 'Student'
+  const shownRecords = studentAttendance ? records.filter(record => record.entries[account.id]) : records
+  const rows = shownRecords.map(record => row(record.id, ...(marks ? [record.title, record.maximum] : [record.date, record.topic]),
     ...people.map(id => (marks ? record.marks[id] : record.entries[id]) ?? '—')))
   const existing = records.find(record => record.id === edit)
   const canEdit = account.role !== 'Student'
   const admin = isAdmin(account)
   const semesterTotals = (campus.attendanceImports || []).filter(item => item.courseId === course.id && people.includes(item.studentId))
+  function selectCourse(id) {
+    setSelected(id)
+    setEdit(null)
+    setImporting(false)
+  }
   function saveCourse(fields) {
     const id = fields.code.trim().toUpperCase()
     const title = fields.title.trim()
@@ -140,13 +151,21 @@ export function Teaching({ campus, account, save, mode }) {
     const record = { id, courseId: course.id, year: activeYear, ...(marks
       ? { title: fields.title.trim(), maximum, marks: results }
       : { date: fields.date, topic: fields.topic.trim(), entries: results }) }
+    if (!marks) {
+      const now = new Date().toISOString()
+      record.year = existing?.year || course.year || activeYear
+      record.entryUpdatedAt = { ...existing?.entryUpdatedAt }
+      for (const [studentId, status] of Object.entries(results)) {
+        if (existing?.date !== fields.date || existing?.entries[studentId] !== status) record.entryUpdatedAt[studentId] = now
+      }
+    }
     if (!(record.title || record.topic)) throw new Error('Enter an assessment title or session topic.')
     save(field, [...campus[field].filter(item => item.id !== existing?.id), record], existing ? 'Updated' : 'Created', id, existing, record)
     setEdit(null)
   }
   return <div className="academic-workspace campus-stack">
     <div className="workspace-controls academic-controls">
-      <Select label="Course section" value={course.id} onChange={id => { setSelected(id); setEdit(null); setImporting(false) }} choices={courses.map(item => [item.id, item.title])}/>
+      <Select label="Course section" value={course.id} onChange={selectCourse} choices={courses.map(item => [item.id, item.title])}/>
       {canEdit && <Action onClick={() => { setEdit('new'); setManage(false); setImporting(false) }}>{marks ? 'New assessment' : 'Record attendance'}</Action>}
       {admin && !marks && <Action onClick={() => { setManage(!manage); setEdit(null); setImporting(false) }}>Manage course sections</Action>}
       {canEdit && !marks && <Action onClick={() => { setImporting(!importing); setEdit(null); setManage(false) }}>Import attendance workbook</Action>}
@@ -181,12 +200,21 @@ export function Teaching({ campus, account, save, mode }) {
           : <Field key={id} name={id} label={displayPerson(campus, id)} choices={attendanceStates} defaultValue={existing?.entries[id] || 'Present'}/>)}
       </OperationForm>
     </Panel>}
-    <Register title={title} headers={headers} rows={rows} actions={canEdit ? id => <Action onClick={() => setEdit(id)}>Edit</Action> : undefined}/>
-    {!marks && <Register title="Imported semester attendance" headers={['Student', 'Year', 'Semester', 'Conducted', 'Attended', 'Attendance (%)', 'Workbook']}
-      rows={semesterTotals.map(item => row(item.id, displayPerson(campus, item.studentId), item.year, item.semester, item.conducted, item.attended,
-        Math.round(item.attended * 10000 / item.conducted) / 100, item.filename))}/>}
+    <div className={studentAttendance ? 'student-attendance-layout' : undefined}>
+      <div className="student-attendance-records">
+        <Register title={title} headers={headers} rows={rows} actions={canEdit ? id => <Action onClick={() => setEdit(id)}>Edit</Action> : undefined}/>
+        {!marks && <Register title="Imported semester attendance" headers={['Student', 'Year', 'Semester', 'Conducted', 'Attended', 'Attendance (%)', 'Workbook']}
+          rows={semesterTotals.map(item => row(item.id, displayPerson(campus, item.studentId), item.year, item.semester, item.conducted, item.attended,
+            Math.round(item.attended * 10000 / item.conducted) / 100, item.filename))}/>}
+      </div>
+      {studentAttendance && <StudentAttendance key={course.id} campus={campus} account={account} courses={courses} course={course} onCourseChange={selectCourse}/>}
+    </div>
   </div>
 }
+
+import { EmergencyContact, useRecords } from './StudentServices'
+import { service } from './educationServices'
+import { WadiaSectionLoader } from './WadiaLoaders'
 
 export function Mentoring({ campus, account, save, activities = [], initialStudent = '' }) {
   const people = roster(campus, account)
@@ -202,11 +230,6 @@ export function Mentoring({ campus, account, save, activities = [], initialStude
   const assignments = campus.mentors.filter(item => ids.has(item.studentId) && (admins || item.facultyId === account.id))
   const support = campus.support.filter(item => item.studentId === current?.id && (account.role !== 'Student' || ['Evidence', 'Activity'].includes(item.type)))
   const participation = activities.filter(item => item.completion?.status === 'Verified' && item.completion.participants.includes(current?.id))
-  function saveProfile(fields) {
-    const next = { ...current, ...fields }
-    save('accounts', campus.accounts.map(person => person.id === current.id ? next : person), 'Updated profile', current.id, current, next)
-    setMode('')
-  }
   function saveSupport(fields) {
     if (!fields.title.trim() || !fields.notes.trim()) throw new Error('Enter a title and details.')
     const record = { ...fields, id: uid(), studentId: current.id, authorId: account.id, state: fields.type === 'Follow-up' ? 'Open' : fields.type === 'Evidence' ? 'Submitted' : 'Recorded' }
@@ -251,11 +274,7 @@ export function Mentoring({ campus, account, save, activities = [], initialStude
       rows={students.map(person => row(person.id, person.id, person.name, person.program, person.department, person.year))}
       actions={id => <Action onClick={() => { setStudent(id); setMode('profile') }}>Open profile</Action>}/>
     {current && mode === 'profile' && <Panel title={current.name} subtitle={[current.id, current.program, current.department, current.year].filter(Boolean).join(' · ')}>
-      {account.role === 'Student' ? <OperationForm onSave={saveProfile} close={() => setMode('')} submit="Save contact details">
-        <Field name="phone" label="Phone" type="tel" maxLength={20} defaultValue={current.phone} required={false}/>
-        <Field name="guardianName" label="Guardian name" maxLength={120} defaultValue={current.guardianName} required={false}/>
-        <Field name="guardianPhone" label="Guardian phone" type="tel" maxLength={20} defaultValue={current.guardianPhone} required={false}/>
-      </OperationForm> : <p>Phone {current.phone || '—'} · Guardian {current.guardianName || '—'} · Guardian phone {current.guardianPhone || '—'}</p>}
+      <EmergencyContact key={current.id} account={account} student={current.id}/>
     </Panel>}
     {current && <Register title={current.name + ' · verified participation'} headers={['Event', 'Date', 'Department', 'Certificate']}
       rows={participation.map(item => row(item.id, item.title, item.date, item.department, item.completion.certificates ? 'Verified' : '—'))}
@@ -312,18 +331,21 @@ export function Administration({ campus, account, save }) {
   if (!isAdmin(account)) return <Panel title="Administrator access" subtitle="Select an administrator demo account to manage users."/>
   const events = campus.audit.filter(item => (!date || item.date.slice(0, 10) === date) &&
     [item.actor, item.action, item.area, item.target].some(value => value.toLowerCase().includes(query.toLowerCase())))
-  function submit(fields) {
+  async function submit(fields, form) {
     const name = fields.name.trim()
     const id = existing?.id || fields.id.trim()
     if (!id || !name || (!existing && campus.accounts.some(item => item.id.toLowerCase() === id.toLowerCase()))) throw new Error('Enter a name and a unique account ID.')
-    const addons = roles.filter(role => fields[role] === 'on')
+    const addons = [...roles, 'Faculty Coordinator'].filter(role => fields[role] === 'on')
     const role = existing?.role || fields.role
     if (role !== 'Super Admin' && !fields.department) throw new Error('Choose a department for this account.')
     if (role === 'Student' && addons.some(item => item !== 'Club Authority') ||
-      role === 'Faculty' && addons.some(item => !['HOD', 'Class Teacher', 'Parent-Teacher'].includes(item)) ||
+      role === 'Faculty' && addons.some(item => !['HOD', 'Class Teacher', 'Parent-Teacher', 'Faculty Coordinator'].includes(item)) ||
       role === 'Super Admin' && addons.some(item => !['IQAC', 'Principal'].includes(item))) throw new Error('The selected permission add-ons do not apply to this account role.')
     const next = { ...existing, id, name, role, department: fields.department, active: fields.status === 'Active', addons }
     if (id === account.id && (!next.active || !next.addons.includes('Principal') || !next.addons.includes('IQAC'))) throw new Error('Keep the active administrator enabled with IQAC and Principal permissions.')
+    await service(account, 'clubs/accounts/' + encodeURIComponent(id), {
+      account: next, clubIds: form.getAll('clubId'), designation: fields.clubTitle,
+    })
     save('accounts', existing ? campus.accounts.map(item => item.id === id ? next : item) : [...campus.accounts, next],
       existing ? 'Updated account' : 'Created account', id, existing, next)
     setEdit('')
@@ -379,15 +401,7 @@ export function Administration({ campus, account, save }) {
         {notice && <p role="status" className="academic-message">{notice}</p>}
       </Panel>
       {edit && <Panel title={existing ? 'Edit demo account' : 'New demo account'} subtitle="Accounts are used to preview access inside this browser.">
-        <OperationForm key={edit} onSave={submit} close={() => setEdit('')}>
-          {!existing && <Field name="id" label="Account ID" maxLength={30}/>}
-          <Field name="name" label="Display name" defaultValue={existing?.name} maxLength={120}/>
-          {!existing && <Field name="role" label="Base role" choices={listRoles}/>}
-          <Field name="department" label="Department" choices={choose('Institute-wide', departmentNames)} defaultValue={existing?.department || ''} required={false}/>
-          <Field name="status" label="Account status" choices={['Active', 'Inactive']} defaultValue={existing?.active === false ? 'Inactive' : 'Active'}/>
-          <fieldset className="campus-addons"><legend>Permission add-ons</legend>{roles.map(role =>
-            <label key={role}><input type="checkbox" name={role} defaultChecked={existing?.addons.includes(role)}/>{role}</label>)}</fieldset>
-        </OperationForm>
+        <AccountEditor key={edit} existing={existing} account={account} submit={submit} close={() => setEdit('')}/>
       </Panel>}
       <Register title="Users and permissions" headers={['Account', 'Name', 'Role', 'Department', 'Add-ons', 'Status']}
         rows={campus.accounts.map(item => row(item.id, item.id, item.name, item.role, item.department || 'Institute', item.addons.join(', '), item.active ? 'Active' : 'Inactive'))}
@@ -395,4 +409,38 @@ export function Administration({ campus, account, save }) {
     </> : <Register title="Audit trail" headers={['Time', 'Actor', 'Action', 'Area', 'Record', 'Before', 'After']}
       rows={events.map(item => row(item.id, dateTime(item.date), item.actor, item.action, item.area, item.target, display(item.before), display(item.after)))}/>}
   </div>
+}
+
+function AccountEditor({ existing, account, submit, close }) {
+  const { data, error } = useRecords(account, 'clubs/accounts/' + encodeURIComponent(existing?.id || 'new'))
+  if (!data) return error ? <p role="alert">{error}</p> : <WadiaSectionLoader height="10rem" message="Loading club assignments"/>
+  return <AccountFields existing={existing} clubs={data.clubs} memberships={data.memberships} submit={submit} close={close}/>
+}
+
+function AccountFields({ existing, clubs, memberships, submit, close }) {
+  const [role, setRole] = useState(existing?.role || listRoles[0])
+  const [clubRole, setClubRole] = useState(Boolean(memberships.length || existing?.addons.some(role =>
+    ['Faculty Coordinator', 'Club Authority'].includes(role))))
+  const assigned = memberships.map(membership => membership.club_id)
+  const baseRoles = role === 'Faculty' ? ['HOD', 'Class Teacher', 'Parent-Teacher'] : role === 'Super Admin' ? ['IQAC', 'Principal'] : []
+  return <OperationForm onSave={submit} close={close}>
+          {!existing && <Field name="id" label="Account ID" maxLength={30}/>}
+          <Field name="name" label="Display name" defaultValue={existing?.name} maxLength={120}/>
+          {!existing && <Field name="role" label="Base role" choices={listRoles} value={role} onChange={event => { setRole(event.target.value); setClubRole(false) }}/>}
+          <Field name="department" label="Department" choices={choose('Institute-wide', departmentNames)} defaultValue={existing?.department || ''} required={false}/>
+          <Field name="status" label="Account status" choices={['Active', 'Inactive']} defaultValue={existing?.active === false ? 'Inactive' : 'Active'}/>
+          <fieldset className="campus-addons" key={role}><legend>Permission add-ons</legend>{baseRoles.map(addon =>
+            <label key={addon}><input type="checkbox" name={addon} defaultChecked={existing?.addons.includes(addon)}/>{addon === 'HOD' ? 'Is HOD' : addon}</label>)}
+            {role !== 'Super Admin' && <label><input type="checkbox" name={role === 'Faculty' ? 'Faculty Coordinator' : 'Club Authority'}
+              checked={clubRole} onChange={event => setClubRole(event.target.checked)}/>
+              {role === 'Faculty' ? 'Is Faculty Coordinator' : 'Is Student Club Coordinator / Club Head'}</label>}
+          </fieldset>
+          {clubRole && role === 'Faculty' && <fieldset className="campus-addons"><legend>Assigned clubs</legend>
+            {clubs.map(club => <label key={club.id}><input name="clubId" type="checkbox" value={club.id} defaultChecked={assigned.includes(club.id)}/>{club.name}</label>)}
+          </fieldset>}
+          {clubRole && role === 'Student' && <>
+            <Field name="clubId" label="Assigned club" choices={choose('Choose club', clubs.map(club => [club.id, club.name]))} defaultValue={assigned[0] || ''}/>
+            <Field name="clubTitle" label="Club designation" maxLength={90} defaultValue={memberships[0]?.role_title || ''}/>
+          </>}
+  </OperationForm>
 }

@@ -3,6 +3,23 @@ from django.db import models
 from apps.accounts.models import AccountProfile, TimestampedModel
 
 
+class WorkspaceActivity(TimestampedModel):
+    source_key = models.CharField(max_length=150, unique=True)
+    data = models.JSONField(default=dict)
+    deleted = models.BooleanField(default=False)
+
+
+class WorkspaceAllocation(TimestampedModel):
+    event = models.ForeignKey(WorkspaceActivity, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=40)
+    target = models.CharField(max_length=150)
+    data = models.JSONField(default=dict)
+
+
+class WorkspaceAudit(TimestampedModel):
+    entry = models.JSONField(default=dict)
+
+
 class Activity(TimestampedModel):
     class ActivityType(models.TextChoices):
         SEMINAR = "seminar", "Seminar"

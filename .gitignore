@@ -1,2 +1,12 @@
+node_modules/
 dist/
 .vercel/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+.env.*
+!.env.example
+media/

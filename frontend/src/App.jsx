@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Activity, ArrowDownRight, ArrowUpRight, Bell, BookOpen, Building2, CalendarDays,
   Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardCheck, CreditCard,
@@ -11,12 +11,16 @@ import {
   Scatter, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { admissionTrend, attendanceTrend, departments as mockDepartments, feeCollection as mockFeeCollection, genderMix, gradeDistribution, invoices, semesterResults, sessions, students } from './data'
-import { getDashboardSummary } from './api'
 import AcademicWorkspace, { academicPages, Select } from './AcademicWorkspace'
-import { AdmissionsDecisions, Timetable } from './RegistrarWorkspace'
+import { AdmissionsDecisions } from './RegistrarWorkspace'
+import { Timetable } from './TimetableWorkspace'
+import AcademicsWorkspace from './AcademicsWorkspace'
 import StudentFinance from './StudentFinance'
 import { Administration, CampusOverview, Directory, Mentoring, Teaching } from './CampusWorkspace'
 import Activities from './ActivityWorkspace'
+import { CohortSummary, MentorAlerts, Notices, StudentProfile } from './StudentServices'
+import { ActivityAudit } from './ActivityAudit'
+import { service, bootstrap, workspaceRequest } from './educationServices'
 import Clubs from './ClubsWorkspace'
 import { campusSummary } from './campusSummary'
 import { enrollApplicant } from './studentEnrollment'
@@ -28,6 +32,9 @@ import { wadiaCollege, wadiaCrest } from './wadiaBrand.js'
 
 const navItems = [
   { label: 'Overview', icon: LayoutDashboard },
+  { label: 'Manage notices', icon: Bell },
+  { label: 'Student profile', icon: GraduationCap },
+  { label: 'Activities audit log', icon: ShieldCheck },
   { label: 'Students & Admissions', icon: GraduationCap },
   { label: 'Admissions decisions', icon: ClipboardCheck },
   { label: 'Faculty & HR', icon: Users },
@@ -46,33 +53,29 @@ const navItems = [
 const campusPages = ['Academics', 'Examinations', 'Mentoring & student support', 'Activities & approvals', 'Users & audit']
 
 const colors = ['#1878d2', '#35b8a6', '#a6b7cc']
-const accountGroups = [
-  ['Administrators', item => isAdmin(item)], ['Heads of department', item => has(item, 'HOD')],
-  ['Faculty', item => item.role === 'Faculty' && !has(item, 'HOD')],
-  ['Student club owners', (item, owners) => item.role === 'Student' && owners.has(item.id)],
-  ['Students', (item, owners) => item.role === 'Student' && !owners.has(item.id)],
-]
-
 function App({ store }) {
   const [active, setActive] = useState('Overview')
+  useLayoutEffect(() => {
+    document.title = active + ' | MES Wadia College ERP'
+  }, [active])
   const [theme, setTheme] = useState(initialTheme)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [notice, setNotice] = useState('')
-  const [apiSummary, setApiSummary] = useState(null)
-  const [apiConnected, setApiConnected] = useState(false)
+  const [notice, setNotice] = useState(store.serviceError || '')
   const [academicData, setAcademicData] = useState(store.initial)
   const [examView, setExamView] = useState('Assessment marks')
   const [studentFocus, setStudentFocus] = useState('')
-  const [activityFocus, setActivityFocus] = useState(null)
-  const [accountId, setAccountId] = useState(() => sessionStorage.getItem('education_demo_account') || 'admin')
+  const [activityView, setActivityView] = useState('Club calendar')
   const campus = academicData.campus
-  const clubOwners = new Set((campus.clubs || []).map(item => item.ownerId))
-  const account = campus.accounts.find(item => item.active && item.id === accountId) || campus.accounts.find(isAdmin)
+  const clubOwners = new Set(campus.accounts.filter(item => item.role === 'Student' && has(item, 'Club Authority')).map(item => item.id))
+  const account = campus.accounts.find(item => item.id === store.account.id) || store.account
   const admin = isAdmin(account)
   const hod = has(account, 'HOD')
+  const canPublishNotices = admin || account.role === 'Faculty'
   const allowed = label => admin || label === 'Overview' || label === 'Academic modules' ||
+    (label === 'Manage notices' && canPublishNotices) ||
+    (label === 'Student profile' && account.role === 'Student') ||
     (campusPages.includes(label) && label !== 'Users & audit') ||
-    (label === 'Student clubs' && (hod || account.role === 'Student')) ||
+    (label === 'Student clubs' && ['Student', 'Faculty'].includes(account.role)) ||
     (hod && ['Timetable', 'NBA SAR Center', 'Reports & analytics'].includes(label))
 
   const academicPage = academicPages.includes(active)
@@ -82,11 +85,12 @@ function App({ store }) {
     localStorage.setItem(themeStorageKey, value)
   }
 
-  function saveCampus(area, records, action, target, before, after) {
+  async function saveCampus(area, records, action, target, before, after, reason) {
+    if (area === activityRegister) await service(account, 'events/' + target, { before, after, reason })
     const event = auditEntry(account, action, area, target, before, after)
     setAcademicData(current => ({
       ...current,
-      registers: area === activityRegister ? { ...current.registers, [area]: records } : current.registers,
+      registers: area === activityRegister ? { ...current.registers, [area]: [...current.registers[area].filter(r => r.id !== target), ...(after ? [after] : [])] } : current.registers,
       campus: { ...current.campus, ...(area === activityRegister ? {} : { [area]: records }), audit: [event, ...current.campus.audit] },
     }))
   }
@@ -94,8 +98,9 @@ function App({ store }) {
     const event = auditEntry(account, 'Saved', active, 'Workspace records')
     setAcademicData(current => ({ ...current, operations, campus: { ...current.campus, audit: [event, ...current.campus.audit] } }))
   }
-  function saveCompletion(activity, completion, evidence) {
+  async function saveCompletion(activity, completion, evidence) {
     const updated = { ...activity, completion }
+    await service(account, 'events/' + activity.id, { before: activity, after: updated })
     const event = auditEntry(account, 'Completion · ' + completion.status, activityRegister, activity.id, activity, updated)
     setAcademicData(current => ({
       ...current,
@@ -115,36 +120,15 @@ function App({ store }) {
         campus: { ...current.campus, accounts: [...current.campus.accounts, student], audit: [event, ...current.campus.audit] } }
     })
   }
-  function changeAccount(id) {
-    const next = campus.accounts.find(item => item.id === id && item.active)
-    if (!next) return
-    const event = auditEntry(next, 'Entered demo workspace', 'Accounts', next.id)
-    sessionStorage.setItem('education_demo_account', id)
-    setAccountId(id)
-    setExamView('Assessment marks')
-    setStudentFocus('')
-    setActivityFocus(null)
-    setActive('Overview')
-    setAcademicData(current => ({ ...current, campus: { ...current.campus, audit: [event, ...current.campus.audit] } }))
-  }
-
   useEffect(() => {
     Promise.resolve().then(() => store.save(academicData))
-      .catch(() => setNotice('Browser storage could not save these changes. Keep this tab open.'))
+      .catch(error => setNotice(error.message))
   }, [academicData, store])
 
-  useEffect(() => {
-    if (store.label === 'Local SQLite') return
-    let activeRequest = true
-    getDashboardSummary().then((summary) => {
-      if (!activeRequest) return
-      setApiSummary(summary)
-      setApiConnected(true)
-    }).catch(() => {
-      if (activeRequest) setApiConnected(false)
-    })
-    return () => { activeRequest = false }
-  }, [store])
+  async function refreshActivityCalendar() {
+    const snapshot = await bootstrap()
+    setAcademicData(current => ({ ...current, registers: { ...current.registers, [activityRegister]: snapshot.events } }))
+  }
 
   function action(label) {
     setNotice(`${label} is ready to connect to the ERP API.`)
@@ -163,7 +147,7 @@ function App({ store }) {
         <div className="nav-section-label">WORKSPACE</div>
         <nav className="primary-nav academic-nav" aria-label="Primary navigation">
           {navItems.filter(item => allowed(item.label)).map(({ label, icon: Icon }) => (
-            <button key={label} className={`nav-link ${active === label ? 'active' : ''}`} onClick={() => { setActivityFocus(null); setActive(label); setSidebarOpen(false) }}>
+            <button key={label} className={`nav-link ${active === label ? 'active' : ''}`} onClick={() => { setActive(label); setSidebarOpen(false) }}>
               <Icon size={17} strokeWidth={1.8} /><span>{label}</span>
             </button>
           ))}
@@ -179,38 +163,45 @@ function App({ store }) {
         </nav>
         <div className="sidebar-bottom">
           <div className="term-card"><div className="term-heading"><span className="live-dot" /> CURRENT TERM</div><b>Fall Semester 2025</b><div className="term-progress"><span /></div><small>Week 09 of 16 <span>56%</span></small></div>
-          <label className="demo-account"><span>Demo account</span><select value={account.id} onChange={event => changeAccount(event.target.value)}>
-            {accountGroups.map(([label, includes]) => {
-              const options = campus.accounts.filter(item => item.active && includes(item, clubOwners))
-              return options.length > 0 && <optgroup key={label} label={label}>{options.map(item =>
-                <option key={item.id} value={item.id}>{item.name} · {has(item, 'HOD') ? 'HOD' : item.role}</option>)}</optgroup>
-            })}
-          </select></label>
+          <div className="demo-account">
+            <span>{account.name} · {account.role}</span>
+            <button className="button button-outline" onClick={async () => {
+              try { await workspaceRequest('session', { logout: true }); window.location.reload() }
+              catch (error) { setNotice(error.message) }
+            }}>Sign out</button>
+          </div>
         </div>
       </aside>
 
       <main className="main-shell">
         <header className="topbar">
           <div className="topbar-left"><button className="icon-button menu-button" aria-label="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={19} /></button><div className="breadcrumb"><span>Wadia College</span><ChevronRight size={14} /><b>{active}</b></div></div>
-          <div className="topbar-actions"><div className="system-status"><span className={`live-dot ${apiConnected ? '' : 'mock-dot'}`} /> {apiConnected ? 'API connected · live data' : 'Preview · ' + store.label}</div><button className="icon-button notification-button" aria-label="Notifications" onClick={() => action('Notifications')}><Bell size={18} /><i /></button><div className="top-divider" /><button className="help-button" onClick={() => action('Help center')}><CircleHelp size={17} /><span>Help center</span></button></div>
+          <div className="topbar-actions"><div className="system-status"><span className="live-dot" /> {store.label}</div><button className="icon-button notification-button" aria-label="Notifications" onClick={() => action('Notifications')}><Bell size={18} /><i /></button><div className="top-divider" /><button className="help-button" onClick={() => action('Help center')}><CircleHelp size={17} /><span>Help center</span></button></div>
         </header>
 
-        <div className="page-content">
-          <PrintLetterhead/>
+        <div className="page-content" key={JSON.stringify([account.id, active])}>
+          {active !== 'Timetable' && <PrintLetterhead/>}
           <div className="page-heading">
             <div><h1>{active === 'Overview' ? 'Welcome, ' + account.name : active}</h1><p>{hod ? 'Head of department' : clubOwners.has(account.id) ? 'Student · Club owner' : account.role}{account.department && ' · ' + account.department}</p></div>
           </div>
 
+          {active === 'Overview' && account.role === 'Student' && <Notices account={account}/>}
+          {active === 'Manage notices' && canPublishNotices && <Notices account={account} campus={campus} manage/>}
+          {active === 'Overview' && account.role !== 'Student' && <MentorAlerts account={account}/>}
+          {active === 'Student profile' && allowed(active) && <StudentProfile campus={campus} account={account}/>}
+          {active === 'Activities audit log' && admin && <ActivityAudit account={account}/>}
+          {active === 'Reports & analytics' && admin && <CohortSummary account={account}/>}
           {active === 'Overview' && admin && <Dashboard action={action} setActive={label => allowed(label) && setActive(label)}
-            summary={store.label === 'Local SQLite' ? campusSummary(academicData) : apiSummary}/>}
+            summary={campusSummary(academicData)}/>}
           {active === 'Overview' && !admin && <CampusOverview campus={campus} registers={academicData.registers} account={account} navigate={setActive}/>}
           {active === 'Settings' && <ThemeSettings theme={theme} onChange={changeTheme}/>}
-          {active === 'Timetable' && allowed(active) && <Timetable data={academicData.operations} update={updateOperations} account={account} activities={academicData.registers[activityRegister]}/>}
+          {active === 'Timetable' && allowed(active) && <Timetable key={account.id} data={academicData.operations} update={updateOperations} account={account} accounts={campus.accounts} activities={academicData.registers[activityRegister]} theme={theme}/>}
           {active === 'Admissions decisions' && <AdmissionsDecisions data={academicData.operations} update={updateOperations} enroll={confirmEnrollment}
             students={campus.accounts} openStudents={id => { setStudentFocus(id); setActive('Mentoring & student support') }}/>}
           {active === 'Finance' && <StudentFinance data={academicData.operations} update={updateOperations} students={campus.accounts.filter(item => item.role === 'Student' && item.active)}/>}
           {academicPage && allowed(active) && <AcademicWorkspace key={active + account.id} active={active} data={academicData} update={setAcademicData} account={account}/>}
-          {active === 'Academics' && <Teaching key={account.id + active} campus={campus} account={account} save={saveCampus} mode="attendance"/>}
+          {active === 'Academics' && <AcademicsWorkspace campus={campus} account={account}
+            attendancePanel={courseId => <Teaching campus={campus} account={account} save={saveCampus} mode="attendance" initialCourse={courseId}/>}/>}
           {active === 'Examinations' && <div className="academic-workspace campus-stack">
             <div className="workspace-controls academic-controls"><Select label="Examinations workspace" value={examView} onChange={setExamView} choices={['Assessment marks', 'Semester results']}/></div>
             {examView === 'Assessment marks' ? <Teaching key={account.id + active} campus={campus} account={account} save={saveCampus} mode="marks"/>
@@ -218,15 +209,20 @@ function App({ store }) {
           </div>}
           {active === 'Mentoring & student support' && <Mentoring key={account.id + studentFocus} initialStudent={studentFocus} campus={campus}
             account={account} save={saveCampus} activities={academicData.registers[activityRegister]}/>}
-          {active === 'Activities & approvals' && <Activities key={account.id} focus={activityFocus} data={academicData} account={account}
-            save={saveCampus} saveCompletion={saveCompletion}/>}
-          {active === 'Student clubs' && allowed(active) && <Clubs data={academicData} account={account} save={saveCampus}
-            openActivities={focus => { setActivityFocus(focus); setActive('Activities & approvals') }}/>}
+          {active === 'Activities & approvals' && <>
+            <div className="workspace-controls" aria-label="Activity workspace">
+              {['Club calendar','General activities'].map(view => <button key={view} className={'button button-' + (activityView === view ? 'primary' : 'outline')}
+                aria-pressed={activityView === view} onClick={() => setActivityView(view)}>{view}</button>)}
+            </div>
+            {activityView === 'Club calendar' ? <Clubs account={account} initialView="Calendar" onCalendarChanged={refreshActivityCalendar}/> :
+              <Activities key={account.id} data={academicData} account={account} save={saveCampus} saveCompletion={saveCompletion}/>}
+          </>}
+          {active === 'Student clubs' && allowed(active) && <Clubs account={account} onCalendarChanged={refreshActivityCalendar}/>}
           {active === 'Users & audit' && <Administration campus={campus} account={account} save={saveCampus}/>}
           {admin && active === 'Students & Admissions' && <Directory key="students" campus={campus} role="Student" navigate={setActive}/>}
           {admin && active === 'Faculty & HR' && <Directory key="faculty" campus={campus} role="Faculty" navigate={setActive}/>}
 
-          <footer className="page-footer"><span>© 2025 {wadiaCollege}</span><span><ShieldCheck size={15} /> Demo workspace · Browser-local data</span></footer>
+          <footer className="page-footer"><span>© 2025 {wadiaCollege}</span><span><ShieldCheck size={15} /> Django workspace · PostgreSQL</span></footer>
         </div>
       </main>
       {sidebarOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}
@@ -287,7 +283,7 @@ function Dashboard({ action, setActive, summary }) {
     </section>
 
     <section className="bottom-grid">
-      <Panel title={summary?.local ? "Weekly timetable" : "Today’s schedule"} subtitle={summary?.local ? "Tuesday · Fall 2025" : "Tuesday, 18 November"} tag={summary?.local ? "SAMPLE DAY" : "3 UPCOMING"} action={<button className="panel-link" onClick={() => setActive('Timetable')}>Full timetable <ChevronRight size={14} /></button>}>
+      <Panel title={summary?.local ? "Tuesday’s schedule" : "Today’s schedule"} subtitle={summary?.local ? "Fall 2025" : "Tuesday, 18 November"} tag={summary?.local ? "SAMPLE DAY" : "3 UPCOMING"} action={<button className="panel-link" onClick={() => setActive('Timetable')}>Open timetable <ChevronRight size={14} /></button>}>
         <div className="schedule-list">{(summary?.schedule || sessions).map((session, index) => <div className="schedule-item" key={session.course}><div className="schedule-time">{session.time.split(' – ')[0]}<span>{session.time.split(' – ')[1]}</span></div><div className={`schedule-indicator ${index === 0 ? 'on' : ''}`} /><div className="schedule-detail"><b>{session.course}</b><span>{session.faculty} <i /> {session.room}</span></div><span className={`schedule-status ${index === 0 ? 'status-live' : ''}`}>{session.status}</span></div>)}</div>
       </Panel>
       <Panel title="Finance snapshot" subtitle="Current academic year" tag="AS OF TODAY" action={<button className="panel-link" onClick={() => setActive('Finance')}>View finance <ChevronRight size={14} /></button>}>

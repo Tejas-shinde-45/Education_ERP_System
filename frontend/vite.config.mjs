@@ -5,5 +5,6 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: '/education/erp/',
   plugins: [react(), tailwindcss()],
-  build: { outDir: '../../dist/education/erp', emptyOutDir: false },
+  server: { proxy: { '/api': { target: process.env.DJANGO_API_URL || 'http://127.0.0.1:8012' } } },
+  preview: { proxy: { '/api': { target: process.env.DJANGO_API_URL || 'http://127.0.0.1:8012' } } },
 })

@@ -19,12 +19,13 @@ export function Completion({ activity, campus, close, submit }) {
     if (!fields.proceedings.trim() || !fields.outcomes.trim()) throw new Error('Enter proceedings and outcomes.')
     const added = await savePhotos(form.getAll('photos').filter(file => file.size))
     const photos = added.length ? added : existing?.photos || []
-    submit({ actual, spend, proceedings: fields.proceedings.trim(), outcomes: fields.outcomes.trim(),
+    return submit({ actual, spend, proceedings: fields.proceedings.trim(), outcomes: fields.outcomes.trim(),
       feedback: fields.feedback.trim(), recommendations: fields.recommendations.trim(), photos, participants: people,
-      status: 'Submitted', submittedAt: new Date().toISOString(), reviews: existing?.reviews || [] })
+      participantChangeReason: fields.participantChangeReason || '', status: 'Submitted', submittedAt: new Date().toISOString(), reviews: existing?.reviews || [] })
   }}>
     <Field name="actual" label="Actual participants" type="number" min="0" defaultValue={existing?.actual ?? activity.expected ?? 0}/>
     <Field name="spend" label="Actual spend (INR)" type="number" min="0" step="0.01" defaultValue={existing?.spend ?? 0}/>
+    {existing?.participants?.some(id=>!people.includes(id)) && <Field name="participantChangeReason" label="Reason for removing participants"/>}
     {['proceedings', 'outcomes', 'feedback', 'recommendations'].map((name, index) => <label className="form-field" key={name}>
       <span>{['Proceedings', 'Outcomes', 'Feedback', 'Recommendations'][index]}</span>
       <textarea name={name} rows="3" maxLength="2000" required={index < 2} defaultValue={existing?.[name]}/>
@@ -87,7 +88,7 @@ export function CompletionSummary({ activity, account, campus, review }) {
         year: activity.year, department: activity.department, owner: activity.coordinator || activity.owner, notes: completion.outcomes,
         status: 'Verified', reviewedBy: account.name, reviewedAt: verifier.date, attachments: completion.photos,
       } : null
-      review(updated, evidence)
+      return review(updated, evidence)
     }} close={() => setMessage('Review remains pending.')} submit="Record evidence verification">
       <Field name="decision" label="Decision" choices={['Verified', 'Returned']}/>
       <Field name="criterion" label="NBA criterion (optional)" choices={[[ '', 'Do not link to SAR' ], ...catalog.map(item => [criterionKey(item), item.code + ' · ' + item.title])]} required={false}/>

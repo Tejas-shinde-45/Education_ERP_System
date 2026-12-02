@@ -29,6 +29,7 @@ class AccountProfile(TimestampedModel):
     display_name = models.CharField(max_length=120)
     role = models.CharField(max_length=20, choices=Role.choices)
     is_active = models.BooleanField(default=True)
+    workspace_department = models.CharField(max_length=120, blank=True)
 
     class Meta:
         ordering = ("display_name",)
@@ -45,6 +46,7 @@ class AccountPermission(TimestampedModel):
         PARENT_TEACHER = "parent_teacher", "Parent-Teacher"
         CLASS_TEACHER = "class_teacher", "Class Teacher"
         CLUB_AUTHORITY = "club_authority", "Club Authority"
+        FACULTY_COORDINATOR = "faculty_coordinator", "Faculty Coordinator"
 
     account = models.ForeignKey(
         AccountProfile, on_delete=models.CASCADE, related_name="permission_addons"

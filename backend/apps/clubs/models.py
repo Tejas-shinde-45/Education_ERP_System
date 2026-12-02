@@ -3,6 +3,55 @@ from django.db import models
 from apps.accounts.models import TimestampedModel
 
 
+class WorkspaceClub(TimestampedModel):
+    source_key = models.CharField(max_length=150, unique=True)
+    name = models.CharField(max_length=110)
+    short_code = models.CharField(max_length=150, unique=True)
+    department = models.CharField(max_length=120, blank=True)
+    description = models.TextField(blank=True)
+    notify_hod = models.BooleanField(default=False)
+
+
+class WorkspaceClubRole(TimestampedModel):
+    club = models.ForeignKey(WorkspaceClub, on_delete=models.PROTECT)
+    account = models.ForeignKey("accounts.AccountProfile", on_delete=models.PROTECT)
+    designation = models.CharField(max_length=90)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("club","account"), name="uniq_workspace_club_role")]
+
+
+class WorkspaceClubEvent(TimestampedModel):
+    source_key = models.CharField(max_length=150, unique=True)
+    club = models.ForeignKey(WorkspaceClub, on_delete=models.PROTECT)
+    creator = models.ForeignKey("accounts.AccountProfile",on_delete=models.PROTECT,null=True)
+    poster = models.ForeignKey("students.WorkspaceDocument",on_delete=models.PROTECT,null=True)
+    status = models.CharField(max_length=24,db_index=True)
+    date = models.DateField(db_index=True)
+    details = models.JSONField(default=dict)
+    deleted = models.BooleanField(default=False)
+    registered = models.ManyToManyField("accounts.AccountProfile", related_name="workspace_club_registrations")
+
+
+class WorkspaceClubAttendance(TimestampedModel):
+    event = models.ForeignKey(WorkspaceClubEvent, on_delete=models.PROTECT)
+    student = models.ForeignKey("accounts.AccountProfile", on_delete=models.PROTECT)
+    prn = models.CharField(max_length=40)
+    role = models.CharField(max_length=16)
+    status = models.CharField(max_length=8)
+    certificate = models.ForeignKey("students.WorkspaceDocument",on_delete=models.PROTECT,null=True)
+    certificate_url = models.URLField(max_length=2000,blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("event","prn"),name="uniq_workspace_event_prn")]
+
+
+class WorkspaceClubAlert(TimestampedModel):
+    account = models.ForeignKey("accounts.AccountProfile", on_delete=models.PROTECT)
+    event = models.ForeignKey(WorkspaceClubEvent, on_delete=models.PROTECT)
+    message = models.TextField()
+
+
 class StudentClub(TimestampedModel):
     owner = models.ForeignKey(
         "students.Student", on_delete=models.PROTECT, related_name="owned_clubs"

@@ -1,5 +1,12 @@
 from django.db import models
 
+
+class WorkspaceState(models.Model):
+    """Versioned compatibility state for the React registers, split by collection."""
+    collection = models.CharField(max_length=128, primary_key=True)
+    records = models.JSONField(default=list)
+    revision = models.PositiveIntegerField(default=0)
+
 from apps.accounts.models import AccountProfile, TimestampedModel
 
 

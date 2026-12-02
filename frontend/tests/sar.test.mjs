@@ -2,11 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import initSql from 'sql.js'
 import { catalog, loadAcademicData } from '../src/academicData.js'
 import { upgradeEducation } from '../src/educationMigration.js'
 import { seedCampusScale } from '../src/educationSeed.js'
-import { createEducationRepository } from '../src/educationSql.js'
 import { activityRegister, approvalOptions, has, roster } from '../src/campusData.js'
 import { buildCriterionReport, buildSarPackage, sarHeaders } from '../src/sarPackage.js'
 import { createReportPdf } from '../src/academicExports.js'
@@ -48,29 +46,6 @@ test('fictional records cover the campus and retain valid links', () => {
   assert.equal(approvalOptions(submission, hod), 'HOD')
   assert.equal(approvalOptions(submission, student), '')
   assert.deepEqual(roster(campus, student).map(item => item.id), [student.id])
-})
-
-test('SQLite round-trips saved records and rolls back a duplicate row write', async () => {
-  const SQL = await initSql()
-  const db = new SQL.Database()
-  const repository = createEducationRepository(db)
-  assert.equal(repository.load(), null)
-  repository.save(data)
-  const snapshot = repository.load()
-  assert.deepEqual(snapshot, JSON.parse(JSON.stringify(data)))
-  const club = { id: 'test-club', name: 'Fictional SQL test club', department, ownerId: data.campus.clubs[0].ownerId }
-  const modified = { ...snapshot, campus: { ...snapshot.campus, clubs: [...snapshot.campus.clubs, club] } }
-  repository.save(modified)
-  const restoredDb = new SQL.Database(db.export())
-  try {
-    const restored = createEducationRepository(restoredDb)
-    assert.deepEqual(restored.load().campus.clubs.at(-1), club)
-    assert.throws(() => restored.save({ ...modified, campus: { ...modified.campus, clubs: [...modified.campus.clubs, club] } }), /UNIQUE/)
-    assert.equal(restored.load().campus.clubs.filter(item => item.id === club.id).length, 1)
-  } finally {
-    restoredDb.close()
-    db.close()
-  }
 })
 
 test('NBA scope, all sections and paginated PDF are printable', async () => {

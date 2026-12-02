@@ -26,7 +26,7 @@ function Proposal({ current, account, campus, records, schedule, onSave, close, 
       const proposal = proposalFields({ ...fields, clubId: linkedClub, coordinator: coordinator?.name || '' }, target, mapping, account, current)
       const conflicts = activityConflicts(proposal, records, schedule)
       if (conflicts.length) throw new Error(conflictText(conflicts))
-      onSave(proposal)
+      return onSave(proposal)
     }} close={close} submit="Save proposal">
       <Field name="title" label="Activity title" defaultValue={current?.title} maxLength={120}/>
       {account.role === 'Student' && <Field name="clubId" label="Your club" choices={clubs.map(club => [club.id, club.name])}
@@ -81,6 +81,8 @@ function Calendar({ records, open }) {
   </Panel>
 }
 
+import { EventAllocations } from './ActivityAudit'
+
 export default function Activities({ data, account, save, saveCompletion, focus }) {
   const [view, setView] = useState('Register')
   const [selected, setSelected] = useState(focus?.activityId || '')
@@ -89,9 +91,9 @@ export default function Activities({ data, account, save, saveCompletion, focus 
   const [search, setSearch] = useState('')
   const [notice, setNotice] = useState('')
   const records = data.registers[activityRegister] || []
-  const canPropose = isAdmin(account) || account.role === 'Faculty' || (data.campus.clubs || []).some(club => club.ownerId === account.id)
-  const visible = records.filter(item => canCoordinate(item, account) || (has(account, 'HOD') && account.department === item.department) ||
-    (approvalState(item) === 'Approved' && activitySchedule(item) === 'Scheduled' && (account.role !== 'Student' || item.department === account.department)))
+  const canPropose = isAdmin(account) || account.role === 'Faculty'
+  const visible = records.filter(item => !item.clubId && (canCoordinate(item, account) || (has(account, 'HOD') && account.department === item.department) ||
+    (approvalState(item) === 'Approved' && activitySchedule(item) === 'Scheduled' && (account.role !== 'Student' || item.department === account.department))))
   const current = visible.find(item => item.id === selected)
   const stage = current && approvalOptions(current, account)
   const schedule = data.operations.schedule
@@ -101,10 +103,10 @@ export default function Activities({ data, account, save, saveCompletion, focus 
   const headers = ['Activity', 'Coordinator', 'Department', 'Date', 'Venue', 'Approval', 'Delivery', 'Report']
   const rows = shown.map(item => ({ id: item.id, cells: [item.title, item.coordinator || item.owner, item.department, item.date || '—',
     item.venue || '—', approvalState(item), deliveryState(item), item.completion?.status || '—'] }))
-  function persist(next, action) {
+  async function persist(next, action) {
     const prior = records.find(item => item.id === next.id)
     const changes = prior ? records.map(item => item.id === next.id ? next : item) : [...records, next]
-    save(activityRegister, changes, action, next.id, prior, next)
+    await save(activityRegister, changes, action, next.id, prior, next)
     setSelected(next.id)
     setEditor('')
     setNotice(action)
@@ -113,11 +115,11 @@ export default function Activities({ data, account, save, saveCompletion, focus 
     const hits = activityConflicts(item, records, schedule)
     if (hits.length) throw new Error(conflictText(hits))
   }
-  function submit() {
+  async function submit() {
     try {
       if (!current.date || !current.venue || !current.cohorts?.length) throw new Error('Complete the proposal details before submission.')
       check(current)
-      persist({ ...current, status: 'Submitted' }, 'Submitted to HOD')
+      await persist({ ...current, status: 'Submitted' }, 'Submitted to HOD')
     } catch (error) { setNotice(error.message) }
   }
   const owner = current && canCoordinate(current, account)
@@ -154,7 +156,7 @@ export default function Activities({ data, account, save, saveCompletion, focus 
       {['Postponed', 'Cancelled'].includes(editor) && <OperationForm key={editor} close={() => setEditor('')} submit={'Record ' + editor.toLowerCase()}
         onSave={({ reason }) => {
           if (!reason.trim()) throw new Error('Enter a reason.')
-          persist({ ...current, scheduleState: editor, reviews: [...(current.reviews || []), {
+          return persist({ ...current, scheduleState: editor, reviews: [...(current.reviews || []), {
             stage: 'Delivery', decision: editor, reason: reason.trim(), actor: account.name, date: new Date().toISOString(),
           }] }, editor)
         }}>
@@ -163,15 +165,19 @@ export default function Activities({ data, account, save, saveCompletion, focus 
       {editor === 'completion' && <Completion activity={current} campus={data.campus} close={() => setEditor('')}
         submit={completion => persist({ ...current, completion }, 'Submitted completion report')}/>}
       {current.completion && <CompletionSummary key={current.id} activity={current} account={account} campus={data.campus}
-        review={(completion, evidence) => { saveCompletion(current, completion, evidence); setNotice('Completion review saved') }}/>}
+        review={async (completion, evidence) => { await saveCompletion(current, completion, evidence); setNotice('Completion review saved') }}/>}
       {stage && activitySchedule(current) === 'Scheduled' && <OperationForm key={current.id + current.status} submit={'Record ' + stage + ' decision'}
         onSave={({ decision, reason }) => {
           if (decision === 'Approve') check(current)
-          persist(reviewActivity(current, account, decision, reason), stage + ' · ' + decision)
+          return persist(reviewActivity(current, account, decision, reason), stage + ' · ' + decision)
         }} close={() => open('')}>
         <Field name="decision" label="Decision" choices={['Approve', 'Return', 'Reject']}/>
         <Field name="reason" label="Review comment" maxLength={300}/>
       </OperationForm>}
+      {(isAdmin(account) || account.role === 'Faculty' && (owner || has(account,'HOD') && current.department === account.department)) && <EventAllocations key={current.id} account={account} event={current} campus={data.campus} onDelete={async reason=>{
+        await save(activityRegister, [], 'Deleted event', current.id, current, null, reason)
+        open(''); setNotice('Event deleted')
+      }}/>}
       {Boolean(current.reviews?.length) && <ul className="operation-history">{current.reviews.map((review, index) =>
         <li key={index}><b>{review.stage} · {review.decision}</b> · {review.reason}<small>{review.actor} · {dateTime(review.date)}</small></li>)}</ul>}
     </Panel>}

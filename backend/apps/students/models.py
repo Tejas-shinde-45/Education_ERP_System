@@ -5,6 +5,31 @@ from django.db.models.functions import Lower, Replace, Trim
 from apps.accounts.models import AccountProfile, TimestampedModel
 
 
+class WorkspaceDocument(TimestampedModel):
+    owner = models.ForeignKey(AccountProfile, on_delete=models.PROTECT)
+    name = models.CharField(max_length=200)
+    mime = models.CharField(max_length=120)
+    content = models.BinaryField()
+
+
+class WorkspaceStudentProfile(TimestampedModel):
+    account = models.OneToOneField(AccountProfile, on_delete=models.CASCADE)
+    sections = models.JSONField(default=dict)
+
+
+class StudentUpdate(TimestampedModel):
+    author = models.ForeignKey(AccountProfile, on_delete=models.PROTECT)
+    content = models.JSONField(default=dict)
+    document = models.ForeignKey(WorkspaceDocument, on_delete=models.PROTECT, null=True)
+    acknowledged_by = models.ManyToManyField(AccountProfile, related_name="workspace_acknowledgments")
+
+
+class ProfileNotification(TimestampedModel):
+    recipient = models.ForeignKey(AccountProfile, on_delete=models.CASCADE)
+    student = models.ForeignKey(AccountProfile, on_delete=models.CASCADE, related_name="profile_changes")
+    section = models.CharField(max_length=20)
+
+
 class Student(TimestampedModel):
     account = models.OneToOneField(
         AccountProfile,
