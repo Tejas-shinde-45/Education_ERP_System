@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "cd frontend && npm install",
+  "buildCommand": "cd frontend && npx vite build --outDir ../dist/education/erp",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/education/erp/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/education/erp/(.*)",
+      "destination": "/education/erp/index.html"
+    }
+  ]
+}
