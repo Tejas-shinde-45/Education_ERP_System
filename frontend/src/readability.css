@@ -1,0 +1,46 @@
+:root { --muted: #354e6b; }
+body { font-size: 15px; line-height: 1.5; }
+.page-content { color: #172c45; }
+.page-content :is(p, small, .table-id, .table-pagination, .marks-head, .schedule-status, .metric-bottom, .metric-top, .chart-legend, .ratio-legend, .form-actions > span, .checklist small, .academic-message, .academic-sort, .table-sort button, .academic-faculty, .operation-history small),
+:where(.topbar) :is(.breadcrumb, .system-status, .help-button) { color: #354e6b; }
+.page-content :is(.panel-header p, .panel-header small, .workspace-toolbar p, .page-heading p, .form-field > span, .form-field > input, .form-field textarea, .form-select select, .form-select option, .select-wrap select, .search-field input, .table-wrap td, .table-wrap th) { color: #1d3856; }
+.page-content :is(input, textarea)::placeholder { color: #506883; opacity: 1; }
+.page-content .table-wrap td { font-size: 14px; }
+.page-content .table-wrap th { font-size: 13px; }
+.page-content :is(.form-select, .form-field > input, .search-field) { min-height: 40px; }
+.page-content :is(.form-select select, .form-field > input, .form-field textarea, .search-field input) { font-size: 15px; }
+.page-content .academic-reports .form-select select,
+.page-content .academic-reports .form-select option { font-size: 16px; }
+.page-content .status-pill { color: #15594d; }
+.page-content .status-pill:is(.pending, .overdue, .at-risk) { color: #803d22; }
+.page-content .recharts-cartesian-axis-tick-value { fill: #304b69; font-size: 13px; }
+.page-content .metric-card { min-height: 115px; }
+.page-content .nav-link, .page-content .button { min-height: 36px; }
+.sidebar .nav-link { font-size: 14px; min-height: 39px; }
+.sidebar .nav-section-label, .sidebar .term-card small, .sidebar .institution-switch span { color: #d6e4f2; }
+.sidebar .academic-nav { min-height: 0; overflow-y: auto; }
+.demo-account { display: grid; gap: 4px; color: #f2f7ff; font-size: 14px; padding: 8px 0 10px; }
+.demo-account select { width: 100%; min-height: 40px; color: #f2f7ff; border: 1px solid #6686ad; background: #183657; padding: 4px 8px; }
+.campus-stack { display: grid; gap: 16px; min-width: 0; }
+.campus-stack .panel > .academic-export { margin: 10px 0; }
+.campus-stack .academic-controls { flex-wrap: wrap; }
+.campus-stack .workspace-controls .form-field { flex: 1 1 175px; }
+.campus-stack .academic-row-actions { flex-wrap: wrap; }
+.campus-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.activity-mappings { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 8px; }
+.activity-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 16px; }
+.activity-day { min-width: 0; min-height: 70px; border: 1px solid var(--border); padding: 5px; }
+.activity-day .button { width: 100%; height: auto; white-space: normal; overflow-wrap: anywhere; justify-content: start; text-align: left; padding: 4px; }
+.enrollment-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+.enrollment-steps li { padding: 6px 10px; border: 1px solid var(--border); }
+.enrollment-steps [aria-current="step"] { background: #e6f1fc; border-color: #176fc1; font-weight: 700; }
+.enrollment-review { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+.enrollment-review dt { font-weight: 700; }
+.enrollment-review dd { margin: 0; overflow-wrap: anywhere; }
+.campus-addons { display: flex; flex-wrap: wrap; gap: 8px 16px; border: 1px solid var(--border); padding: 10px; }
+.campus-addons label { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 620px) {
+  .campus-stack .form-grid { grid-template-columns: 1fr; }
+  .page-content .table-wrap { overflow-x: auto; }
+  .activity-calendar { grid-template-columns: repeat(7, minmax(82px, 1fr)); overflow-x: auto; }
+}

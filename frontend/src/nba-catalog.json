@@ -1,0 +1,2650 @@
+[
+  {
+    "section": "PART_A",
+    "code": "A",
+    "title": "Institutional Information",
+    "description": "Institution identity, type, governance, programmes, assessment context, and SAR institutional tables.",
+    "sort_order": 0
+  },
+  {
+    "section": "PART_A",
+    "code": "A1",
+    "title": "Name and address of the institution",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 1
+  },
+  {
+    "section": "PART_B",
+    "code": "B",
+    "title": "Criteria Summary",
+    "description": "Summary of program marks and the declared assessment period.",
+    "sort_order": 1
+  },
+  {
+    "section": "PART_A",
+    "code": "A2",
+    "title": "Type of institution and academic autonomy status",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 2
+  },
+  {
+    "section": "PART_A",
+    "code": "A3",
+    "title": "Year of establishment",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 3
+  },
+  {
+    "section": "PART_A",
+    "code": "A4",
+    "title": "Ownership status",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 4
+  },
+  {
+    "section": "PART_A",
+    "code": "A5",
+    "title": "Affiliating university",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 5
+  },
+  {
+    "section": "PART_A",
+    "code": "A6",
+    "title": "Other institutions under the trust or society",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 6
+  },
+  {
+    "section": "PART_A",
+    "code": "A7",
+    "title": "All programs offered by the institution",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 7
+  },
+  {
+    "section": "PART_A",
+    "code": "A8",
+    "title": "Programs applying for accreditation and allied departments",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 8
+  },
+  {
+    "section": "PART_A",
+    "code": "A9",
+    "title": "Faculty members by department and assessment year",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 9
+  },
+  {
+    "section": "PART_A",
+    "code": "A10",
+    "title": "Engineering student totals by department and assessment year",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 10
+  },
+  {
+    "section": "PART_A",
+    "code": "A11",
+    "title": "Institution vision",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 11
+  },
+  {
+    "section": "PART_A",
+    "code": "A12",
+    "title": "Institution mission",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 12
+  },
+  {
+    "section": "PART_A",
+    "code": "A13",
+    "title": "Head of institution and NBA coordinator contact information",
+    "description": "Part A institutional information field and supporting SAR table.",
+    "sort_order": 13
+  },
+  {
+    "section": "1",
+    "code": "1",
+    "title": "Outcome-Based Curriculum",
+    "description": "All Tier-I SAR criterion sections and their evidence requirements.",
+    "sort_order": 100,
+    "marks": 120
+  },
+  {
+    "section": "1",
+    "code": "1.1",
+    "title": "Vision, Mission and Program Educational Objectives (PEOs)",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 103
+  },
+  {
+    "section": "1",
+    "code": "1.1-R01",
+    "title": "State the Vision (aspirations) and Mission (broad approach) of the Institute and the Department.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 104
+  },
+  {
+    "section": "1",
+    "code": "1.1-R02",
+    "title": "Define and list 3 to 5 Program Educational Objectives (PEOs) specifically for the program seeking accreditation.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 105
+  },
+  {
+    "section": "1",
+    "code": "1.1-R03",
+    "title": "Document the exact step-by-step process used by the department to define the Vision, Mission, and PEOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 106
+  },
+  {
+    "section": "1",
+    "code": "1.1-R04",
+    "title": "Publish the Vision, Mission, and PEOs across accessible physical and digital platforms (e.g., websites, curricula, posters).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 107
+  },
+  {
+    "section": "1",
+    "code": "1.1-R05",
+    "title": "Implement and document a process to ensure awareness of these statements among internal stakeholders (Management, Board, faculty, staff, students).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 108
+  },
+  {
+    "section": "1",
+    "code": "1.1-R06",
+    "title": "Implement and document a process to ensure awareness among external stakeholders (employers, industry, alumni, funding agencies).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 109
+  },
+  {
+    "section": "1",
+    "code": "1.1-R07",
+    "title": "Generate a Mission-PEO mapping matrix with correlation levels (1 for Low, 2 for Medium, 3 for High).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 110
+  },
+  {
+    "section": "1",
+    "code": "1.1-R08",
+    "title": "Provide a clear rationale and justification for each correlation level in the Mission-PEO matrix.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 111
+  },
+  {
+    "section": "1",
+    "code": "1.2",
+    "title": "Curriculum Structure and Features",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 112
+  },
+  {
+    "section": "1",
+    "code": "1.2-R01",
+    "title": "Document the periodic process used for developing and revising the program curriculum alongside internal and external stakeholders.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 113
+  },
+  {
+    "section": "1",
+    "code": "1.2-R02",
+    "title": "Verify that the curriculum development process explicitly demonstrates alignment with the Washington Accord Knowledge and Attitude Profile (WKs) and NBA Program Outcomes (POs).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 114
+  },
+  {
+    "section": "1",
+    "code": "1.2-R03",
+    "title": "Prepare a comprehensive curriculum structure table detailing classroom instruction (L), lab instruction (P), term work/self-learning hours, and total credits for all courses.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 115
+  },
+  {
+    "section": "1",
+    "code": "1.2-R04",
+    "title": "Categorize all curriculum components (Basic Sciences, Humanities, Program Core, Electives, Projects, Internships) by their percentage of total credits and contact hours.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 116
+  },
+  {
+    "section": "1",
+    "code": "1.2-R05",
+    "title": "Provide a brief explanation of plans and strategies to implement multidisciplinary and interdisciplinary programs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 117
+  },
+  {
+    "section": "1",
+    "code": "1.2-R06",
+    "title": "Document the establishment and mapping of educational reforms, such as the academic bank of credits system and APAAR.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 118
+  },
+  {
+    "section": "1",
+    "code": "1.3",
+    "title": "PO, PSO and their Mapping with Courses",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 119
+  },
+  {
+    "section": "1",
+    "code": "1.3-R01",
+    "title": "List the standard NBA Program Outcomes (POs) exactly as defined in Annexure II.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 120
+  },
+  {
+    "section": "1",
+    "code": "1.3-R02",
+    "title": "Define a maximum of 3 Program Specific Outcomes (PSOs) tailored exclusively for the program.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 121
+  },
+  {
+    "section": "1",
+    "code": "1.3-R03",
+    "title": "Create a mapping table that directly connects all relevant program courses to the defined POs and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 122
+  },
+  {
+    "section": "1",
+    "code": "1.4",
+    "title": "Course Outcomes and Course Articulation Matrix",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 123
+  },
+  {
+    "section": "1",
+    "code": "1.4-R01",
+    "title": "Define a maximum of 6 measurable Course Outcomes (COs) for two sample core courses per semester across all 8 semesters.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 124
+  },
+  {
+    "section": "1",
+    "code": "1.4-R02",
+    "title": "Ensure all defined COs reflect measurable achievements that contribute directly towards attaining the POs and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 125
+  },
+  {
+    "section": "1",
+    "code": "1.4-R03",
+    "title": "Develop a Course Articulation Matrix for the selected sample courses, mapping COs to POs/PSOs with correlation levels (1 for Slight, 2 for Moderate, 3 for Substantial).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 126
+  },
+  {
+    "section": "1",
+    "code": "1.4-R04",
+    "title": "Ensure any cells with no correlation between a CO and a PO/PSO are marked explicitly with a \"-\".",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 127
+  },
+  {
+    "section": "1",
+    "code": "1.5",
+    "title": "Program Articulation Matrix",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 128
+  },
+  {
+    "section": "1",
+    "code": "1.5-R01",
+    "title": "Compile a complete Program Articulation Matrix mapping every course code and course name in the curriculum to all POs and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 129
+  },
+  {
+    "section": "1",
+    "code": "1.1.1",
+    "title": "State the Vision and Mission of the Institute and the Department",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.1.2",
+    "title": "State PEOs of the Program",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.1.3",
+    "title": "Process of Defining Vision, Mission and PEOs",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.1.4",
+    "title": "Dissemination of Vision, Mission and PEOs",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.1.5",
+    "title": "Mapping of PEOs with Mission",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.2.1",
+    "title": "State the Process for Developing/Revising the Program Curriculum",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.2.2",
+    "title": "Curriculum Structure",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.2.3",
+    "title": "Components of Curriculum",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.2.4",
+    "title": "Strategies for Education Reforms",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.3.1",
+    "title": "POs and PSOs",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.3.2",
+    "title": "Mapping between the Courses and POs/PSOs",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.4.1",
+    "title": "Course Outcome (Semester Wise)",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "1",
+    "code": "1.4.2",
+    "title": "Course Articulation Matrix",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 195
+  },
+  {
+    "section": "2",
+    "code": "2",
+    "title": "Outcome-Based Teaching Learning",
+    "description": "All Tier-I SAR criterion sections and their evidence requirements.",
+    "sort_order": 200,
+    "marks": 120
+  },
+  {
+    "section": "2",
+    "code": "2.1",
+    "title": "Processes Followed to Ensure Quality of Teaching & Learning",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 231
+  },
+  {
+    "section": "2",
+    "code": "2.1-R01",
+    "title": "Document adherence to the academic calendar.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 232
+  },
+  {
+    "section": "2",
+    "code": "2.1-R02",
+    "title": "List specific instruction methods and pedagogical initiatives used.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 233
+  },
+  {
+    "section": "2",
+    "code": "2.1-R03",
+    "title": "Detail the use of real-world examples and collaborative learning.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 234
+  },
+  {
+    "section": "2",
+    "code": "2.1-R04",
+    "title": "Document lab quality regarding experiment execution, observation, and analysis.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 235
+  },
+  {
+    "section": "2",
+    "code": "2.1-R05",
+    "title": "Document specific initiatives to encourage fast learners.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 236
+  },
+  {
+    "section": "2",
+    "code": "2.1-R06",
+    "title": "Document specific initiatives to assist slow learners.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 237
+  },
+  {
+    "section": "2",
+    "code": "2.1-R07",
+    "title": "Provide full implementation details for all teaching processes.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 238
+  },
+  {
+    "section": "2",
+    "code": "2.1-R08",
+    "title": "Provide a formal impact analysis of these teaching processes.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 239
+  },
+  {
+    "section": "2",
+    "code": "2.2",
+    "title": "Quality of Student Capstone Project",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 240
+  },
+  {
+    "section": "2",
+    "code": "2.2-R01",
+    "title": "Show project consideration for the environment and sustainability.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 241
+  },
+  {
+    "section": "2",
+    "code": "2.2-R02",
+    "title": "Show project consideration for safety and ethics.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 242
+  },
+  {
+    "section": "2",
+    "code": "2.2-R03",
+    "title": "Show project consideration for cost and standards.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 243
+  },
+  {
+    "section": "2",
+    "code": "2.2-R04",
+    "title": "Identify project types (e.g., application, product, research, review).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 244
+  },
+  {
+    "section": "2",
+    "code": "2.2-R05",
+    "title": "Detail the exact process for project identification.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 245
+  },
+  {
+    "section": "2",
+    "code": "2.2-R06",
+    "title": "Detail the exact process for project allotment.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 246
+  },
+  {
+    "section": "2",
+    "code": "2.2-R07",
+    "title": "Document the continuous monitoring process.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 247
+  },
+  {
+    "section": "2",
+    "code": "2.2-R08",
+    "title": "Document the evaluation process.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 248
+  },
+  {
+    "section": "2",
+    "code": "2.2-R09",
+    "title": "Ensure evaluations include demonstrations of working prototypes.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 249
+  },
+  {
+    "section": "2",
+    "code": "2.2-R10",
+    "title": "Detail steps taken to enhance project relevance.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 250
+  },
+  {
+    "section": "2",
+    "code": "2.2-R11",
+    "title": "Map capstone projects directly to specific POs and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 251
+  },
+  {
+    "section": "2",
+    "code": "2.2-R12",
+    "title": "Provide clear justifications for the PO/PSO mappings.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 252
+  },
+  {
+    "section": "2",
+    "code": "2.3",
+    "title": "Internship/Industrial Training",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 253
+  },
+  {
+    "section": "2",
+    "code": "2.3-R01",
+    "title": "Describe the internship and training facilitation process.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 254
+  },
+  {
+    "section": "2",
+    "code": "2.3-R02",
+    "title": "Record the exact duration of student internships.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 255
+  },
+  {
+    "section": "2",
+    "code": "2.3-R03",
+    "title": "Map all internships to specific POs and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 256
+  },
+  {
+    "section": "2",
+    "code": "2.4",
+    "title": "Seminar and Mini/Micro Projects",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 257
+  },
+  {
+    "section": "2",
+    "code": "2.4-R01",
+    "title": "Describe the process for executing seminars and mini projects.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 258
+  },
+  {
+    "section": "2",
+    "code": "2.4-R02",
+    "title": "Map all seminars and mini projects to specific POs and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 259
+  },
+  {
+    "section": "2",
+    "code": "2.5",
+    "title": "Case Studies and Real-Life Examples",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 260
+  },
+  {
+    "section": "2",
+    "code": "2.5-R01",
+    "title": "Detail the type and complexity of utilized case studies.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 261
+  },
+  {
+    "section": "2",
+    "code": "2.5-R02",
+    "title": "Map all case studies and examples to specific POs and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 262
+  },
+  {
+    "section": "2",
+    "code": "2.6",
+    "title": "SWAYAM/NPTEL/MOOC/Self Learning",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 263
+  },
+  {
+    "section": "2",
+    "code": "2.6-R01",
+    "title": "Track the total number of registered students on these platforms.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 264
+  },
+  {
+    "section": "2",
+    "code": "2.6-R02",
+    "title": "Track all certifications achieved by students.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 265
+  },
+  {
+    "section": "2",
+    "code": "2.6-R03",
+    "title": "Map self-learning courses to specific POs and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 266
+  },
+  {
+    "section": "2",
+    "code": "2.7",
+    "title": "Solving Complex Engineering Problems Incorporating Sustainability Goals",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 267
+  },
+  {
+    "section": "2",
+    "code": "2.7-R01",
+    "title": "Detail problem-based learning used in core courses.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 268
+  },
+  {
+    "section": "2",
+    "code": "2.7-R02",
+    "title": "Detail mini projects, capstone projects, or integrated design projects used.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 269
+  },
+  {
+    "section": "2",
+    "code": "2.7-R03",
+    "title": "Detail hackathons or other activity-based learning used.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 270
+  },
+  {
+    "section": "2",
+    "code": "2.7-R04",
+    "title": "Verify these activities target complex engineering problems.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 271
+  },
+  {
+    "section": "2",
+    "code": "2.7-R05",
+    "title": "Verify these activities incorporate specific Sustainable Development Goals (SDGs).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 272
+  },
+  {
+    "section": "2",
+    "code": "2.8",
+    "title": "Steps Taken for Enhancing Industry Institute Partnerships",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 273
+  },
+  {
+    "section": "2",
+    "code": "2.8-R01",
+    "title": "Document any courses partially delivered by industry experts.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 274
+  },
+  {
+    "section": "2",
+    "code": "2.8-R02",
+    "title": "Document any laboratories supported by industry partners.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 275
+  },
+  {
+    "section": "2",
+    "code": "2.8-R03",
+    "title": "Document short-term programs offered by industry.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 276
+  },
+  {
+    "section": "2",
+    "code": "2.8-R04",
+    "title": "Document specific training offered by industry.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 277
+  },
+  {
+    "section": "3",
+    "code": "3",
+    "title": "Outcome-Based Assessment",
+    "description": "All Tier-I SAR criterion sections and their evidence requirements.",
+    "sort_order": 300,
+    "marks": 120
+  },
+  {
+    "section": "3",
+    "code": "3.6",
+    "title": "Evidence of Addressing Sustainable Development Goals (SDG)",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 300
+  },
+  {
+    "section": "3",
+    "code": "3.6-R01",
+    "title": "Detail the student work (research, projects, activities) carried out to meet Sustainable Development Goals (SDGs).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 301
+  },
+  {
+    "section": "3",
+    "code": "3.6-R02",
+    "title": "Compile and maintain evidence of this SDG-related work in a portfolio format for the visiting team.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 302
+  },
+  {
+    "section": "3",
+    "code": "3.6-R03",
+    "title": "Describe the specific assessment tools (SEE, mid-term, lab exams, portfolios) used to gather data for CO evaluation.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 303
+  },
+  {
+    "section": "3",
+    "code": "3.6-R04",
+    "title": "Set specific course outcome attainment levels (targets) for each program course.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 304
+  },
+  {
+    "section": "3",
+    "code": "3.6-R05",
+    "title": "Detail the methodology for measuring CO attainment through Continuous Internal Examinations (CIE) and SEE.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 305
+  },
+  {
+    "section": "3",
+    "code": "3.6-R06",
+    "title": "Record and document the actual attainment of Course Outcomes for all courses against the set target levels.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 306
+  },
+  {
+    "section": "3",
+    "code": "3.6-R07",
+    "title": "Calculate the direct attainment of POs and PSOs by averaging the attainment across all relevant courses.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 307
+  },
+  {
+    "section": "3",
+    "code": "3.6-R08",
+    "title": "Present the direct PO and PSO attainment values using the required Course-PO&PSO matrix.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 308
+  },
+  {
+    "section": "3",
+    "code": "3.6-R09",
+    "title": "Calculate the indirect attainment of POs and PSOs using student exit surveys, employer surveys, etc..",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 309
+  },
+  {
+    "section": "3",
+    "code": "3.6-R10",
+    "title": "Present the indirect PO and PSO attainment values using the required survey matrix.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 310
+  },
+  {
+    "section": "3",
+    "code": "3.6-R11",
+    "title": "Compute and present the overall PO and PSO attainment values by combining both direct and indirect assessment data.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 311
+  },
+  {
+    "section": "3",
+    "code": "3.7",
+    "title": "Attainment of Course Outcomes",
+    "description": "25 marks. Assessment tools, target levels, direct attainment methodology, and course-wise CO attainment evidence.",
+    "sort_order": 327
+  },
+  {
+    "section": "3",
+    "code": "3.8",
+    "title": "Attainment of Program Outcomes and Program Specific Outcomes",
+    "description": "25 marks. Direct and indirect PO/PSO attainment, mapping matrices, survey evidence and combined attainment.",
+    "sort_order": 328
+  },
+  {
+    "section": "3",
+    "code": "3.1",
+    "title": "Evaluation of Continuous Assessment: Assignments, Unit Tests, Mid-Term, etc.",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 379
+  },
+  {
+    "section": "3",
+    "code": "3.1-R01",
+    "title": "Describe the evaluation process used during continuous assessment to maintain quality.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 380
+  },
+  {
+    "section": "3",
+    "code": "3.1-R02",
+    "title": "Ensure constructive alignment of all assessment questions with specific COs, POs, and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 381
+  },
+  {
+    "section": "3",
+    "code": "3.1-R03",
+    "title": "Keep all details and evidence of this evaluation process in the course files.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 382
+  },
+  {
+    "section": "3",
+    "code": "3.2",
+    "title": "Evaluation of the Semester End Exam (SEE) Question Paper",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 383
+  },
+  {
+    "section": "3",
+    "code": "3.2-R01",
+    "title": "Describe the process for setting and evaluating Semester End Exam (SEE) question papers.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 384
+  },
+  {
+    "section": "3",
+    "code": "3.2-R02",
+    "title": "Ensure SEE questions are constructively aligned with specific COs, POs, and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 385
+  },
+  {
+    "section": "3",
+    "code": "3.2-R03",
+    "title": "Keep all details and evidence of SEE question paper evaluation in the course files.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 386
+  },
+  {
+    "section": "3",
+    "code": "3.3",
+    "title": "Evaluation of Laboratory Work and Workshop (Continuous and SEE)",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 387
+  },
+  {
+    "section": "3",
+    "code": "3.3-R01",
+    "title": "Provide details of the rubrics used to assess student learning in laboratories and workshops.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 388
+  },
+  {
+    "section": "3",
+    "code": "3.3-R02",
+    "title": "Link these laboratory and workshop rubrics directly to the targeted COs, POs, and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 389
+  },
+  {
+    "section": "3",
+    "code": "3.3-R03",
+    "title": "Maintain evidence of student assessments using these rubrics in the course files.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 390
+  },
+  {
+    "section": "3",
+    "code": "3.4",
+    "title": "Evaluation of Industrial Training/ Internship (Continuous and SEE)",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 391
+  },
+  {
+    "section": "3",
+    "code": "3.4-R01",
+    "title": "Provide details of the rubrics used to assess student learning during internships and industrial training.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 392
+  },
+  {
+    "section": "3",
+    "code": "3.4-R02",
+    "title": "Link these internship and training rubrics directly to the targeted POs and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 393
+  },
+  {
+    "section": "3",
+    "code": "3.4-R03",
+    "title": "Maintain evidence of student assessments using these rubrics in the course files.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 394
+  },
+  {
+    "section": "3",
+    "code": "3.5",
+    "title": "Evaluation of Projects",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 395
+  },
+  {
+    "section": "3",
+    "code": "3.7.1",
+    "title": "Describe the Assessment Tools and Processes Used to Gather the Data for the Evaluation of Course Outcome",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 395
+  },
+  {
+    "section": "3",
+    "code": "3.7.2",
+    "title": "Record the Attainment of Course Outcomes of all Courses with Respect to Set Attainment Levels",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 395
+  },
+  {
+    "section": "3",
+    "code": "3.5-R01",
+    "title": "Provide details of the specific rubrics used to assess student learning in projects.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 396
+  },
+  {
+    "section": "3",
+    "code": "3.5-R02",
+    "title": "Link these project evaluation rubrics directly to the targeted POs and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 397
+  },
+  {
+    "section": "3",
+    "code": "3.5-R03",
+    "title": "Maintain evidence of student project assessments using these rubrics in the course files.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 398
+  },
+  {
+    "section": "4",
+    "code": "4",
+    "title": "Students' Performance",
+    "description": "All Tier-I SAR criterion sections and their evidence requirements.",
+    "sort_order": 400,
+    "marks": 120
+  },
+  {
+    "section": "4",
+    "code": "4-R01",
+    "title": "Compile the sanctioned intake numbers for the program over the specified academic years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 413
+  },
+  {
+    "section": "4",
+    "code": "4-R02",
+    "title": "Calculate total first-year admissions minus migrations out, plus migrations in.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 414
+  },
+  {
+    "section": "4",
+    "code": "4-R03",
+    "title": "Record the number of students admitted in the second year via lateral entry, including leftover seats.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 415
+  },
+  {
+    "section": "4",
+    "code": "4-R04",
+    "title": "Record the number of students admitted in a separate division if applicable.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 416
+  },
+  {
+    "section": "4",
+    "code": "4-R05",
+    "title": "Record the total number of students admitted in the first year via all supernumerary quotas.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 417
+  },
+  {
+    "section": "4",
+    "code": "4-R06",
+    "title": "Track the exact number of students admitted and exited through multiple entry and exit points across different years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 418
+  },
+  {
+    "section": "4",
+    "code": "4-R07",
+    "title": "Record the total number of students who successfully graduated within the stipulated program period, separating those with and without backlogs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 419
+  },
+  {
+    "section": "4",
+    "code": "4.1",
+    "title": "Enrollment Ratio in the First Year",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 420
+  },
+  {
+    "section": "4",
+    "code": "4.1-R01",
+    "title": "Calculate the enrollment ratio for the first year over the past three academic years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 421
+  },
+  {
+    "section": "4",
+    "code": "4.1-R02",
+    "title": "Compute the average enrollment ratio to determine the final allocated marks based on the specified threshold tiers.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 422
+  },
+  {
+    "section": "4",
+    "code": "4.2",
+    "title": "Success Rate of the Students in the Stipulated Period of the Program",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 423
+  },
+  {
+    "section": "4",
+    "code": "4.2-R01",
+    "title": "Calculate the Success Rate by dividing the number of graduating students by the total adjusted number of admitted students.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 424
+  },
+  {
+    "section": "4",
+    "code": "4.2-R02",
+    "title": "Compute the mean Success Rate across the past three graduating batches.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 425
+  },
+  {
+    "section": "4",
+    "code": "4.3",
+    "title": "Academic Performance of the First-Year Students of the Program",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 426
+  },
+  {
+    "section": "4",
+    "code": "4.3-R01",
+    "title": "Calculate the Academic Performance Index (API) using the mean first-year GPA and the ratio of successful students to appeared students.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 427
+  },
+  {
+    "section": "4",
+    "code": "4.3-R02",
+    "title": "Compute the average API for first-year students over the past three academic years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 428
+  },
+  {
+    "section": "4",
+    "code": "4.4",
+    "title": "Academic Performance of the Second Year Students of the Program",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 429
+  },
+  {
+    "section": "4",
+    "code": "4.4-R01",
+    "title": "Calculate the API using the mean second-year GPA and the ratio of successful students to appeared students.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 430
+  },
+  {
+    "section": "4",
+    "code": "4.4-R02",
+    "title": "Compute the average API for second-year students over the past three academic years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 431
+  },
+  {
+    "section": "4",
+    "code": "4.5",
+    "title": "Academic Performance of the Third Year Students of the Program",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 432
+  },
+  {
+    "section": "4",
+    "code": "4.5-R01",
+    "title": "Calculate the API using the mean third-year GPA and the ratio of successful students to appeared students.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 433
+  },
+  {
+    "section": "4",
+    "code": "4.5-R02",
+    "title": "Compute the average API for third-year students over the past three academic years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 434
+  },
+  {
+    "section": "4",
+    "code": "4.6",
+    "title": "Placement, Higher Studies and Entrepreneurship",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 435
+  },
+  {
+    "section": "4",
+    "code": "4.6-R01",
+    "title": "Record the total number of final-year students for the past three batches.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 436
+  },
+  {
+    "section": "4",
+    "code": "4.6-R02",
+    "title": "Track the exact number of students placed, admitted to higher studies, and taking up entrepreneurship.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 437
+  },
+  {
+    "section": "4",
+    "code": "4.6-R03",
+    "title": "Calculate the Placement Index for each batch and compute the three-year average.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 438
+  },
+  {
+    "section": "4",
+    "code": "4.7",
+    "title": "Professional Activities",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 439
+  },
+  {
+    "section": "4",
+    "code": "4.7.1",
+    "title": "Professional Societies, Chapters and Clubs",
+    "description": "List active professional societies and the events they organised during the assessment period.",
+    "sort_order": 439
+  },
+  {
+    "section": "4",
+    "code": "4.7.2",
+    "title": "Participation in Professional Events",
+    "description": "Document student participation and awards by assessment year.",
+    "sort_order": 439
+  },
+  {
+    "section": "4",
+    "code": "4.7.3",
+    "title": "Departmental Journals, Magazines and Newsletters",
+    "description": "List student contributions to departmental publications by assessment year.",
+    "sort_order": 439
+  },
+  {
+    "section": "4",
+    "code": "4.7.4",
+    "title": "Student Publications",
+    "description": "List student papers in journals and conferences by assessment year.",
+    "sort_order": 439
+  },
+  {
+    "section": "4",
+    "code": "4.7-R01",
+    "title": "List all active professional societies, bodies, chapters, and clubs at the departmental level over the past three years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 440
+  },
+  {
+    "section": "4",
+    "code": "4.7-R02",
+    "title": "Provide a comprehensive list of all events organized by these professional societies and clubs over the past three years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 441
+  },
+  {
+    "section": "4",
+    "code": "4.7-R03",
+    "title": "Document student participation in external professional events (e.g., hackathons, ideathons) at other institutes over the past three years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 442
+  },
+  {
+    "section": "4",
+    "code": "4.7-R04",
+    "title": "Provide details of journals, magazines, and newsletters published by the department, including student involvement and editor names.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 443
+  },
+  {
+    "section": "4",
+    "code": "4.7-R05",
+    "title": "Document all student publications in journals and conferences over the past three years, including publisher details and any awards received.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 444
+  },
+  {
+    "section": "5",
+    "code": "5",
+    "title": "Faculty Information",
+    "description": "All Tier-I SAR criterion sections and their evidence requirements.",
+    "sort_order": 500,
+    "marks": 100
+  },
+  {
+    "section": "5",
+    "code": "5-R01",
+    "title": "Compile faculty details cumulatively for all three academic years (CAY, CAYm1, CAYm2) for the department and allied departments.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 546
+  },
+  {
+    "section": "5",
+    "code": "5-R02",
+    "title": "Ensure non-engineering programs have their own sufficient faculty and entirely exclude them from these engineering faculty calculations.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 547
+  },
+  {
+    "section": "5",
+    "code": "5-R03",
+    "title": "Include all regular and contractual faculty who meet AICTE qualifications and have taught for two consecutive semesters on a full-time basis.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 548
+  },
+  {
+    "section": "5",
+    "code": "5-R04",
+    "title": "Exclude any faculty members who do not carry a teaching or practical load.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 549
+  },
+  {
+    "section": "5",
+    "code": "5-R05",
+    "title": "Include administrative post holders (Director, Principal, Dean) only if they carry a formal teaching or practical load in the department.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 550
+  },
+  {
+    "section": "5",
+    "code": "5-R06",
+    "title": "Include Professors of Practice (PoP) up to a maximum of 20% of the required faculty strength, with 5% exclusively reserved for women.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 551
+  },
+  {
+    "section": "5",
+    "code": "5.1",
+    "title": "Student-Faculty Ratio",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 552
+  },
+  {
+    "section": "5",
+    "code": "5.1-R01",
+    "title": "Calculate the total number of students (S) across all UG and PG engineering programs in the department and allied departments/clusters.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 553
+  },
+  {
+    "section": "5",
+    "code": "5.1-R02",
+    "title": "Calculate the total student count for SFR by taking the sanctioned intake plus actual lateral entry admissions (strictly limited to 10% of the sanctioned intake).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 554
+  },
+  {
+    "section": "5",
+    "code": "5.1-R03",
+    "title": "Exclude all students admitted under supernumerary quotas (e.g., SNQ, EWS) from the SFR calculation.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 555
+  },
+  {
+    "section": "5",
+    "code": "5.1-R04",
+    "title": "Calculate the total number of regular and contractual faculty (F), strictly excluding faculty members who have a 100% teaching load in first-year courses.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 556
+  },
+  {
+    "section": "5",
+    "code": "5.1-R05",
+    "title": "Compute the Student-Faculty Ratio (SFR = S / F) for each of the three assessment years and calculate the final 3-year average.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 557
+  },
+  {
+    "section": "5",
+    "code": "5.2",
+    "title": "Faculty Qualification",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 558
+  },
+  {
+    "section": "5",
+    "code": "5.2-R01",
+    "title": "Calculate the total Required Faculty (RF) using the standard 20:1 student-faculty ratio formula (RF = S / 20).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 559
+  },
+  {
+    "section": "5",
+    "code": "5.2-R02",
+    "title": "Count the total number of faculty members possessing a Ph.D. degree or its AICTE/UGC equivalent (X).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 560
+  },
+  {
+    "section": "5",
+    "code": "5.2-R03",
+    "title": "Count the total number of faculty members possessing an M.Tech., M.E., or equivalent degree (Y).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 561
+  },
+  {
+    "section": "5",
+    "code": "5.2-R04",
+    "title": "Compute the final Faculty Qualification Index (FQI) using the formula: 2.5  [(10X + 4Y) / RF].",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 562
+  },
+  {
+    "section": "5",
+    "code": "5.3",
+    "title": "Faculty Cadre Proportion",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 563
+  },
+  {
+    "section": "5",
+    "code": "5.3-R01",
+    "title": "Calculate the required number of Professors (RF1) as exactly 1/9 of the total Required Faculty.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 564
+  },
+  {
+    "section": "5",
+    "code": "5.3-R02",
+    "title": "Calculate the required number of Associate Professors (RF2) as exactly 2/9 of the total Required Faculty.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 565
+  },
+  {
+    "section": "5",
+    "code": "5.3-R03",
+    "title": "Calculate the required number of Assistant Professors (RF3) as exactly 6/9 of the total Required Faculty.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 566
+  },
+  {
+    "section": "5",
+    "code": "5.3-R04",
+    "title": "Compile the actual available numbers of Professors (AF1), Associate Professors (AF2), and Assistant Professors (AF3) currently in the department.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 567
+  },
+  {
+    "section": "5",
+    "code": "5.3-R05",
+    "title": "Calculate the Cadre Proportion Marks using the specified weighted formula, ensuring the final score is capped at a maximum of 25 marks.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 568
+  },
+  {
+    "section": "5",
+    "code": "5.4",
+    "title": "Visiting/Adjunct Faculty/Professor of Practice",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 569
+  },
+  {
+    "section": "5",
+    "code": "5.4-R01",
+    "title": "Provide comprehensive details of industry experts, retired professors, or researchers engaged as visiting, adjunct, or PoP on a part-time or hourly basis.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 570
+  },
+  {
+    "section": "5",
+    "code": "5.4-R02",
+    "title": "Document a minimum of 50 cumulative hours of interaction per year with these adjunct/visiting faculties to secure the maximum 3 marks per year.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 571
+  },
+  {
+    "section": "5",
+    "code": "5.5",
+    "title": "Faculty Retention",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 572
+  },
+  {
+    "section": "5",
+    "code": "5.5-R01",
+    "title": "Categorize all available faculty into five specific experience brackets based strictly on their continuous tenure at the current institute (from less than 1 year to more than 4 years).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 573
+  },
+  {
+    "section": "5",
+    "code": "5.5-R02",
+    "title": "Calculate the Faculty Retention (FR) ratio for CAY, CAYm1, and CAYm2 using the specified weighted points formula against the Required Faculty (RF).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 574
+  },
+  {
+    "section": "5",
+    "code": "5.5-R03",
+    "title": "Compute the average Faculty Retention score across the three years, ensuring the final awarded marks are limited to 10.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 575
+  },
+  {
+    "section": "5",
+    "code": "5.1.2",
+    "title": "",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 595
+  },
+  {
+    "section": "6",
+    "code": "6",
+    "title": "Faculty Contributions",
+    "description": "All Tier-I SAR criterion sections and their evidence requirements.",
+    "sort_order": 600,
+    "marks": 120
+  },
+  {
+    "section": "6",
+    "code": "6.2-R10",
+    "title": "Document all institution seed money or internal research grants awarded to faculty members.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 600
+  },
+  {
+    "section": "6",
+    "code": "6.2-R11",
+    "title": "Record the exact amounts of internal seed money utilized and document the resulting project outcomes (e.g., publications, graduated students).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 601
+  },
+  {
+    "section": "6",
+    "code": "6.1",
+    "title": "Professional Development Activities",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 677
+  },
+  {
+    "section": "6",
+    "code": "6.1-R01",
+    "title": "Document active recognized professional memberships of faculty members at national and international levels.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 678
+  },
+  {
+    "section": "6",
+    "code": "6.1-R02",
+    "title": "Record the specific positions held and contributions made by faculty to these professional societies.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 679
+  },
+  {
+    "section": "6",
+    "code": "6.1-R03",
+    "title": "List all faculty members who successfully served as resource persons in Short-Term Training Programs (STTPs) or Faculty Development Programs (FDPs).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 680
+  },
+  {
+    "section": "6",
+    "code": "6.1-R04",
+    "title": "Document faculty participation in external STTPs and FDPs, strictly excluding any programs held at the parent institute.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 681
+  },
+  {
+    "section": "6",
+    "code": "6.1-R05",
+    "title": "Calculate participation points correctly (3 points for 2-5 days duration; 5 points for greater than 5 days duration).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 682
+  },
+  {
+    "section": "6",
+    "code": "6.1-R06",
+    "title": "Document all faculty contributions toward developing courses for SWAYAM, NPTEL, e-PG Pathshala, and other e-content.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 683
+  },
+  {
+    "section": "6",
+    "code": "6.1-R07",
+    "title": "Track all MOOC certifications obtained by faculty members through platforms like SWAYAM or NPTEL.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 684
+  },
+  {
+    "section": "6",
+    "code": "6.1-R08",
+    "title": "Record all FDPs and STTPs organized by the department that strictly meet the minimum 5-day duration requirement.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 685
+  },
+  {
+    "section": "6",
+    "code": "6.1-R09",
+    "title": "Document faculty support provided as mentors or facilitators in student innovative projects like hackathons and ideathons.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 686
+  },
+  {
+    "section": "6",
+    "code": "6.1-R10",
+    "title": "Document all faculty internships and training programs undertaken in industry or research organizations.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 687
+  },
+  {
+    "section": "6",
+    "code": "6.1-R11",
+    "title": "Record active faculty collaborations with industry and document their explicit outcomes (e.g., prototypes, joint papers, funded projects).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 688
+  },
+  {
+    "section": "6",
+    "code": "6.2",
+    "title": "Research and Development Activities",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 689
+  },
+  {
+    "section": "6",
+    "code": "6.2-R01",
+    "title": "Compile a comprehensive list of academic research papers published in Scopus/WoS indexed journals and conferences.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 690
+  },
+  {
+    "section": "6",
+    "code": "6.2-R02",
+    "title": "Verify that all listed publications feature the faculty member's affiliation aligned with the current institution.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 691
+  },
+  {
+    "section": "6",
+    "code": "6.2-R03",
+    "title": "Record all books and book chapters published by the faculty members.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 692
+  },
+  {
+    "section": "6",
+    "code": "6.2-R04",
+    "title": "Track the exact number of Ph.D. students enrolled within the department.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 693
+  },
+  {
+    "section": "6",
+    "code": "6.2-R05",
+    "title": "Track the exact number of Ph.D. students who successfully graduated from the department.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 694
+  },
+  {
+    "section": "6",
+    "code": "6.1.1",
+    "title": "Memberships in Profession Societies at National/International Levels",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.1.2",
+    "title": "Faculty as Resource Persons or Participants in STTPs/FDPs",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.1.2.1",
+    "title": "Faculty as Resource Persons in STTPs and FDPs",
+    "description": "List resource persons, programmes, dates, locations and organisers by assessment year.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.1.2.2",
+    "title": "Faculty Participation in STTPs and FDPs",
+    "description": "Record participation in eligible external programmes and the points earned by assessment year.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.1.3",
+    "title": "Faculty Contribution in Development of SWAYAM MOOCs and other E-Content",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.1.4",
+    "title": "Faculty Certification of MOOCs through SWAYAM, etc",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.1.5",
+    "title": "FDP/STTP Organized by the Department",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.1.6",
+    "title": "Faculty Support in Student Innovative Projects",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.1.7",
+    "title": "Faculty Internship/Training/Collaboration with Industry",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.2-R06",
+    "title": "Document all patents granted or published by faculty members over the last three years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.2.1",
+    "title": "Academic Research",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.2.2",
+    "title": "Ph.D. Student Details",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.2.3",
+    "title": "Development Activities",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.2.4",
+    "title": "Sponsored Research Project",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.2.5",
+    "title": "Consultancy Work",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.2.6",
+    "title": "Institution Seed Money or Internal Research Grant to its Faculty for Research Work",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 695
+  },
+  {
+    "section": "6",
+    "code": "6.2-R07",
+    "title": "Document all working models and prototypes developed by faculty members over the last three years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 696
+  },
+  {
+    "section": "6",
+    "code": "6.2-R08",
+    "title": "List all externally sponsored research projects (excluding infrastructure projects) and calculate the cumulative funding received.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 697
+  },
+  {
+    "section": "6",
+    "code": "6.2-R09",
+    "title": "List all external consultancy projects (excluding infrastructure projects) and calculate the cumulative funding received.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 698
+  },
+  {
+    "section": "7",
+    "code": "7",
+    "title": "Facilities and Technical Support",
+    "description": "All Tier-I SAR criterion sections and their evidence requirements.",
+    "sort_order": 700,
+    "marks": 100
+  },
+  {
+    "section": "7",
+    "code": "7.1",
+    "title": "Adequate and Well-Equipped Laboratories, and Technical Manpower",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 703
+  },
+  {
+    "section": "7",
+    "code": "7.1-R01",
+    "title": "Provide details of various laboratories specifically used for the program and at the department level.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 704
+  },
+  {
+    "section": "7",
+    "code": "7.1-R02",
+    "title": "List the batch size (number of students per setup), major equipment, and weekly utilization status for all courses utilizing each laboratory.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 705
+  },
+  {
+    "section": "7",
+    "code": "7.1-R03",
+    "title": "Provide a list of technical support staff appointed to the department, including their names, designations, and qualifications.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 706
+  },
+  {
+    "section": "7",
+    "code": "7.1-R04",
+    "title": "Ensure the data provided here does not duplicate information given in sections 7.2 and 7.5.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 707
+  },
+  {
+    "section": "7",
+    "code": "7.2",
+    "title": "Additional Facilities Created for Improving the Quality of Learning Experience in Laboratories",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 708
+  },
+  {
+    "section": "7",
+    "code": "7.2-R01",
+    "title": "Detail any additional facilities provided by the department to enhance the quality of learning in laboratories.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 709
+  },
+  {
+    "section": "7",
+    "code": "7.2-R02",
+    "title": "State the specific details, purpose for creating the facility, its utilization, and its relevance to targeted POs and PSOs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 710
+  },
+  {
+    "section": "7",
+    "code": "7.2-R03",
+    "title": "Ensure this data does not duplicate the core lab details from sections 7.1 and 7.5.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 711
+  },
+  {
+    "section": "7",
+    "code": "7.3",
+    "title": "Maintenance of Laboratories and Overall Ambiance",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 712
+  },
+  {
+    "section": "7",
+    "code": "7.3-R01",
+    "title": "Document the specific details regarding overall laboratory maintenance.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 713
+  },
+  {
+    "section": "7",
+    "code": "7.3-R02",
+    "title": "Provide details concerning the overall ambiance maintained within the department.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 714
+  },
+  {
+    "section": "7",
+    "code": "7.4",
+    "title": "Safety Measures in Laboratories",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 715
+  },
+  {
+    "section": "7",
+    "code": "7.4-R01",
+    "title": "Provide detailed documentation of the various safety measures deployed in each specific laboratory within the department.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 716
+  },
+  {
+    "section": "7",
+    "code": "7.5",
+    "title": "Project Laboratory/Research Laboratory / Centre of Excellence",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 717
+  },
+  {
+    "section": "7",
+    "code": "7.5-R01",
+    "title": "Provide details of laboratories dedicated to supporting projects, research, innovation, and startups.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 718
+  },
+  {
+    "section": "7",
+    "code": "7.5-R02",
+    "title": "Document any established Centres of Excellence within the department.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 719
+  },
+  {
+    "section": "7",
+    "code": "7.5-R03",
+    "title": "Ensure these research facilities do not duplicate the standard instructional labs listed in sections 7.1 and 7.2.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 720
+  },
+  {
+    "section": "8",
+    "code": "8",
+    "title": "Continuous Improvement",
+    "description": "All Tier-I SAR criterion sections and their evidence requirements.",
+    "sort_order": 800,
+    "marks": 80
+  },
+  {
+    "section": "8",
+    "code": "8.1",
+    "title": "Actions Taken Based on the Results of Evaluation of the COs, POs, and PSOs",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 822
+  },
+  {
+    "section": "8",
+    "code": "8.1-R01",
+    "title": "Identify the specific areas of weakness in the program based on the analysis of Course Outcomes (COs) attainment levels.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 823
+  },
+  {
+    "section": "8",
+    "code": "8.1-R02",
+    "title": "Document all measures identified and implemented to improve CO attainment levels for the assessment year, including curriculum interventions, pedagogical initiatives, and support system improvements.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 824
+  },
+  {
+    "section": "8",
+    "code": "8.1-R03",
+    "title": "Identify the specific areas of weakness in the program based on the analysis of PO and PSO attainment levels.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 825
+  },
+  {
+    "section": "8",
+    "code": "8.1-R04",
+    "title": "Document all measures identified and implemented over a two-year period to improve PO and PSO attainment levels.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 826
+  },
+  {
+    "section": "8",
+    "code": "8.2",
+    "title": "Academic Audit and Actions Taken thereof during the Period of Assessment",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 827
+  },
+  {
+    "section": "8",
+    "code": "8.2-R01",
+    "title": "Document the specific academic audit system and process utilized by the department.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 828
+  },
+  {
+    "section": "8",
+    "code": "8.2-R02",
+    "title": "Provide details on the exact implementation of this academic audit system specifically in relation to continuous improvement.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 829
+  },
+  {
+    "section": "8",
+    "code": "8.3",
+    "title": "Improvement in Faculty Qualification/Contribution",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 830
+  },
+  {
+    "section": "8",
+    "code": "8.3-R01",
+    "title": "Track and record the total number of faculty members possessing a Ph.D. degree for each of the three assessment years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 831
+  },
+  {
+    "section": "8",
+    "code": "8.3-R02",
+    "title": "Track and record the total number of faculty publications in peer-reviewed journals for each of the three assessment years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 832
+  },
+  {
+    "section": "8",
+    "code": "8.3-R03",
+    "title": "Track and record the total number of faculty publications in conferences for each of the three assessment years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 833
+  },
+  {
+    "section": "8",
+    "code": "8.4",
+    "title": "Improvement in Academic Performance",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 834
+  },
+  {
+    "section": "8",
+    "code": "8.4-R01",
+    "title": "Track and record the Academic Performance Index (API) of first-year students across the assessment period.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 835
+  },
+  {
+    "section": "8",
+    "code": "8.4-R02",
+    "title": "Track and record the Academic Performance Index (API) of second-year students across the assessment period.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 836
+  },
+  {
+    "section": "8",
+    "code": "8.4-R03",
+    "title": "Track and record the Academic Performance Index (API) of third-year students across the assessment period.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 837
+  },
+  {
+    "section": "8",
+    "code": "8.1.1",
+    "title": "Actions Taken Based on the Results of Evaluation of the COs Attainment",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 895
+  },
+  {
+    "section": "8",
+    "code": "8.1.2",
+    "title": "Actions Taken Based on the Results of Evaluation of the POs/PSOs Attainment",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 895
+  },
+  {
+    "section": "9",
+    "code": "9",
+    "title": "Student Support System and Governance",
+    "description": "All Tier-I SAR criterion sections and their evidence requirements.",
+    "sort_order": 900,
+    "marks": 120
+  },
+  {
+    "section": "9",
+    "code": "9.1",
+    "title": "First Year Student-Faculty Ratio (FYSFR)",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 939
+  },
+  {
+    "section": "9",
+    "code": "9.1-R01",
+    "title": "Calculate the First Year Student-Faculty Ratio (FYSFR) based on the required faculty for Basic Science, Humanities, and Engineering courses.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 940
+  },
+  {
+    "section": "9",
+    "code": "9.1-R02",
+    "title": "Ensure a minimum FYSFR of approximately 1:20 is maintained for intakes exceeding 720 students.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 941
+  },
+  {
+    "section": "9",
+    "code": "9.2",
+    "title": "Mentoring System",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 942
+  },
+  {
+    "section": "9",
+    "code": "9.2-R01",
+    "title": "Specify the type of mentoring provided (e.g., professional guidance, career advancement, course work specific, laboratory specific, all-round development).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 943
+  },
+  {
+    "section": "9",
+    "code": "9.2-R02",
+    "title": "Document the total number of faculty mentors, the number of students assigned per mentor, and the required frequency of meetings.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 944
+  },
+  {
+    "section": "9",
+    "code": "9.2-R03",
+    "title": "Report the implementation details and the effectiveness of the mentoring system using impact studies.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 945
+  },
+  {
+    "section": "9",
+    "code": "9.2-R04",
+    "title": "Document the mentoring services provided (both online and physical) and any senior-to-junior mentoring initiatives.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 946
+  },
+  {
+    "section": "9",
+    "code": "9.3",
+    "title": "Feedback Analysis",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 947
+  },
+  {
+    "section": "9",
+    "code": "9.3-R01",
+    "title": "Detail the feedback collection process regarding the Teaching and Learning Process (TLP) and state the average percentage of participating students.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 948
+  },
+  {
+    "section": "9",
+    "code": "9.3-R02",
+    "title": "Specify the feedback analysis process and the basis for taking corrective measures or providing rewards during the assessment period.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 949
+  },
+  {
+    "section": "9",
+    "code": "9.3-R03",
+    "title": "Exhibit the details of the analysis done and specify the exact number of corrective measures taken for TLP.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 950
+  },
+  {
+    "section": "9",
+    "code": "9.3-R04",
+    "title": "Detail the feedback collection process, its analysis, and corrective actions taken specifically regarding academic facilities.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 951
+  },
+  {
+    "section": "9",
+    "code": "9.4",
+    "title": "Training and Placement Support",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 952
+  },
+  {
+    "section": "9",
+    "code": "9.4-R01",
+    "title": "Provide details of training and placement support alongside a structured calendar of scheduled trainings.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 953
+  },
+  {
+    "section": "9",
+    "code": "9.4-R02",
+    "title": "Document the effectiveness of career guidance and specific industry interactions for pre-placement, internships, placement, counseling, and higher study support.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 954
+  },
+  {
+    "section": "9",
+    "code": "9.5",
+    "title": "Start-up and Entrepreneurship Activities",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 955
+  },
+  {
+    "section": "9",
+    "code": "9.5-R01",
+    "title": "Describe initiatives and facilities created to encourage student innovation, entrepreneurship, incubation, and start-ups.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 956
+  },
+  {
+    "section": "9",
+    "code": "9.5-R02",
+    "title": "Provide details on the utilization and effectiveness of these facilities, along with a verified list of beneficiaries.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 957
+  },
+  {
+    "section": "9",
+    "code": "9.6",
+    "title": "Governance and Transparency",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 958
+  },
+  {
+    "section": "9",
+    "code": "9.6-R01",
+    "title": "Provide details of the Institutional Strategic Plan or Institutional Development Plan (IDP), including its approval by competent authorities and its effective implementation and monitoring.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 959
+  },
+  {
+    "section": "9",
+    "code": "9.6-R02",
+    "title": "Detail the statutory and non-statutory administrative committees in place (e.g., Governing body, Academic Council/Senate, Grievance redressal, IQAC, Anti-Raging, Internal Complaints Committee).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 960
+  },
+  {
+    "section": "9",
+    "code": "9.6-R03",
+    "title": "Provide the approval records, member details, and meeting records (meeting notices, agendas, minutes, action taken) for all governance committees.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 961
+  },
+  {
+    "section": "9",
+    "code": "9.6-R04",
+    "title": "List all service rules, recruitment procedures, and promotion policies, including their year of publication.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 962
+  },
+  {
+    "section": "9",
+    "code": "9.6-R05",
+    "title": "Ensure all policies, financial power delegations, and committee agendas/minutes are transparently available on the Institute's website and state the extent of stakeholder awareness.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 963
+  },
+  {
+    "section": "9",
+    "code": "9.7",
+    "title": "Budget Allocation, Utilization, and Public Accounting at Institute Level",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 964
+  },
+  {
+    "section": "9",
+    "code": "9.7-R01",
+    "title": "Provide a summary of the financial year's budgeted and actual expenditures exclusively for the institution for the three financial years (CFYm1, CFYm2, CFYm3).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 965
+  },
+  {
+    "section": "9",
+    "code": "9.7-R02",
+    "title": "Ensure the budget is officially approved by the Institute BoG/GB/GC before the start of each financial year.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 966
+  },
+  {
+    "section": "9",
+    "code": "9.7-R03",
+    "title": "Provide exclusive audited financial records for the institute and make them publicly available on the Institute's website.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 967
+  },
+  {
+    "section": "9",
+    "code": "9.8",
+    "title": "Program Specific Budget Allocation, Utilization",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 968
+  },
+  {
+    "section": "9",
+    "code": "9.8-R01",
+    "title": "Provide a summary of the allocated budget versus the actual expenditure specifically at the program level for CFYm1, CFYm2, and CFYm3.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 969
+  },
+  {
+    "section": "9",
+    "code": "9.8-R02",
+    "title": "Document the justification and process of budgeting at the program level.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 970
+  },
+  {
+    "section": "9",
+    "code": "9.9",
+    "title": "Quality of Learning Resources (Hard/Soft)",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 971
+  },
+  {
+    "section": "9",
+    "code": "9.9-R01",
+    "title": "Detail the available learning resources, including e-resources (books and journals), and document their accessibility to students.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 972
+  },
+  {
+    "section": "9",
+    "code": "9.9-R02",
+    "title": "Describe the institutional support provided to students specifically for self-learning activities.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 973
+  },
+  {
+    "section": "9",
+    "code": "9.10",
+    "title": "E-Governance",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 974
+  },
+  {
+    "section": "9",
+    "code": "9.10-R01",
+    "title": "Describe the implementation of e-governance initiatives, sustainable practices in academic/learning management, and campus-wide computing resources.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 975
+  },
+  {
+    "section": "9",
+    "code": "9.10-R02",
+    "title": "Document the accessibility and availability of these computing resources to support academic and professional activities for students and faculty.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 976
+  },
+  {
+    "section": "9",
+    "code": "9.11",
+    "title": "Initiatives and Implementation of Sustainable Development Goals (SDGs)",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 977
+  },
+  {
+    "section": "9",
+    "code": "9.11-R01",
+    "title": "Provide details of initiatives taken toward SDG implementation (e.g., green energy, waste management, preserving water, net zero, renewables).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 978
+  },
+  {
+    "section": "9",
+    "code": "9.11-R02",
+    "title": "Provide tangible evidence of implementation, such as assigned projects, R&D activities, entrepreneurial activities, or outreach programs.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 979
+  },
+  {
+    "section": "9",
+    "code": "9.12",
+    "title": "Innovative Educational Initiatives and Implementation",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 980
+  },
+  {
+    "section": "9",
+    "code": "9.12-R01",
+    "title": "Detail initiatives supporting student mobility, academic bank of credits, and holistic education (including human values and multidisciplinary/interdisciplinary curriculums).",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 981
+  },
+  {
+    "section": "9",
+    "code": "9.12-R02",
+    "title": "Detail initiatives regarding the Indian Knowledge System and teaching in Indian languages.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 982
+  },
+  {
+    "section": "9",
+    "code": "9.12-R03",
+    "title": "Document institutional policies on inclusivity and equity, and their implementation to support economically, socially, and physically challenged students.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 983
+  },
+  {
+    "section": "9",
+    "code": "9.12-R04",
+    "title": "Document the specific action plan and its implementation for assisting slow learners.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 984
+  },
+  {
+    "section": "9",
+    "code": "9.13",
+    "title": "Faculty Performance Appraisal and Development System (FPADS)",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 985
+  },
+  {
+    "section": "9",
+    "code": "9.13-R01",
+    "title": "Document the well-defined system used for faculty appraisal across all assessment years.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 986
+  },
+  {
+    "section": "9",
+    "code": "9.13-R02",
+    "title": "Assess and document the actual implementation and the effectiveness of this performance appraisal system.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 987
+  },
+  {
+    "section": "9",
+    "code": "9.14",
+    "title": "Outreach Activities",
+    "description": "NBA SAR subsection. Capture narrative, year-wise figures, calculations, and supporting evidence as applicable.",
+    "sort_order": 988
+  },
+  {
+    "section": "9",
+    "code": "9.14-R01",
+    "title": "Provide details of outreach activities undertaken by students, such as community service, Unnat Bharat Abhiyan, social internships, and society connect activities.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 989
+  },
+  {
+    "section": "9",
+    "code": "9.14-R02",
+    "title": "Document the specific achievements resulting from these outreach activities.",
+    "description": "Evidence checklist item from the local NBA Tier-I coverage checklist.",
+    "sort_order": 990
+  },
+  {
+    "section": "9",
+    "code": "9.3.1",
+    "title": "Feedback on Teaching and Learning Process and Corrective Measures Taken, if any",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 995
+  },
+  {
+    "section": "9",
+    "code": "9.3.2",
+    "title": "Feedback on Academic Facilities",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 995
+  },
+  {
+    "section": "9",
+    "code": "9.6.1",
+    "title": "Availability of the Institutional Strategic Plan and its Effective Implementation and Monitoring",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 995
+  },
+  {
+    "section": "9",
+    "code": "9.6.2",
+    "title": "Governing Body, Administrative Setup, Functions of Various Bodies, Service Rules, Recruitment procedures and Promotion Policies",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 995
+  },
+  {
+    "section": "9",
+    "code": "9.6.3",
+    "title": "Transparency",
+    "description": "Numbered SAR sub-section transcribed from the supplied GAPC v4.0 Tier-I PDF.",
+    "sort_order": 995
+  },
+  {
+    "section": "ANNEXURE_I",
+    "code": "ANNEXURE-I",
+    "title": "Knowledge and Attitude Profile (WK)",
+    "description": "WK1-WK8 profile statements and program alignment.",
+    "sort_order": 1000
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "ANNEXURE-II",
+    "title": "Program Outcomes and Program Specific Outcomes",
+    "description": "Standard PO1-PO12 and program-specific outcomes.",
+    "sort_order": 1001
+  },
+  {
+    "section": "ANNEXURE_I",
+    "code": "WK1",
+    "title": "Knowledge and Attitude Profile WK1",
+    "description": "Annexure I statement and program evidence alignment for WK1.",
+    "sort_order": 1001
+  },
+  {
+    "section": "ANNEXURE_III",
+    "code": "ANNEXURE-III",
+    "title": "Allied Departments / Cluster",
+    "description": "Allied engineering departments and programs included in the assessment.",
+    "sort_order": 1002
+  },
+  {
+    "section": "ANNEXURE_I",
+    "code": "WK2",
+    "title": "Knowledge and Attitude Profile WK2",
+    "description": "Annexure I statement and program evidence alignment for WK2.",
+    "sort_order": 1002
+  },
+  {
+    "section": "PART_C",
+    "code": "C",
+    "title": "Declaration by the Institution",
+    "description": "Institution declaration, authorized signatories, and submission attestations.",
+    "sort_order": 1003
+  },
+  {
+    "section": "ANNEXURE_I",
+    "code": "WK3",
+    "title": "Knowledge and Attitude Profile WK3",
+    "description": "Annexure I statement and program evidence alignment for WK3.",
+    "sort_order": 1003
+  },
+  {
+    "section": "ANNEXURE_I",
+    "code": "WK4",
+    "title": "Knowledge and Attitude Profile WK4",
+    "description": "Annexure I statement and program evidence alignment for WK4.",
+    "sort_order": 1004
+  },
+  {
+    "section": "ANNEXURE_I",
+    "code": "WK5",
+    "title": "Knowledge and Attitude Profile WK5",
+    "description": "Annexure I statement and program evidence alignment for WK5.",
+    "sort_order": 1005
+  },
+  {
+    "section": "ANNEXURE_I",
+    "code": "WK6",
+    "title": "Knowledge and Attitude Profile WK6",
+    "description": "Annexure I statement and program evidence alignment for WK6.",
+    "sort_order": 1006
+  },
+  {
+    "section": "ANNEXURE_I",
+    "code": "WK7",
+    "title": "Knowledge and Attitude Profile WK7",
+    "description": "Annexure I statement and program evidence alignment for WK7.",
+    "sort_order": 1007
+  },
+  {
+    "section": "ANNEXURE_I",
+    "code": "WK8",
+    "title": "Knowledge and Attitude Profile WK8",
+    "description": "Annexure I statement and program evidence alignment for WK8.",
+    "sort_order": 1008
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO1",
+    "title": "Program Outcome PO1",
+    "description": "Annexure II standard NBA Program Outcome PO1 statement and curriculum mapping.",
+    "sort_order": 1021
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO2",
+    "title": "Program Outcome PO2",
+    "description": "Annexure II standard NBA Program Outcome PO2 statement and curriculum mapping.",
+    "sort_order": 1022
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO3",
+    "title": "Program Outcome PO3",
+    "description": "Annexure II standard NBA Program Outcome PO3 statement and curriculum mapping.",
+    "sort_order": 1023
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO4",
+    "title": "Program Outcome PO4",
+    "description": "Annexure II standard NBA Program Outcome PO4 statement and curriculum mapping.",
+    "sort_order": 1024
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO5",
+    "title": "Program Outcome PO5",
+    "description": "Annexure II standard NBA Program Outcome PO5 statement and curriculum mapping.",
+    "sort_order": 1025
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO6",
+    "title": "Program Outcome PO6",
+    "description": "Annexure II standard NBA Program Outcome PO6 statement and curriculum mapping.",
+    "sort_order": 1026
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO7",
+    "title": "Program Outcome PO7",
+    "description": "Annexure II standard NBA Program Outcome PO7 statement and curriculum mapping.",
+    "sort_order": 1027
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO8",
+    "title": "Program Outcome PO8",
+    "description": "Annexure II standard NBA Program Outcome PO8 statement and curriculum mapping.",
+    "sort_order": 1028
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO9",
+    "title": "Program Outcome PO9",
+    "description": "Annexure II standard NBA Program Outcome PO9 statement and curriculum mapping.",
+    "sort_order": 1029
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO10",
+    "title": "Program Outcome PO10",
+    "description": "Annexure II standard NBA Program Outcome PO10 statement and curriculum mapping.",
+    "sort_order": 1030
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO11",
+    "title": "Program Outcome PO11",
+    "description": "Annexure II standard NBA Program Outcome PO11 statement and curriculum mapping.",
+    "sort_order": 1031
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PO12",
+    "title": "Program Outcome PO12",
+    "description": "Annexure II standard NBA Program Outcome PO12 statement and curriculum mapping.",
+    "sort_order": 1032
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PSO1",
+    "title": "Program Specific Outcome PSO1",
+    "description": "Program-specific outcome statement and mapped course evidence (maximum three).",
+    "sort_order": 1041
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PSO2",
+    "title": "Program Specific Outcome PSO2",
+    "description": "Program-specific outcome statement and mapped course evidence (maximum three).",
+    "sort_order": 1042
+  },
+  {
+    "section": "ANNEXURE_II",
+    "code": "PSO3",
+    "title": "Program Specific Outcome PSO3",
+    "description": "Program-specific outcome statement and mapped course evidence (maximum three).",
+    "sort_order": 1043
+  },
+  {
+    "section": "ANNEXURE_III",
+    "code": "ANNEXURE-III-1",
+    "title": "Engineering departments and programs in the accreditation cluster",
+    "description": "Annexure III allied department and cluster listing.",
+    "sort_order": 1061
+  },
+  {
+    "section": "ANNEXURE_III",
+    "code": "ANNEXURE-III-2",
+    "title": "Allied departments and corresponding engineering programs",
+    "description": "Annexure III allied department and cluster listing.",
+    "sort_order": 1062
+  },
+  {
+    "section": "PART_C",
+    "code": "C1",
+    "title": "Institution declaration",
+    "description": "Part C declaration and authorized institutional attestation.",
+    "sort_order": 1081
+  },
+  {
+    "section": "PART_C",
+    "code": "C2",
+    "title": "Authorized signatory and head of institution attestation",
+    "description": "Part C declaration and authorized institutional attestation.",
+    "sort_order": 1082
+  }
+]
