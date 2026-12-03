@@ -29,8 +29,9 @@ import SemesterResults from './SemesterResults'
 import PrintLetterhead from './PrintLetterhead'
 import ThemeSettings, { initialTheme, themeStorageKey } from './ThemeSettings'
 import { wadiaCollege, wadiaCrest } from './wadiaBrand.js'
+import { frontendPreview } from './previewConfig.js'
 
-const navItems = [
+export const navItems = [
   { label: 'Overview', icon: LayoutDashboard },
   { label: 'Manage notices', icon: Bell },
   { label: 'Student profile', icon: GraduationCap },
@@ -51,12 +52,39 @@ const navItems = [
 ]
 
 const campusPages = ['Academics', 'Examinations', 'Mentoring & student support', 'Activities & approvals', 'Users & audit']
+export const pageLabels = [...navItems.map(item => item.label), 'Reports & analytics', 'Settings']
+const pageLabelSet = new Set(pageLabels)
+const pageSlug = label => label.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+export function pageFromLocation() {
+  const base = import.meta.env.BASE_URL
+  const pathname = window.location.pathname
+  const route = pathname.startsWith(base) ? pathname.slice(base.length).replace(/\/$/, '') : ''
+  return pageLabels.find(label => pageSlug(label) === route) || 'Overview'
+}
+
+export function pageUrl(label) {
+  const base = import.meta.env.BASE_URL
+  return label === 'Overview' ? base : base + pageSlug(label) + '/'
+}
 
 const colors = ['#1878d2', '#35b8a6', '#a6b7cc']
 function App({ store }) {
   const readOnly = Boolean(store.readOnly)
+  const preview = Boolean(store.preview || frontendPreview)
   const [switchingAccount, setSwitchingAccount] = useState(false)
-  const [active, setActive] = useState('Overview')
+  const [active, setActiveState] = useState(pageFromLocation)
+  const setActive = label => {
+    if (!pageLabelSet.has(label)) return
+    setActiveState(label)
+    const target = pageUrl(label)
+    if (window.location.pathname !== target) window.history.pushState({ erpPage: label }, '', target)
+  }
+  useEffect(() => {
+    const syncRoute = () => setActiveState(pageFromLocation())
+    window.addEventListener('popstate', syncRoute)
+    return () => window.removeEventListener('popstate', syncRoute)
+  }, [])
   useLayoutEffect(() => {
     document.title = active + ' | MES Wadia College ERP'
   }, [active])
@@ -70,10 +98,10 @@ function App({ store }) {
   const campus = academicData.campus
   const clubOwners = new Set(campus.accounts.filter(item => item.role === 'Student' && has(item, 'Club Authority')).map(item => item.id))
   const account = campus.accounts.find(item => item.id === store.account.id) || store.account
-  const admin = isAdmin(account)
-  const hod = has(account, 'HOD')
-  const canPublishNotices = admin || account.role === 'Faculty'
-  const allowed = label => readOnly ? label === 'Overview' : admin || label === 'Overview' || label === 'Academic modules' ||
+  const admin = preview || isAdmin(account)
+  const hod = preview || has(account, 'HOD')
+  const canPublishNotices = preview || admin || account.role === 'Faculty'
+  const allowed = label => preview ? pageLabelSet.has(label) : readOnly ? label === 'Overview' : admin || label === 'Overview' || label === 'Academic modules' ||
     (label === 'Manage notices' && canPublishNotices) ||
     (label === 'Student profile' && account.role === 'Student') ||
     (campusPages.includes(label) && label !== 'Users & audit') ||
@@ -134,7 +162,7 @@ function App({ store }) {
   }
 
   function action(label) {
-    setNotice(`${label} is ready to connect to the ERP API.`)
+    setNotice(preview ? `${label} is available in this local browser preview.` : `${label} is ready to connect to the ERP API.`)
     window.setTimeout(() => setNotice(''), 3200)
   }
 
@@ -201,7 +229,7 @@ function App({ store }) {
         <header className="topbar">
           <div className="topbar-left"><button className="icon-button menu-button" aria-label="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={19} /></button><div className="breadcrumb"><span>Wadia College</span><ChevronRight size={14} /><b>{active}</b></div></div>
           <div className="topbar-actions">
-            <div className="system-status">{!readOnly && <span className="live-dot" />} {store.label}</div>
+            <div className="system-status">{!readOnly && !preview && <span className="live-dot" />} {store.label}</div>
             {!readOnly && <><button className="icon-button notification-button" aria-label="Notifications" onClick={() => action('Notifications')}><Bell size={18} /><i /></button><div className="top-divider" /><button className="help-button" onClick={() => action('Help center')}><CircleHelp size={17} /><span>Help center</span></button></>}
           </div>
         </header>
@@ -213,7 +241,7 @@ function App({ store }) {
               <p>{readOnly ? 'Institutional dashboard' : hod ? 'Head of department' : clubOwners.has(account.id) ? 'Student · Club owner' : account.role}{account.department && ' · ' + account.department}</p></div>
           </div>
 
-          {readOnly && <div className="workspace-controls" role="status">
+          {readOnly && !preview && <div className="workspace-controls" role="status">
             <span><strong>Read-only preview.</strong> The ERP backend is unavailable. This dashboard shows fictional sample data. Editing is unavailable.</span>
             <button className="button button-outline" onClick={() => window.location.reload()}>Retry connection</button>
           </div>}
@@ -254,7 +282,7 @@ function App({ store }) {
           {admin && active === 'Students & Admissions' && <Directory key="students" campus={campus} role="Student" navigate={setActive}/>}
           {admin && active === 'Faculty & HR' && <Directory key="faculty" campus={campus} role="Faculty" navigate={setActive}/>}
 
-          <footer className="page-footer"><span>© 2025 {wadiaCollege}</span><span><ShieldCheck size={15} /> {readOnly ? 'Fictional sample data' : 'Django workspace · PostgreSQL'}</span></footer>
+          <footer className="page-footer"><span>© 2025 {wadiaCollege}</span><span><ShieldCheck size={15} /> {readOnly ? 'Fictional sample data' : store.label}</span></footer>
         </div>
       </main>
       {sidebarOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}

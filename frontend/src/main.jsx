@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import App from './App.jsx'
-import { openWorkspace, workspaceRequest } from './educationServices'
-import { createSampleAcademicData } from './academicData'
-import { upgradeEducation } from './educationMigration'
-import { seedCampusScale } from './educationSeed'
+import { createFrontendPreviewWorkspace, openWorkspace, workspaceRequest } from './educationServices'
+import { frontendPreview } from './previewConfig'
 import { WadiaPageLoader } from './WadiaLoaders'
 import './styles.css'
 import './enhancements.css'
@@ -23,11 +21,6 @@ async function workspaceForSession(session, options) {
   return account ? { ...await openWorkspace(account, options), demoAccounts } : null
 }
 
-function previewWorkspace() {
-  const initial = seedCampusScale(upgradeEducation(createSampleAcademicData()))
-  return { initial, account: initial.campus.accounts[0], label: 'Read-only preview', readOnly: true }
-}
-
 function Startup() {
   const [store, setStore] = useState(null)
   const [ready, setReady] = useState(false)
@@ -36,6 +29,13 @@ function Startup() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
+    if (frontendPreview) {
+      createFrontendPreviewWorkspace()
+        .then(setStore)
+        .catch(failure => setError(failure.message))
+        .finally(() => setReady(true))
+      return
+    }
     const options = { signal: AbortSignal.timeout(5000) }
     workspaceRequest('session', undefined, options)
       .then(async current => {
@@ -45,7 +45,7 @@ function Startup() {
         setSession(current)
         setStore(await workspaceForSession(current, options))
       })
-      .catch(() => setStore(previewWorkspace()))
+      .catch(failure => setError(failure.message))
       .finally(() => setReady(true))
   }, [])
 
