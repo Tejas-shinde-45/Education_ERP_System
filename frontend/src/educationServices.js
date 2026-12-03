@@ -4,6 +4,7 @@ import { seedCampusScale } from './educationSeed.js'
 import { createSampleAcademicData } from './academicData.js'
 import { frontendPreview } from './previewConfig.js'
 import { baseIdentity } from './sisFields.js'
+import { noticeExpiryTime, validNoticeExpiry } from './noticeExpiry.js'
 
 const api = '/api/workspace/'
 const storageKey = 'wadia-standalone-erp-v1'
@@ -269,20 +270,37 @@ function standaloneResponse(path, body) {
     audit_id: item.id, entity_type: item.area, actor_name: item.actor, target_user_or_club: item.target,
     status_transition: item.action, actor_role: 'Preview account', remarks_or_reason: item.after?.notes || '', diff_snapshot: item.after || {},
   }))
-  if (route === 'notices') {
+  if (route === 'notices' || route === 'receipt') {
+    const account = standaloneAccount(data)
+    const student = account.role === 'Student'
+    const values = student ? previewProfile(data, account.id).identity : {}
+    const visible = notice => Date.now() < noticeExpiryTime(notice.expiresOn) && (student
+      ? Object.entries(notice.targets || {}).every(([field, target]) => !target || values[field] === target)
+      : account.role === 'Super Admin' || notice.authorId === account.id ||
+        !notice.targets?.Department || notice.targets.Department === account.department)
+
+    if (route === 'receipt') {
+      const notice = data.campus.notices.find(item => item.id === body?.id)
+      if (!student || !notice || !visible(notice)) throw new Error('This account cannot acknowledge that notice.')
+      const readers = new Set(notice.readBy || [])
+      if (body.read) readers.add(account.id)
+      else readers.delete(account.id)
+      updatePreviewData(current => ({ ...current, campus: { ...current.campus,
+        notices: current.campus.notices.map(item => item.id === notice.id ? { ...item, readBy: [...readers] } : item) } }))
+      return { ok: true }
+    }
     if (body) {
+      if (!['Super Admin', 'Faculty'].includes(account.role)) throw new Error('This account cannot post notices.')
+      if (!validNoticeExpiry(body.expiresOn)) throw new Error('Choose an expiry date of today or later.')
+      const targets = { ...body.targets }
+      if (account.role === 'Faculty') targets.Department = account.department
       const notice = { id: 'preview-notice-' + crypto.randomUUID(), title: body.title || 'New announcement', body: body.body || '',
-        category: body.category || 'General', priority: body.priority || 'Normal', by: accountName(data, account), role: account?.role || 'Super Admin',
-        created: now, read: false, pdf: null }
+        category: body.category || 'General', priority: body.priority || 'Normal', by: account.name, role: account.role,
+        authorId: account.id, targets, expiresOn: body.expiresOn || '', created: now, readBy: [], pdf: null }
       updatePreviewData(current => ({ ...current, campus: { ...current.campus, notices: [notice, ...current.campus.notices] } }))
       return notice
     }
-    return data.campus.notices
-  }
-  if (route === 'receipt' && body?.id) {
-    updatePreviewData(current => ({ ...current, campus: { ...current.campus,
-      notices: current.campus.notices.map(item => item.id === body.id ? { ...item, read: Boolean(body.read) } : item) } }))
-    return { ok: true }
+    return data.campus.notices.filter(visible).map(notice => ({ ...notice, read: Boolean(notice.readBy?.includes(account.id)) }))
   }
   if (route === 'notifications') return data.campus.notifications
   if (route === 'profile-request-notifications') return []
@@ -432,10 +450,6 @@ function standaloneResponse(path, body) {
   if (route.startsWith('events/')) return { ok: true }
   if (route === 'audit' || route.startsWith('audit/')) return data.campus.audit
   return {}
-}
-
-function accountName(data, account) {
-  return data.campus.accounts.find(item => item.id === account?.id)?.name || account?.name || 'Preview account'
 }
 
 export async function workspaceRequest(path, body, { signal, account } = {}) {

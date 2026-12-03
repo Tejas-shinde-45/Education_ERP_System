@@ -12,6 +12,29 @@ def collection(name):
     return WorkspaceState.objects.filter(pk=name).values_list("records", flat=True).first() or []
 
 
+def parent_teacher_students(profile):
+    if profile.role != "faculty" or not has(profile, "parent_teacher"):
+        return set()
+    return {row["studentId"] for row in collection("campus/mentors")
+            if row.get("active") and row.get("facultyId") == profile.user.username}
+
+
+def validate_parent_teacher_assignments(previous, incoming):
+    previous_by_id = {record["id"]: record for record in previous}
+    additions = [record for record in incoming if record.get("active") and
+                 record.get("assignmentType") == "Parent-Teacher" and record != previous_by_id.get(record["id"])]
+    if not additions:
+        return
+    identifiers = {record.get(field) for record in additions for field in ("facultyId", "studentId")
+                   if isinstance(record.get(field), str)}
+    active = AccountProfile.objects.filter(user__username__in=identifiers, is_active=True, user__is_active=True)
+    faculty = set(active.filter(role="faculty", permission_addons__addon="parent_teacher").values_list("user__username", flat=True))
+    students = set(active.filter(role="student").values_list("user__username", flat=True))
+    check(all(isinstance(row.get("facultyId"), str) and row["facultyId"] in faculty and
+              isinstance(row.get("studentId"), str) and row["studentId"] in students for row in additions),
+          "Choose an active Parent-Teacher and active students.")
+
+
 def subjects_for(profile):
     courses = collection("campus/courses")
     username = profile.user.username
@@ -37,7 +60,10 @@ def visible_rows(profile, name, rows):
         return [{**r, field: {own: r[field][own]}} if profile.role == "student" else r
                 for r in rows if r.get("courseId") in allowed_courses and (profile.role != "student" or own in r.get(field, {}))]
     if name in ("campus/attendanceImports", "campus/semesterResults", "campus/support", "campus/mentors"):
-        return [r for r in rows if r.get("studentId") == own or profile.role == "faculty" and r.get("studentId") in students]
+        scoped_students = students
+        if name in ("campus/support", "campus/mentors"):
+            scoped_students = students | parent_teacher_students(profile)
+        return [r for r in rows if r.get("studentId") == own or profile.role == "faculty" and r.get("studentId") in scoped_students]
     if name == "operations/schedule":
         return rows if profile.role == "faculty" else [r for r in rows if r.get("department") == profile.workspace_department]
     if name in ("register/activities-approvals", "operations/timetables"):
@@ -122,6 +148,9 @@ def workspace(request, profile, body):
             for account in rows:
                 if account != before.get(account["id"]):
                     save_account(profile, account)
+        if name == "campus/mentors":
+            permit(is_admin(profile))
+            validate_parent_teacher_assignments(row.records, rows)
         row.records = save_scoped(profile, row, rows)
         row.revision += 1
         row.save(update_fields=["records", "revision"])

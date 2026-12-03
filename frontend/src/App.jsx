@@ -18,7 +18,7 @@ import AcademicsWorkspace from './AcademicsWorkspace'
 import StudentFinance from './StudentFinance'
 import { Administration, CampusOverview, Directory, Mentoring, Teaching } from './CampusWorkspace'
 import Activities from './ActivityWorkspace'
-import { CohortSummary, MentorAlerts, Notices, ProfileChangeQueue, ProfileRequestAlerts, StudentProfile, ProfileAvatar } from './StudentServices'
+import { CohortSummary, ManageNotices, MentorAlerts, NoticeNotifications, StudentNotice, ProfileChangeQueue, ProfileRequestAlerts, StudentProfile, ProfileAvatar, useNoticeFeed } from './StudentServices'
 import FacultyPortfolio from './FacultyPortfolio'
 import './profile-navigation.css'
 import { ActivityAudit } from './ActivityAudit'
@@ -34,7 +34,8 @@ import ArchitectureDiagram from './ArchitectureDiagram'
 import ModuleOverview from './ModuleOverview'
 import { defaultDegree, degreeOptions } from './accountDirectory'
 import CompletionTracker, { completionsPath } from './CompletionTracker'
-import { overviewChoice, overviewSection } from './moduleDirectory'
+import { overviewChoice, overviewSection, parentTeacherAssignmentPage, parentTeacherPages } from './moduleDirectory'
+import ParentTeacherAssignments from './ParentTeacherAssignments'
 import SchemaInspector, { schemaPath } from './SchemaInspector'
 import { wadiaCollege, wadiaCrest } from './wadiaBrand.js'
 import { frontendPreview } from './previewConfig.js'
@@ -42,7 +43,7 @@ import { frontendPreview } from './previewConfig.js'
 export const navItems = [
   { label: 'Overview', icon: LayoutDashboard },
   { label: 'Manage notices', icon: Bell },
-  { label: 'Profile change requests', icon: ClipboardCheck },
+  { label: 'Parent-Teacher', icon: Users },
   { label: 'Activities audit log', icon: ShieldCheck },
   { label: 'Students & Admissions', icon: GraduationCap },
   { label: 'Admissions decisions', icon: ClipboardCheck },
@@ -51,16 +52,13 @@ export const navItems = [
   { label: 'Timetable', icon: CalendarDays },
   { label: 'Finance', icon: CreditCard },
   { label: 'Examinations', icon: ClipboardCheck },
-  { label: 'Mentoring & student support', icon: Users },
-  { label: 'Activities & approvals', icon: ClipboardCheck },
-  { label: 'Student clubs', icon: Users },
   { label: 'Academic modules', icon: BookOpen },
   { label: 'NBA SAR Center', icon: ShieldCheck },
   { label: 'Users & audit', icon: Settings2 },
 ]
 
 const campusPages = ['Academics', 'Examinations', 'Mentoring & student support', 'Activities & approvals', 'Users & audit']
-export const pageLabels = [...navItems.map(item => item.label), 'Reports & analytics', 'Settings', 'My Profile']
+export const pageLabels = [...navItems.map(item => item.label), ...parentTeacherPages, 'Reports & analytics', 'Settings', 'My Profile']
 const pageLabelSet = new Set(pageLabels)
 const pageSlug = label => label.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
@@ -71,6 +69,9 @@ export function pageFromLocation() {
   if (pathname === completionsPath || pathname === completionsPath + '/') return 'Module completions'
   const route = pathname.startsWith(base) ? pathname.slice(base.length).replace(/\/$/, '') : ''
   if (route === 'student-profile') return 'My Profile'
+  if (route.startsWith('parent-teacher/')) {
+    return parentTeacherPages.find(label => 'parent-teacher/' + pageSlug(label) === route) || 'Parent-Teacher'
+  }
   return pageLabels.find(label => pageSlug(label) === route) || 'Overview'
 }
 
@@ -78,6 +79,7 @@ export function pageUrl(label) {
   if (label === 'Database Schema') return schemaPath
   if (label === 'Module completions') return completionsPath
   const base = import.meta.env.BASE_URL
+  if (parentTeacherPages.includes(label)) return base + 'parent-teacher/' + pageSlug(label) + '/'
   return label === 'Overview' ? base : base + pageSlug(label) + '/'
 }
 
@@ -87,7 +89,7 @@ function App({ store }) {
   const preview = Boolean(store.preview || frontendPreview)
   const [switchingAccount, setSwitchingAccount] = useState(false)
   const [avatarRevision, setAvatarRevision] = useState(0)
-  const [active, setActiveState] = useState(pageFromLocation)
+  const [routePage, setActiveState] = useState(pageFromLocation)
   const canInspectSchema = store.canInspectSchema
   const setActive = label => {
     if (!pageLabelSet.has(label) && !['Database Schema', 'Module completions'].includes(label)) return
@@ -103,10 +105,10 @@ function App({ store }) {
   useEffect(() => {
     const hash = window.location.hash
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
-  }, [active])
+  }, [routePage])
   useLayoutEffect(() => {
-    document.title = (active === 'Overview' ? 'MES Wadia College ERP' : active + ' | MES Wadia College ERP')
-  }, [active])
+    document.title = (routePage === 'Overview' ? 'MES Wadia College ERP' : routePage + ' | MES Wadia College ERP')
+  }, [routePage])
   const [theme, setTheme] = useState(initialTheme)
   useLayoutEffect(() => {
     document.documentElement.dataset.colorScheme = theme === 'wadia-dark' ? 'dark' : 'light'
@@ -114,7 +116,6 @@ function App({ store }) {
   const [animations, setAnimations] = useState(initialAnimations)
   const navigationRef = useRef(null)
   const pageContentRef = useRef(null)
-  const lastPage = useRef(active)
   const [collapsibleNavigation, setCollapsibleNavigation] = useState(() => localStorage.getItem(collapsibleNavigationKey) === 'on')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const openNavigationButton = useRef(null)
@@ -128,6 +129,7 @@ function App({ store }) {
   const campus = academicData.campus
   const clubOwners = new Set(campus.accounts.filter(item => item.role === 'Student' && has(item, 'Club Authority')).map(item => item.id))
   const account = campus.accounts.find(item => item.id === store.account.id) || store.account
+  const noticeFeed = useNoticeFeed(account, !readOnly)
   const canSelectDegree = !readOnly && isAdmin(account)
   const directoryDegree = canSelectDegree ? selectedDegree : ''
   const canOpenCompletions = readOnly || ['Super Admin', 'System Admin'].includes(account.role)
@@ -136,7 +138,8 @@ function App({ store }) {
   const canPublishNotices = admin || account.role === 'Faculty'
   const canEditTimetable = admin || (account.role === 'Faculty' && hod)
   const canOpenProfile = !readOnly && ['Student', 'Faculty'].includes(account.role)
-  const allowed = label => label === 'My Profile' ? canOpenProfile : readOnly ? label === 'Overview' : label === 'Profile change requests'
+  const allowed = label => label === parentTeacherAssignmentPage ? !readOnly && isAdmin(account)
+    : label === 'My Profile' ? canOpenProfile : readOnly ? label === 'Overview' : label === 'Profile change requests'
     ? account.role === 'Faculty' && has(account, 'Parent-Teacher')
     : preview ? pageLabelSet.has(label) : admin || label === 'Overview' || label === 'Academic modules' ||
     (label === 'Manage notices' && canPublishNotices) ||
@@ -146,9 +149,18 @@ function App({ store }) {
     (label === 'Timetable' && ['Student', 'Faculty'].includes(account.role)) ||
     (hod && ['NBA SAR Center', 'Reports & analytics'].includes(label))
 
+  const availableParentTeacherPages = parentTeacherPages.filter(allowed)
+  const inParentTeacher = routePage === 'Parent-Teacher' || parentTeacherPages.includes(routePage)
+  const active = routePage === 'Parent-Teacher' ? availableParentTeacherPages[0] || routePage : routePage
+  const lastPage = useRef(active)
   const academicPage = academicPages.includes(active)
-  const canOpenPage = page => page === 'Settings' || (page === 'Database Schema' ? canInspectSchema
-    : page === 'Module completions' ? canOpenCompletions : allowed(page))
+  const canOpenPage = page => {
+    if (page === 'Settings') return true
+    if (page === 'Database Schema') return canInspectSchema
+    if (page === 'Module completions') return canOpenCompletions
+    if (page === 'Parent-Teacher') return availableParentTeacherPages.length > 0
+    return allowed(page)
+  }
 
   useLayoutEffect(() => {
     const navigation = navigationRef.current
@@ -221,6 +233,11 @@ function App({ store }) {
       campus: { ...current.campus, ...(area === activityRegister ? {} : { [area]: records }), audit: [event, ...current.campus.audit] },
     }))
   }
+  async function saveParentTeacherAssignments(mentors) {
+    const next = { ...academicData, campus: { ...campus, mentors } }
+    await store.save(next)
+    setAcademicData(current => ({ ...current, campus: { ...current.campus, mentors } }))
+  }
   function updateOperations(operations) {
     const event = auditEntry(account, 'Saved', active, 'Workspace records')
     setAcademicData(current => ({ ...current, operations, campus: { ...current.campus, audit: [event, ...current.campus.audit] } }))
@@ -284,13 +301,14 @@ function App({ store }) {
         <div className="nav-section-label">WORKSPACE</div>
         <nav ref={navigationRef} className="primary-nav academic-nav" aria-label="Primary navigation">
           <span className="nav-highlight" aria-hidden="true" />
-          {navItems.filter(item => allowed(item.label)).map(({ label, icon: Icon }) => (
-            <button key={label} className={`nav-link ${active === label ? 'active' : ''}`}
-              aria-current={active === label ? 'page' : undefined}
+          {navItems.filter(({ label }) => canOpenPage(label)).map(({ label, icon: Icon }) => {
+            const selected = label === 'Parent-Teacher' ? inParentTeacher : active === label
+            return <button key={label} className={`nav-link ${selected ? 'active' : ''}`}
+              aria-current={selected ? 'page' : undefined}
               title={collapsibleNavigation ? label : undefined} onClick={() => navigate(label)}>
               <Icon size={17} strokeWidth={1.8} /><span>{label}</span>
             </button>
-          ))}
+          })}
           <div className="nav-section-label tools-label">TOOLS</div>
           {allowed('Reports & analytics') && <button className={`nav-link ${active === 'Reports & analytics' ? 'active' : ''}`}
             aria-current={active === 'Reports & analytics' ? 'page' : undefined}
@@ -320,27 +338,34 @@ function App({ store }) {
             {collapsibleNavigation && !sidebarOpen && <button ref={openNavigationButton}
               className="icon-button menu-button" aria-label="Expand navigation" aria-controls="erp-sidebar"
               aria-expanded={false} onClick={openSidebar}><Menu size={19} /></button>}
-            <div className="breadcrumb"><span>Wadia College</span><ChevronRight size={14} /><b>{active}</b></div>
+            <div className="breadcrumb"><span>{inParentTeacher && routePage !== 'Parent-Teacher' ? 'Parent-Teacher' : 'Wadia College'}</span><ChevronRight size={14} /><b>{routePage}</b></div>
           </div>
           <div className="topbar-actions">
             <div className="system-status">{!readOnly && !preview && <span className="live-dot" />} {store.label}</div>
-            {!readOnly && <><button className="icon-button notification-button" aria-label="Notifications" onClick={() => action('Notifications')}><Bell size={18} /><i /></button><div className="top-divider" /><button className="help-button" onClick={() => action('Help center')}><CircleHelp size={17} /><span>Help center</span></button></>}
+            {!readOnly && <><NoticeNotifications account={account} feed={noticeFeed} /><div className="top-divider" /><button className="help-button" onClick={() => action('Help center')}><CircleHelp size={17} /><span>Help center</span></button></>}
           </div>
         </header>
 
         <div ref={pageContentRef} className="page-content" key={JSON.stringify([account.id, active])}>
           {active !== 'Timetable' && <PrintLetterhead/>}
           <div className="page-heading">
-            <div><h1>{active === 'Overview' ? readOnly ? 'Overview' : 'Welcome, ' + account.name : active}</h1>
+            <div><h1>{inParentTeacher ? 'Parent-Teacher' : active === 'Overview' ? readOnly ? 'Overview' : 'Welcome, ' + account.name : active}</h1>
               <p>{readOnly ? 'Institutional dashboard' : hod ? 'Head of department' : clubOwners.has(account.id) ? 'Student · Club owner' : account.role}{account.department && ' · ' + account.department}</p></div>
           </div>
 
+          {active === 'Overview' && account.role === 'Student' && <StudentNotice account={account} feed={noticeFeed} />}
+          {inParentTeacher && availableParentTeacherPages.length > 0 && <nav aria-label="Parent-Teacher sections" className="sis-tabs">
+            {availableParentTeacherPages.map(label => <button key={label} type="button"
+              className={'button ' + (active === label ? 'button-primary' : 'button-outline')}
+              aria-current={active === label ? 'page' : undefined} onClick={() => navigate(label)}>{label}</button>)}
+          </nav>}
+          {inParentTeacher && !availableParentTeacherPages.includes(active) &&
+            <p role="status">This section is unavailable for your account.</p>}
           {readOnly && !preview && <div className="workspace-controls" role="status">
             <span><strong>Read-only preview.</strong> The ERP backend is unavailable. This dashboard shows fictional sample data. Editing is unavailable.</span>
             <button className="button button-outline" onClick={() => window.location.reload()}>Retry connection</button>
           </div>}
-          {active === 'Overview' && account.role === 'Student' && <div id="student-notices"><Notices account={account}/></div>}
-          {active === 'Manage notices' && canPublishNotices && <div id="notice-composer"><Notices account={account} campus={campus} manage/></div>}
+          {active === 'Manage notices' && canPublishNotices && <div id="notice-composer"><ManageNotices account={account} campus={campus} feed={noticeFeed}/></div>}
           {active === 'Overview' && !readOnly && account.role !== 'Student' && <MentorAlerts account={account}/>}
           {active === 'Overview' && !readOnly && (account.role === 'Student' || allowed('Profile change requests')) &&
             <ProfileRequestAlerts account={account}
@@ -351,6 +376,8 @@ function App({ store }) {
               : <FacultyPortfolio account={account} onUpdated={() => setAvatarRevision(value => value + 1)} />
             : <p role="status">My Profile is available to student and faculty accounts.</p>)}
           {active === 'Profile change requests' && allowed(active) && <ProfileChangeQueue account={account}/>}
+          {active === parentTeacherAssignmentPage && allowed(active) &&
+            <ParentTeacherAssignments campus={campus} onSave={saveParentTeacherAssignments} />}
           {active === 'Activities audit log' && admin && <ActivityAudit account={account}/>}
           {active === 'Reports & analytics' && admin && ['', 'cohort'].includes(overviewSection()) && <CohortSummary account={account}/>}
           {active === 'Overview' && <div id="campus-dashboard" className="campus-stack">

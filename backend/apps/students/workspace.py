@@ -1,4 +1,5 @@
 from copy import deepcopy
+from datetime import date
 from uuid import uuid4
 
 from django.db import transaction
@@ -7,7 +8,7 @@ from django.utils import timezone
 
 from apps.accounts.models import AccountProfile
 from apps.activities.workspace import participant_events
-from apps.quality.workspace import collection, subjects_for
+from apps.quality.workspace import collection, parent_teacher_students as assigned_students, subjects_for
 from apps.students.models import ProfileCorrection, ProfileNotification, StudentUpdate, WorkspaceDocument, WorkspaceStudentProfile
 from education_erp.api import check, endpoint, has, is_admin, key, permit
 from education_erp.documents import respond, store_document
@@ -29,13 +30,6 @@ REQUIRED_IDENTITY = ("Full name", "Roll number", "PRN", "Program / branch", "Dep
 GUARDIANS = ("Father", "Mother", "Local guardian")
 OPEN_REQUESTS = {"Pending", "Needs information"}
 FILE_FIELDS = {"identity": "Profile photo", "achievement": "Achievement record", "resume": "Resume version"}
-
-
-def assigned_students(profile):
-    if profile.role != "faculty" or not has(profile, "parent_teacher"):
-        return set()
-    return {row["studentId"] for row in collection("campus/mentors")
-            if row.get("active") and row.get("facultyId") == profile.user.username}
 
 
 def locked_sections(data):
@@ -86,6 +80,9 @@ def audience(profile, notice):
 
 
 def notice_access(profile, notice):
+    expires_on = notice.content.get("expiresOn")
+    if expires_on and expires_on < timezone.localdate().isoformat():
+        return False
     if profile.role=="student":
         return audience(profile,notice)
     department=notice.content["targets"].get("Department")
@@ -163,13 +160,21 @@ def notices(request, profile, body):
     permit(profile.role!="student")
     title,category,priority=key(body.get("title")),body.get("category"),body.get("priority")
     check(title and category in ("Academic","Exam","NBA/Survey","General") and priority in ("Normal","Pinned","Urgent"),"Choose a title, category and priority.")
+    expires_on = key(body.get("expiresOn"))
+    if expires_on:
+        try:
+            expiry = date.fromisoformat(expires_on)
+        except ValueError:
+            expiry = None
+        check(expiry and expiry.isoformat() == expires_on and expiry >= timezone.localdate(),
+              "Choose an expiry date of today or later.")
     targets={k:v for k,v in (body.get("targets") or {}).items() if k in ("Department","Current year","Division","Lab sub-batch")}
     if profile.role=="faculty":
         targets["Department"]=profile.workspace_department
     doc=store_document(profile,body["file"],{"pdf"}) if body.get("file") else None
     StudentUpdate.objects.create(author=profile,document=doc,content={
         "title":title,"category":category,"priority":priority,"targets":targets,"body":key(body.get("body")),
-        "by":profile.display_name,"role":profile.get_role_display(),
+        "by":profile.display_name,"role":profile.get_role_display(),"expiresOn":expires_on,
     })
     return {}
 
@@ -177,7 +182,7 @@ def notices(request, profile, body):
 @endpoint("POST")
 def receipt(request, profile, body):
     notice=StudentUpdate.objects.filter(pk=body.get("id")).first()
-    permit(profile.role=="student" and notice and audience(profile,notice))
+    permit(profile.role=="student" and notice and notice_access(profile,notice))
     if body.get("read"):
         notice.acknowledged_by.add(profile)
     else:

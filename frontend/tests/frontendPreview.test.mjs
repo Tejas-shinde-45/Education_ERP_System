@@ -62,3 +62,24 @@ test('preview workspace edits persist in local browser storage', async () => {
   assert.ok(stored.has('wadia-standalone-erp-v1'))
   assert.equal(backendRequests, 0)
 })
+
+test('preview notices honor their audience and track acknowledgments per account', async () => {
+  const { demoAccounts } = await workspaceRequest('session', { demoAccount: 'admin' })
+  const students = demoAccounts.filter(account => account.role === 'Student')
+  const first = students[0]
+  const otherDepartment = students.find(account => account.department !== first.department)
+  const targeted = await workspaceRequest('notices', { title: 'Department notice', priority: 'Urgent', targets: { Department: first.department } })
+  const general = await workspaceRequest('notices', { title: 'General notice' })
+  try {
+    await workspaceRequest('session', { demoAccount: first.id })
+    assert.ok((await workspaceRequest('notices')).some(notice => notice.id === targeted.id))
+    await workspaceRequest('receipt', { id: general.id, read: true })
+    assert.equal((await workspaceRequest('notices')).find(notice => notice.id === general.id).read, true)
+    await workspaceRequest('session', { demoAccount: otherDepartment.id })
+    const notices = await workspaceRequest('notices')
+    assert.ok(!notices.some(notice => notice.id === targeted.id))
+    assert.equal(notices.find(notice => notice.id === general.id).read, false)
+  } finally {
+    await workspaceRequest('session', { demoAccount: 'admin' })
+  }
+})

@@ -7,8 +7,8 @@ import './module-overview.css'
 const moduleCount = moduleDirectory.length
 const submoduleCount = moduleDirectory.reduce((sum, item) => sum + item.sections.length, 0)
 const criterionText = numbers => numbers.map(number => 'Criterion ' + number + ' · ' + criteriaTitles.get(number))
-const moduleFor = (item, entry) => ['Database Schema', 'Module completions'].includes(entry?.target) ? entry.target
-  : item.name === 'Faculty & HR' && entry?.connected?.includes('Academic modules') ? 'Academic modules' : item.name
+const moduleFor = (item, entry) => entry?.page || (['Database Schema', 'Module completions'].includes(entry?.target) ? entry.target
+  : item.name === 'Faculty & HR' && entry?.connected?.includes('Academic modules') ? 'Academic modules' : item.name)
 
 function targetUrl(pageUrl, item, entry) {
   const page = moduleFor(item, entry)
@@ -88,7 +88,7 @@ export default function ModuleOverview({ pageUrl, canOpen, canOpenRegister }) {
                   <summary>{entry.name}{entry.group && <small>{entry.group}</small>}</summary>
                   <div className="module-overview-content">
                     <TitleLink page={page} href={targetUrl(pageUrl, item, entry)} canOpen={access}>
-                      Open {entry.target ? entry.name : item.name}
+                      Open {entry.target || entry.page ? entry.name : item.name}
                     </TitleLink>
                     <ModuleFacts item={entry} inherited={item} pageUrl={pageUrl} canOpen={canOpen}/>
                   </div>

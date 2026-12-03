@@ -62,6 +62,7 @@ No dashboard model was added. Dashboard cards, report rows, balances, attendance
 ### Mentoring, activities, clubs, and quality
 
 - `MentorAssignment` joins student, faculty, and academic year. `SupportRecord` belongs to a student and optionally records the account that authored the note.
+- The workspace's bulk Parent-Teacher assignment subtab saves dated academic-year assignments in the existing `WorkspaceState` collection `campus/mentors`. These rows also drive the Parent-Teacher's assigned student roster and access to student profile requests.
 - `Activity` belongs to a department, term, coordinator, and owner; program and club links are optional. Target cohorts are a many-to-many relationship through `ActivityCohort`; outcome codes/levels are separate `ActivityOutcomeMapping` rows.
 - Activity review history is stored as `ActivityApproval` rows. A completion report is one-to-one with its activity and owns student links, verification history, and attachment metadata.
 - `StudentClub.owner` references a student; club membership is a many-to-many relationship through `ClubMembership`.

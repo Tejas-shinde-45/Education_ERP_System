@@ -3,6 +3,12 @@ import { catalog, modules, sectionLabel } from './academicData.js'
 const group = (name, description, connected, nba, sections = []) => ({ name, description, connected, nba, sections })
 const section = (name, description, target = name, nba, connected) => ({ name, description, target, nba, connected })
 
+export const parentTeacherAssignmentPage = 'Assign Parent-Teachers'
+export const parentTeacherPages = [
+  'Activities & approvals', 'Profile change requests', 'Student clubs', 'Mentoring & student support',
+  parentTeacherAssignmentPage,
+]
+
 const registerCriteria = {
   Guardians: [9], 'Course registration': [2, 4], 'Academic progression': [4], 'Student surveys': [2, 8, 9],
   'Career guidance': [4, 9], 'Industry training': [2, 4], Incubation: [4, 6], 'Inclusion & support': [9], Grievances: [9],
@@ -56,11 +62,11 @@ const sarSections = [...new Set(catalog.map(item => item.section))].map(key => {
 export const moduleDirectory = [
   group('Overview', 'Shows a role-specific home dashboard for students, faculty and administrators.', ['My Profile', 'Academics', 'Faculty & HR', 'Timetable', 'Finance'], [4, 5, 9], [
     section('Campus dashboard', 'Shows enrolments, faculty counts, attendance, schedules and finance summaries.', '#campus-dashboard'),
-    section('Student notices and alerts', 'Shows targeted notices and updates on profile change requests.', '#student-notices', [9], ['Manage notices', 'My Profile']),
+    section('Student notice', 'Shows the highest-priority active notice as a compact card until it expires.', '#student-notices', [9], ['Manage notices']),
+    section('Notifications', 'Shows active notices from the top bar and lightens cards once a student opens them.', '#notice-notifications-title', [9], ['Manage notices']),
   ]),
   group('Manage notices', 'Publishes and targets announcements, priorities and document attachments.', ['Overview', 'My Profile', 'Users & audit'], [9], [
-    section('Notice composer', 'Creates announcements for selected student audiences.', '#notice-composer'),
-    section('Notice acknowledgement', 'Shows the student acknowledgement workflow on their dashboard.', null, [9], ['Overview']),
+    section('Notice composer', 'Creates announcements for selected student audiences and optionally expires them after a chosen date.', '#notice-composer'),
   ]),
   group('My Profile', 'Opens the signed-in student or faculty member’s profile and evidence.', ['Students & Admissions', 'Mentoring & student support', 'Profile change requests', 'Student clubs', 'Faculty & HR', 'NBA SAR Center'], [4, 5, 6, 8, 9], [
     section('Faculty portfolio', 'Captures faculty identity, qualifications, professional development and research evidence with PDFs.', 'faculty-evidence', [5, 6, 8, 9]),
@@ -72,7 +78,10 @@ export const moduleDirectory = [
     section('Events participated', 'Shows verified participation and available certificates.', 'events', [2, 4]),
     section('Change requests', 'Lets students request field corrections and view decisions and correction history.', 'requests', [9]),
   ]),
-  group('Profile change requests', 'Gives assigned Parent-Teachers a dashboard for student profile completion and correction requests.', ['My Profile', 'Mentoring & student support', 'Users & audit'], [9], [
+  group('Parent-Teacher', 'Groups activity approvals, profile requests, student clubs, and mentoring in one workspace.', parentTeacherPages, [2, 3, 4, 9],
+    parentTeacherPages.map(name => ({ ...section(name, 'Opens the ' + name.toLowerCase() + ' workspace.', null), page: name }))),
+  group(parentTeacherAssignmentPage, 'Lets Super Admin assign selected students from multiple classes to a Parent-Teacher.', ['Parent-Teacher', 'Profile change requests', 'Mentoring & student support'], [9]),
+  group('Profile change requests', 'Gives assigned Parent-Teachers a dashboard for student profile completion and correction requests.', ['Parent-Teacher', 'My Profile', 'Mentoring & student support', 'Users & audit'], [9], [
     section('Assigned student profiles', 'Graphs complete and incomplete profiles, with division and completion filters.', '#assigned-student-profiles'),
     section('Request queue', 'Filters requests by waiting time and supports reviews, replies and recorded decisions.', '#profile-request-queue'),
   ]),

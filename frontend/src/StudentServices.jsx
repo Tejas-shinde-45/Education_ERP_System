@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { Bell } from 'lucide-react'
 import { Panel } from './AcademicWorkspace'
 import { Field, Action, dateTime } from './OperationsUI'
 import { service, upload } from './educationServices'
@@ -17,12 +18,14 @@ import { WadiaSectionLoader } from './WadiaLoaders'
 import { CertificateDownload, ClubPoster } from './ClubMedia'
 import { frontendPreview } from './previewConfig'
 import { overviewChoice } from './moduleDirectory'
+import { campusDateInput, noticeExpiryTime } from './noticeExpiry'
 
 export function useRecords(account, path, live = false, revision = 0) {
   const requestKey = JSON.stringify([account.id, path])
   const [state, set] = useState({}),
     [version, refresh] = useState(0)
   useEffect(() => {
+    if (!path) return
     let active = true,
       sequence = 0
     async function load() {
@@ -198,22 +201,140 @@ export function FileView({ account, id, name = 'Document', photo = false }) {
     </div>
   )
 }
-export function Notices({ account, campus, manage = false }) {
-  const canCompose = manage && ['Super Admin', 'Faculty'].includes(account.role)
-  const { data = [], error, pending, reload } = useRecords(account, 'notices', true),
+function noticeOrder(a, b) {
+  const priority = { Urgent: 2, Pinned: 1, Normal: 0 }
+  return (priority[b.priority] || 0) - (priority[a.priority] || 0)
+}
+
+export function useNoticeFeed(account, enabled) {
+  const feed = useRecords(account, enabled ? 'notices' : null, true)
+  const [tick, advance] = useState(0)
+  const now = Date.now()
+  let nextExpiry = Infinity
+  const data = (feed.data || []).filter(notice => {
+    const expiry = noticeExpiryTime(notice.expiresOn)
+    if (!(expiry > now)) return false
+    nextExpiry = Math.min(nextExpiry, expiry)
+    return true
+  })
+
+  useEffect(() => {
+    if (!Number.isFinite(nextExpiry)) return
+    const delay = Math.min(Math.max(nextExpiry - Date.now(), 0), 2_147_483_647)
+    const timer = window.setTimeout(() => advance(value => value + 1), delay)
+    return () => window.clearTimeout(timer)
+  }, [nextExpiry, tick])
+  return { ...feed, data }
+}
+
+function NoticeCard({ account, notice, reload, compact = false }) {
+  const [failure, setFailure] = useState('')
+  const [opened, setOpened] = useState(false)
+  const dialog = useRef(null)
+  const titleId = useId()
+  const priority = notice.priority === 'Urgent' ? 'urgent' : 'normal'
+  const details = <>
+    <p>{notice.body}</p>
+    <small>{[notice.by, notice.role, notice.created && Number.isFinite(Date.parse(notice.created)) && dateTime(notice.created)].filter(Boolean).join(' · ')}</small>
+    {notice.expiresOn && <p><small>Visible through <time dateTime={notice.expiresOn}>{notice.expiresOn}</time> IST</small></p>}
+    {notice.pdf && <FileView account={account} id={notice.pdf} name={notice.title + '.pdf'} />}
+  </>
+  const tags = <span className="notice-card-header">
+    <span>{notice.category}</span>
+    <strong>{notice.priority || 'Normal'}</strong>
+  </span>
+
+  async function openNotice() {
+    dialog.current.showModal()
+    if (notice.read || opened) return
+    setOpened(true)
+    setFailure('')
+    try {
+      await service(account, 'receipt', { id: notice.id, read: true })
+      reload()
+    } catch (error) {
+      setOpened(false)
+      setFailure(error.message)
+    }
+  }
+
+  if (account.role !== 'Student') return <article className="notice-card" data-priority={priority}>
+    {tags}<h3>{notice.title}</h3>{details}
+  </article>
+
+  return <div>
+    <button type="button" className={'notice-card notice-tile' + (compact ? ' notice-tile-compact' : '')}
+      data-priority={priority} data-opened={notice.read || opened} aria-haspopup="dialog" onClick={openNotice}>
+      {tags}
+      <span className="notice-tile-title">{notice.title}</span>
+      {notice.expiresOn && <span className="notice-tile-expiry">Through {notice.expiresOn} IST</span>}
+    </button>
+    <dialog className="panel notice-dialog" aria-labelledby={titleId} ref={dialog}>
+      {tags}
+      <h3 id={titleId}>{notice.title}</h3>
+      {details}
+      <Feedback message={failure} />
+      <form method="dialog"><button type="submit" className="button button-outline">Close</button></form>
+    </dialog>
+  </div>
+}
+
+export function NoticeNotifications({ account, feed }) {
+  const { data = [], error, pending, reload } = feed
+  const unread = account.role === 'Student' ? data.filter(notice => !notice.read).length : 0
+  const menu = useRef(null)
+  useEffect(() => {
+    const openFromLink = () => {
+      if (window.location.hash === '#notice-notifications-title' && menu.current) menu.current.open = true
+    }
+    openFromLink()
+    window.addEventListener('hashchange', openFromLink)
+    return () => window.removeEventListener('hashchange', openFromLink)
+  }, [])
+  return <details ref={menu} className="notice-notifications" onKeyDown={event => {
+    if (event.key !== 'Escape' || !event.currentTarget.open) return
+    event.stopPropagation()
+    event.currentTarget.open = false
+    event.currentTarget.querySelector('summary').focus()
+  }}>
+    <summary className="icon-button notification-button" aria-label={unread ? 'Notifications, ' + unread + (unread === 1 ? ' unread notice' : ' unread notices') : 'Notifications'}>
+      <Bell size={18} aria-hidden="true" />
+      {unread > 0 && <span className="notice-count" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
+    </summary>
+    <section className="panel notice-notification-panel" aria-labelledby="notice-notifications-title">
+      <h2 id="notice-notifications-title">Notifications</h2>
+      <Feedback message={error} />
+      {pending && <WadiaSectionLoader message="Loading notices" />}
+      {!pending && !error && data.length === 0 && <p>No notices yet.</p>}
+      <div className="notice-card-list">
+        {[...data].sort(noticeOrder).map(notice => <NoticeCard key={notice.id} account={account} notice={notice} reload={reload} />)}
+      </div>
+    </section>
+  </details>
+}
+
+export function StudentNotice({ account, feed }) {
+  const notice = [...(feed.data || [])].sort(noticeOrder)[0]
+  if (!notice) return null
+  return <div id="student-notices" className="student-notice">
+    <NoticeCard key={notice.id} account={account} notice={notice} reload={feed.reload} compact />
+  </div>
+}
+
+export function ManageNotices({ account, campus, feed }) {
+  const canCompose = ['Super Admin', 'Faculty'].includes(account.role)
+  const { data = [], error, pending, reload } = feed,
     [filter, setFilter] = useState('All'),
     [search, setSearch] = useState(''),
-    [compose, setCompose] = useState(false),
-    [failure, setFailure] = useState('')
+    [compose, setCompose] = useState(false)
   const list = data
     .filter(
       (n) =>
-        (filter !== 'Unread' || !n.read) &&
         (filter !== 'PDFs Only' || n.pdf) &&
         (filter !== 'Pinned' || n.priority === 'Pinned') &&
         [n.title, n.body, n.by, n.category].join(' ').toLowerCase().includes(search.toLowerCase()),
     )
-    .sort((a, b) => Number(b.priority === 'Pinned') - Number(a.priority === 'Pinned'))
+    .sort(noticeOrder)
   return (
     <Panel title="Updates & notices" subtitle="Department circulars, assessments and announcements">
       <div className="sis-controls">
@@ -227,7 +348,7 @@ export function Notices({ account, campus, manage = false }) {
         <Field
           name="noticeFilter"
           label="Show"
-          choices={['All', ...(account.role === 'Student' ? ['Unread'] : []), 'PDFs Only', 'Pinned']}
+          choices={['All', 'PDFs Only', 'Pinned']}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
@@ -254,6 +375,8 @@ export function Notices({ account, campus, manage = false }) {
           <Field label="Announcement" name="body" />
           <Field label="Category" name="category" choices={['Academic', 'Exam', 'NBA/Survey', 'General']} />
           <Field label="Priority" name="priority" choices={['Normal', 'Pinned', 'Urgent']} />
+          <Field label="Visible through (optional, IST)" name="expiresOn" type="date" min={campusDateInput()} required={false}
+            title="The notice expires at the end of the selected day. Leave blank for no expiry." />
           <Field
             name="Department"
             label="Department"
@@ -270,38 +393,11 @@ export function Notices({ account, campus, manage = false }) {
           <Field name="file" label="Circular PDF" required={false} type="file" accept="application/pdf" />
         </Form>
       )}
-      <Feedback message={error || failure} />
-      <div className="wadia-section-space">
+      <Feedback message={error} />
+      <div className="wadia-section-space notice-card-list">
         {pending && <WadiaSectionLoader message="Loading notices" />}
         {!pending && !error && !list.length && <p>No notices match this view.</p>}
-        {list.map((n) => (
-          <article className="sis-notice" key={n.id}>
-            <div className="sis-tags">
-              <span>{n.category}</span>
-              {n.priority !== 'Normal' && <strong>{n.priority}</strong>}
-            </div>
-            <h3>{n.title}</h3>
-            <p>{n.body}</p>
-            <small>
-              {n.by} · {n.role} · {dateTime(n.created)}
-            </small>
-            <FileView account={account} id={n.pdf} name={n.title + '.pdf'} />
-            {account.role === 'Student' && (
-              <Action
-                onClick={async () => {
-                  try {
-                    await service(account, 'receipt', { id: n.id, read: !n.read })
-                    reload()
-                  } catch (e) {
-                    setFailure(e.message)
-                  }
-                }}
-              >
-                {n.read ? 'Acknowledged ✓' : 'Mark acknowledged'}
-              </Action>
-            )}
-          </article>
-        ))}
+        {list.map(notice => <NoticeCard key={notice.id} account={account} notice={notice} reload={reload} />)}
       </div>
     </Panel>
   )
