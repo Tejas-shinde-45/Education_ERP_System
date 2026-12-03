@@ -26,6 +26,7 @@ const vite = await createServer({
 })
 const services = await vite.ssrLoadModule('/src/educationServices.js')
 const { default: App, navItems, pageLabels, pageFromLocation, pageUrl } = await vite.ssrLoadModule('/src/App.jsx')
+const { moduleDirectory, registerModules } = await vite.ssrLoadModule('/src/moduleDirectory.js')
 const store = await services.createFrontendPreviewWorkspace()
 
 after(async () => {
@@ -54,4 +55,27 @@ test('every implemented module has a direct route that resolves on refresh', () 
     const markup = renderToStaticMarkup(React.createElement(App, { store }))
     assert.ok(markup.includes(`<b>${label.replaceAll('&', '&amp;')}</b>`), `Page did not render for ${label}`)
   }
+})
+
+test('Settings inventory covers every workspace and academic register', () => {
+  assert.deepEqual(moduleDirectory.map(item => item.name).sort(), [...pageLabels].sort())
+  const registerSection = moduleDirectory.find(item => item.name === 'Academic modules')
+  assert.deepEqual(registerSection.sections.map(item => item.target), registerModules.map(item => item.id))
+  assert.ok(registerSection.sections.every(item => item.nba?.length), 'A register needs an NBA evidence mapping')
+  window.location.pathname = pageUrl('Settings')
+  const markup = renderToStaticMarkup(React.createElement(App, { store }))
+  assert.match(markup, /ERP Module Overview/)
+  assert.match(markup, /<details class="panel module-overview" id="module-overview" /)
+  assert.match(markup, /Export module overview/)
+  assert.match(markup, /href="\/completions"/)
+  assert.ok(markup.includes('section=Semester%20results'))
+})
+
+test('completions is a separate Settings route', () => {
+  window.location.pathname = '/completions'
+  assert.equal(pageUrl('Module completions'), '/completions')
+  assert.equal(pageFromLocation(), 'Module completions')
+  const markup = renderToStaticMarkup(React.createElement(App, { store }))
+  assert.match(markup, /Module checklist/)
+  assert.match(markup, /Connect to the Django workspace/)
 })

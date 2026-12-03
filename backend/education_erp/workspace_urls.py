@@ -4,12 +4,15 @@ from apps.accounts.workspace import session
 from apps.academics import workspace as academics
 from apps.activities import workspace as activities
 from apps.clubs.workspace import clubs
+from apps.quality.completions import completions, export_completions
 from apps.quality.workspace import workspace
 from apps.students import workspace as students
 
 urlpatterns = [
     path("session", session),
     path("state", workspace),
+    path("completions", completions),
+    path("completions/export", export_completions),
     path("bootstrap", activities.activity_feed),
     path("notices", students.notices),
     path("receipt", students.receipt),

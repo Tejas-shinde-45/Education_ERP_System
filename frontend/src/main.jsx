@@ -11,6 +11,7 @@ import './styles.css'
 import './enhancements.css'
 import './readability.css'
 import './wadia.css'
+import './dark-theme.css'
 
 async function workspaceForSession(session, options) {
   let { account, demoAccounts, canInspectSchema } = session

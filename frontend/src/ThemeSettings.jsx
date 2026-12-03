@@ -1,15 +1,25 @@
 export const themeStorageKey = 'education-erp-theme'
+export const animationsStorageKey = 'education-erp-animations'
+export const collapsibleNavigationKey = 'education-erp-collapsible-navigation'
 
 const themeOptions = [
   { id: 'classic', name: 'Classic', description: 'Original dark blue and white.' },
   { id: 'wadia-blue', name: 'Wadia Blue & Yellow', description: 'Deep-blue navigation, sky-blue buttons and yellow selections.' },
+  { id: 'wadia-dark', name: 'Wadia Dark', description: 'Charcoal gray surfaces with Wadia yellow accents.' },
 ]
 
 export function initialTheme() {
-  return localStorage.getItem(themeStorageKey) === 'wadia-blue' ? 'wadia-blue' : 'classic'
+  const saved = localStorage.getItem(themeStorageKey)
+  return themeOptions.some(option => option.id === saved) ? saved : 'classic'
 }
 
-export default function ThemeSettings({ theme, onChange }) {
+export function initialAnimations() {
+  return localStorage.getItem(animationsStorageKey) !== 'off'
+}
+
+export default function ThemeSettings({
+  theme, onChange, animations, onAnimationsChange, collapsibleNavigation, onCollapsibleNavigationChange,
+}) {
   return <section className="panel theme-settings">
     <fieldset>
       <legend>Themes</legend>
@@ -24,5 +34,21 @@ export default function ThemeSettings({ theme, onChange }) {
         </label>)}
       </div>
     </fieldset>
+    <div id="navigation-animations" className="appearance-setting">
+      <div>
+        <label htmlFor="erp-animations">Animations</label>
+        <p id="erp-animations-help">Slide the sidebar highlight and fade between sections. Respects your device’s reduced motion setting.</p>
+      </div>
+      <input type="checkbox" role="switch" id="erp-animations" aria-describedby="erp-animations-help"
+        checked={animations} onChange={event => onAnimationsChange(event.target.checked)} />
+    </div>
+    <div id="navigation-layout" className="appearance-setting">
+      <div>
+        <label htmlFor="erp-collapsible-navigation">Collapsible navigation</label>
+        <p id="erp-collapsible-navigation-help">Keep blue icons visible in a slim rail. Hover or use the keyboard to expand it. On touch screens, use the navigation button.</p>
+      </div>
+      <input type="checkbox" role="switch" id="erp-collapsible-navigation" aria-describedby="erp-collapsible-navigation-help"
+        checked={collapsibleNavigation} onChange={event => onCollapsibleNavigationChange(event.target.checked)} />
+    </div>
   </section>
 }

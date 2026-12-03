@@ -19,7 +19,7 @@ export function AdmissionsDecisions({ data, update, enroll, students, openStuden
     .map(record => ({
       id: record.id, status: 5, cells: [record.id, record.name, record.programme, record.department, record.term, record.status],
     }))
-  return <div className="workspace-content academic-workspace">
+  return <div className="workspace-content academic-workspace" id="applicant-queue">
     <div className="workspace-controls academic-controls">
       <Field label="Search applicants" name="query" placeholder="Name, ID, or programme" required={false}
         value={query} onChange={event => setQuery(event.target.value)}/>

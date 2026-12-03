@@ -102,3 +102,27 @@ class QualityEvidence(TimestampedModel):
 
     def __str__(self):
         return f"{self.criterion_key} · {self.title}"
+
+
+class CompletionItem(TimestampedModel):
+    module = models.CharField(max_length=100)
+    submodule = models.CharField(max_length=160, blank=True)
+    title = models.CharField(max_length=160)
+    description = models.TextField()
+    kind = models.CharField(max_length=16)
+    status = models.CharField(max_length=20, default="proposed", db_index=True)
+    priority = models.CharField(max_length=12, default="medium")
+    owner = models.CharField(max_length=120, blank=True)
+    milestone = models.CharField(max_length=100, blank=True)
+    target_date = models.DateField(null=True, blank=True)
+    checklist = models.JSONField(default=list)
+    dependency = models.CharField(max_length=500, blank=True)
+    environment = models.CharField(max_length=16, blank=True)
+    verification = models.TextField(blank=True)
+    revision = models.PositiveIntegerField(default=1)
+    updated_by = models.ForeignKey(AccountProfile, null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=("module", "status"), name="completion_module_status_idx"),
+        ]

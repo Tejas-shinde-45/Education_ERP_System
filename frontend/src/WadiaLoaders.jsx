@@ -12,7 +12,7 @@ function LoaderContent({ message, size }) {
 export function WadiaPageLoader() {
   return (
     <div className="wadia-page-loader" role="status" aria-live="polite" aria-busy="true" aria-label="MES Wadia College ERP loading">
-      <LoaderContent size={120} />
+      <LoaderContent size={224} />
     </div>
   )
 }

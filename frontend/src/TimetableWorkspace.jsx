@@ -7,6 +7,7 @@ import { timetableActivityConflicts } from './activityOperations'
 import { dayNames, displayPeriods, divisionPeriods, divisionWeek, durationOf, endAfter, getTimetableData,
   makePeriods, studentTimetableDivision, timetableThemes } from './timetableData'
 import './timetable.css'
+import { overviewChoice } from './moduleDirectory'
 
 const emptyChoice = label => [['', label]]
 const timeLabel = period => period.start + '–' + period.end
@@ -155,7 +156,7 @@ function DivisionSchedule({ board, lessons, cohort, canEdit, begin, drag, drop }
 
 export function Timetable({ data, update, account, canEdit, accounts = [], activities = [], theme = 'classic' }) {
   const [selectedId, setSelectedId] = useState('sample-TE')
-  const [view, setView] = useState(account.role === 'Student' ? 'division' : 'collective')
+  const [view, setView] = useState(() => overviewChoice(['collective', 'division'], account.role === 'Student' ? 'division' : 'collective'))
   const [selectedDivision, setSelectedDivision] = useState('')
   const [editBoardId, setEditBoardId] = useState(null)
   const [editing, setEditing] = useState(null)
@@ -179,7 +180,8 @@ export function Timetable({ data, update, account, canEdit, accounts = [], activ
   const lessons = schedule.filter(item => item.boardId === board?.id)
   const periods = board ? displayPeriods(board.periods, lessons) : []
   const palette = timetableThemes[theme] || timetableThemes.classic
-  const themeStyles = Object.fromEntries(Object.entries(palette).map(([key, value]) => ['--timetable-' + key, value]))
+  const themeStyles = Object.fromEntries(Object.entries(palette).map(([key, value]) =>
+    ['--timetable-' + key, theme === 'wadia-dark' ? `var(--dark-timetable-${key}, ${value})` : value]))
   const names = [...new Set([...faculty, ...schedule.map(item => item.instructor),
     ...(board?.subjects.map(item => item.instructor) || [])].filter(Boolean))].sort()
   const snapshot = { timetables: boards, schedule }
@@ -395,7 +397,7 @@ export function Timetable({ data, update, account, canEdit, accounts = [], activ
       board={board} initial={editing} faculty={names} save={saveLecture} close={() => begin(null)}
       remove={unschedule}/>}
     </div>}
-    {board && <div className="timetable-sheet">
+    {board && <div className="timetable-sheet" id="timetable-editor">
       <header className="timetable-sheet-heading">
         <div><h2>{board.name}{division && ' · ' + division}</h2><p>{board.department} · {board.term}{!division && ' · ' + board.divisions.length + ' divisions'}</p></div>
         {canEdit && <button type="button" className={'button button-' + (isEditing ? 'primary' : 'outline')} onClick={toggleEditMode}>

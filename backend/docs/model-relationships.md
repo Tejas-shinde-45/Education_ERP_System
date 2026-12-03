@@ -18,7 +18,7 @@ These models are derived from the ERP frontend in `frontend/src`. The prior sche
 | `mentoring` | `MentorAssignment`, `SupportRecord` | Mentor/student links and student support history |
 | `activities` | `Activity`, `ActivityCohort`, `ActivityOutcomeMapping`, `ActivityApproval`, `ActivityCompletion`, `ActivityParticipant`, `CompletionReview`, `ActivityAttachment` | Activity scheduling, cohort targets, staged review, completion and participation evidence |
 | `clubs` | `StudentClub`, `ClubMembership` | Student-owned clubs and their student memberships |
-| `quality` | `AcademicRegisterRecord`, `QualityEvidence` | The frontend's shared academic-register editor and NBA/SAR evidence records |
+| `quality` | `AcademicRegisterRecord`, `QualityEvidence`, `CompletionItem` | Academic registers, NBA/SAR evidence, and the module delivery tracker |
 
 No dashboard model was added. Dashboard cards, report rows, balances, attendance rates, GPA summaries, and SAR coverage are derived from the underlying records. Audit events remain in `accounts`; there is no separate audit app.
 
@@ -66,6 +66,7 @@ No dashboard model was added. Dashboard cards, report rows, balances, attendance
 - `StudentClub.owner` references a student; club membership is a many-to-many relationship through `ClubMembership`.
 - `AcademicRegisterRecord` supports the frontend's 46-register UI, whose records share title, owner label, department, academic year, status, optional numeric metric and notes. The owner remains a text label because the frontend accepts free text rather than selecting a linked person.
 - `QualityEvidence` stores the criterion key, year, department, owner label, status, notes, and optional URL. It can optionally reference an activity, and a review can reference the account profile that performed it.
+- `CompletionItem` stores module delivery gaps and ideas, their acceptance checklist, status, and verification. Its optional `updated_by` references the last editor's `AccountProfile`. The `revision` detects concurrent edits, and `completion_module_status_idx` supports filtering by module and status.
 - The NBA catalog is static frontend JSON, and SAR/report totals are calculated from evidence and academic records; neither was duplicated as a database model.
 
 ## ER diagram
@@ -158,6 +159,7 @@ erDiagram
     ACADEMIC_YEAR ||--o{ QUALITY_EVIDENCE : scopes
     ACTIVITY o|--o{ QUALITY_EVIDENCE : supports
     ACCOUNT_PROFILE o|--o{ QUALITY_EVIDENCE : reviews
+    ACCOUNT_PROFILE o|--o{ COMPLETION_ITEM : updates
 ```
 
 ## Assumptions and unresolved frontend details

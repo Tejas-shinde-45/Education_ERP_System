@@ -11,7 +11,7 @@ import {
   Scatter, Tooltip, XAxis, YAxis,
 } from 'recharts'
 import { admissionTrend, attendanceTrend, departments as mockDepartments, feeCollection as mockFeeCollection, genderMix, gradeDistribution, invoices, semesterResults, sessions, students } from './data'
-import AcademicWorkspace, { academicPages, Select } from './AcademicWorkspace'
+import AcademicWorkspace, { academicPages, registersFor, Select } from './AcademicWorkspace'
 import { AdmissionsDecisions } from './RegistrarWorkspace'
 import { Timetable } from './TimetableWorkspace'
 import AcademicsWorkspace from './AcademicsWorkspace'
@@ -27,9 +27,12 @@ import { enrollApplicant } from './studentEnrollment'
 import { activityRegister, auditEntry, has, isAdmin } from './campusData'
 import SemesterResults from './SemesterResults'
 import PrintLetterhead from './PrintLetterhead'
-import ThemeSettings, { initialTheme, themeStorageKey } from './ThemeSettings'
+import ThemeSettings, { animationsStorageKey, collapsibleNavigationKey, initialAnimations, initialTheme, themeStorageKey } from './ThemeSettings'
 import ArchitectureDiagram from './ArchitectureDiagram'
+import ModuleOverview from './ModuleOverview'
 import { defaultDegree, degreeOptions } from './accountDirectory'
+import CompletionTracker, { completionsPath } from './CompletionTracker'
+import { overviewChoice, overviewSection } from './moduleDirectory'
 import SchemaInspector, { schemaPath } from './SchemaInspector'
 import { wadiaCollege, wadiaCrest } from './wadiaBrand.js'
 import { frontendPreview } from './previewConfig.js'
@@ -64,12 +67,14 @@ export function pageFromLocation() {
   const base = import.meta.env.BASE_URL
   const pathname = window.location.pathname
   if (pathname === schemaPath) return 'Database Schema'
+  if (pathname === completionsPath || pathname === completionsPath + '/') return 'Module completions'
   const route = pathname.startsWith(base) ? pathname.slice(base.length).replace(/\/$/, '') : ''
   return pageLabels.find(label => pageSlug(label) === route) || 'Overview'
 }
 
 export function pageUrl(label) {
   if (label === 'Database Schema') return schemaPath
+  if (label === 'Module completions') return completionsPath
   const base = import.meta.env.BASE_URL
   return label === 'Overview' ? base : base + pageSlug(label) + '/'
 }
@@ -82,7 +87,7 @@ function App({ store }) {
   const [active, setActiveState] = useState(pageFromLocation)
   const canInspectSchema = store.canInspectSchema
   const setActive = label => {
-    if (!pageLabelSet.has(label) && label !== 'Database Schema') return
+    if (!pageLabelSet.has(label) && !['Database Schema', 'Module completions'].includes(label)) return
     setActiveState(label)
     const target = pageUrl(label)
     if (window.location.pathname !== target) window.history.pushState({ erpPage: label }, '', target)
@@ -92,22 +97,37 @@ function App({ store }) {
     window.addEventListener('popstate', syncRoute)
     return () => window.removeEventListener('popstate', syncRoute)
   }, [])
+  useEffect(() => {
+    const hash = window.location.hash
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [active])
   useLayoutEffect(() => {
     document.title = (active === 'Overview' ? 'MES Wadia College ERP' : active + ' | MES Wadia College ERP')
   }, [active])
   const [theme, setTheme] = useState(initialTheme)
+  useLayoutEffect(() => {
+    document.documentElement.dataset.colorScheme = theme === 'wadia-dark' ? 'dark' : 'light'
+  }, [theme])
+  const [animations, setAnimations] = useState(initialAnimations)
+  const navigationRef = useRef(null)
+  const pageContentRef = useRef(null)
+  const lastPage = useRef(active)
+  const [collapsibleNavigation, setCollapsibleNavigation] = useState(() => localStorage.getItem(collapsibleNavigationKey) === 'on')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const openNavigationButton = useRef(null)
+  const closeNavigationButton = useRef(null)
   const [notice, setNotice] = useState(store.serviceError || '')
   const [academicData, setAcademicData] = useState(store.initial)
-  const [examView, setExamView] = useState('Assessment marks')
+  const [examView, setExamView] = useState(() => overviewChoice(['Assessment marks', 'Semester results'], 'Assessment marks'))
   const [studentFocus, setStudentFocus] = useState('')
   const [selectedDegree, setSelectedDegree] = useState(defaultDegree)
-  const [activityView, setActivityView] = useState('Club calendar')
+  const [activityView, setActivityView] = useState(() => overviewChoice(['Register', 'Calendar', 'Review queue'], '') ? 'General activities' : 'Club calendar')
   const campus = academicData.campus
   const clubOwners = new Set(campus.accounts.filter(item => item.role === 'Student' && has(item, 'Club Authority')).map(item => item.id))
   const account = campus.accounts.find(item => item.id === store.account.id) || store.account
   const canSelectDegree = !readOnly && isAdmin(account)
   const directoryDegree = canSelectDegree ? selectedDegree : ''
+  const canOpenCompletions = readOnly || ['Super Admin', 'System Admin'].includes(account.role)
   const admin = preview || isAdmin(account)
   const hod = preview || has(account, 'HOD')
   const canPublishNotices = admin || account.role === 'Faculty'
@@ -124,15 +144,69 @@ function App({ store }) {
     (hod && ['NBA SAR Center', 'Reports & analytics'].includes(label))
 
   const academicPage = academicPages.includes(active)
+  const canOpenPage = page => page === 'Settings' || (page === 'Database Schema' ? canInspectSchema
+    : page === 'Module completions' ? canOpenCompletions : allowed(page))
+
+  useLayoutEffect(() => {
+    const navigation = navigationRef.current
+    const current = navigation.querySelector('.nav-link.active')
+    if (!current) {
+      delete navigation.dataset.highlight
+      return
+    }
+
+    const positionHighlight = () => {
+      navigation.style.setProperty('--nav-highlight-top', current.offsetTop + 'px')
+      navigation.style.setProperty('--nav-highlight-height', current.offsetHeight + 'px')
+      navigation.dataset.highlight = ''
+    }
+    positionHighlight()
+    const observer = new ResizeObserver(positionHighlight)
+    observer.observe(navigation)
+    observer.observe(current)
+    return () => observer.disconnect()
+  }, [active, account, preview, readOnly])
+
+  useLayoutEffect(() => {
+    const changedPage = lastPage.current !== active
+    lastPage.current = active
+    if (!changedPage || !animations || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const transition = pageContentRef.current?.animate?.([{ opacity: 0.9 }, { opacity: 1 }], {
+      duration: 160, easing: 'ease-out',
+    })
+    return () => transition?.cancel()
+  }, [active, animations])
 
   function navigate(label) {
     setActive(label)
+    if (sidebarOpen) closeSidebar()
+  }
+
+  function openSidebar() {
+    setSidebarOpen(true)
+    requestAnimationFrame(() => closeNavigationButton.current?.focus())
+  }
+
+  function closeSidebar() {
     setSidebarOpen(false)
+    requestAnimationFrame(() => openNavigationButton.current?.focus())
   }
 
   function changeTheme(value) {
     setTheme(value)
     localStorage.setItem(themeStorageKey, value)
+  }
+
+  function changeAnimations(enabled) {
+    setAnimations(enabled)
+    localStorage.setItem(animationsStorageKey, enabled ? 'on' : 'off')
+  }
+
+  function changeCollapsibleNavigation(enabled) {
+    setCollapsibleNavigation(enabled)
+    setSidebarOpen(false)
+    localStorage.setItem(collapsibleNavigationKey, enabled ? 'on' : 'off')
   }
 
   async function saveCampus(area, records, action, target, before, after, reason) {
@@ -187,12 +261,15 @@ function App({ store }) {
   }
 
   return (
-    <div className="app-shell" data-theme={theme}>
-      <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
+    <div className="app-shell" data-theme={theme} data-animations={animations ? 'on' : 'off'}
+      data-navigation={collapsibleNavigation ? 'rail' : 'pinned'}>
+      <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`} id="erp-sidebar"
+        onKeyDown={event => { if (sidebarOpen && event.key === 'Escape') closeSidebar() }}>
         <div className="brand-lockup">
           <img className="wadia-sidebar-crest" src={wadiaCrest.href} alt="" />
           <div><strong>M.E.S's Wadia College of Engineering</strong><small>ACADEMIC ERP</small></div>
-          <button className="icon-button sidebar-close" aria-label="Close navigation" onClick={() => setSidebarOpen(false)}><X size={18} /></button>
+          {collapsibleNavigation && sidebarOpen && <button ref={closeNavigationButton} className="icon-button sidebar-close"
+            aria-label="Collapse navigation" onClick={closeSidebar}><X size={18} /></button>}
         </div>
         {canSelectDegree && <div className="institution-switch">
           <select className="institution-degree-select" aria-label="Degree" value={selectedDegree}
@@ -202,16 +279,20 @@ function App({ store }) {
           </select>
         </div>}
         <div className="nav-section-label">WORKSPACE</div>
-        <nav className="primary-nav academic-nav" aria-label="Primary navigation">
+        <nav ref={navigationRef} className="primary-nav academic-nav" aria-label="Primary navigation">
+          <span className="nav-highlight" aria-hidden="true" />
           {navItems.filter(item => allowed(item.label)).map(({ label, icon: Icon }) => (
-            <button key={label} className={`nav-link ${active === label ? 'active' : ''}`} onClick={() => navigate(label)}>
+            <button key={label} className={`nav-link ${active === label ? 'active' : ''}`}
+              aria-current={active === label ? 'page' : undefined}
+              title={collapsibleNavigation ? label : undefined} onClick={() => navigate(label)}>
               <Icon size={17} strokeWidth={1.8} /><span>{label}</span>
             </button>
           ))}
           <div className="nav-section-label tools-label">TOOLS</div>
           {allowed('Reports & analytics') && <button className={`nav-link ${active === 'Reports & analytics' ? 'active' : ''}`}
+            aria-current={active === 'Reports & analytics' ? 'page' : undefined}
             onClick={() => navigate('Reports & analytics')}><Activity size={17} /><span>Reports & analytics</span></button>}
-          <button className={`nav-link ${['Settings', 'Database Schema'].includes(active) ? 'active' : ''}`}
+          <button className={`nav-link ${['Settings', 'Database Schema', 'Module completions'].includes(active) ? 'active' : ''}`}
             aria-current={active === 'Settings' ? 'page' : undefined} onClick={() => navigate('Settings')}>
             <Settings2 size={17} /><span>Settings</span>
           </button>
@@ -251,14 +332,19 @@ function App({ store }) {
 
       <main className="main-shell">
         <header className="topbar">
-          <div className="topbar-left"><button className="icon-button menu-button" aria-label="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={19} /></button><div className="breadcrumb"><span>Wadia College</span><ChevronRight size={14} /><b>{active}</b></div></div>
+          <div className="topbar-left">
+            {collapsibleNavigation && !sidebarOpen && <button ref={openNavigationButton}
+              className="icon-button menu-button" aria-label="Expand navigation" aria-controls="erp-sidebar"
+              aria-expanded={false} onClick={openSidebar}><Menu size={19} /></button>}
+            <div className="breadcrumb"><span>Wadia College</span><ChevronRight size={14} /><b>{active}</b></div>
+          </div>
           <div className="topbar-actions">
             <div className="system-status">{!readOnly && !preview && <span className="live-dot" />} {store.label}</div>
             {!readOnly && <><button className="icon-button notification-button" aria-label="Notifications" onClick={() => action('Notifications')}><Bell size={18} /><i /></button><div className="top-divider" /><button className="help-button" onClick={() => action('Help center')}><CircleHelp size={17} /><span>Help center</span></button></>}
           </div>
         </header>
 
-        <div className="page-content" key={JSON.stringify([account.id, active])}>
+        <div ref={pageContentRef} className="page-content" key={JSON.stringify([account.id, active])}>
           {active !== 'Timetable' && <PrintLetterhead/>}
           <div className="page-heading">
             <div><h1>{active === 'Overview' ? readOnly ? 'Overview' : 'Welcome, ' + account.name : active}</h1>
@@ -269,8 +355,8 @@ function App({ store }) {
             <span><strong>Read-only preview.</strong> The ERP backend is unavailable. This dashboard shows fictional sample data. Editing is unavailable.</span>
             <button className="button button-outline" onClick={() => window.location.reload()}>Retry connection</button>
           </div>}
-          {active === 'Overview' && account.role === 'Student' && <Notices account={account}/>}
-          {active === 'Manage notices' && canPublishNotices && <Notices account={account} campus={campus} manage/>}
+          {active === 'Overview' && account.role === 'Student' && <div id="student-notices"><Notices account={account}/></div>}
+          {active === 'Manage notices' && canPublishNotices && <div id="notice-composer"><Notices account={account} campus={campus} manage/></div>}
           {active === 'Overview' && !readOnly && account.role !== 'Student' && <MentorAlerts account={account}/>}
           {active === 'Overview' && !readOnly && (account.role === 'Student' || allowed('Profile change requests')) &&
             <ProfileRequestAlerts account={account}
@@ -278,11 +364,20 @@ function App({ store }) {
           {active === 'Student profile' && allowed(active) && <StudentProfile campus={campus} account={account}/>}
           {active === 'Profile change requests' && allowed(active) && <ProfileChangeQueue account={account}/>}
           {active === 'Activities audit log' && admin && <ActivityAudit account={account}/>}
-          {active === 'Reports & analytics' && admin && <CohortSummary account={account}/>}
-          {active === 'Overview' && admin && <Dashboard action={action} setActive={label => allowed(label) && setActive(label)}
-            summary={campusSummary(academicData)} readOnly={readOnly}/>}
-          {active === 'Overview' && !admin && <CampusOverview campus={campus} registers={academicData.registers} account={account} navigate={setActive}/>}
+          {active === 'Reports & analytics' && admin && ['', 'cohort'].includes(overviewSection()) && <CohortSummary account={account}/>}
+          {active === 'Overview' && <div id="campus-dashboard" className="campus-stack">
+            {admin ? <Dashboard action={action} setActive={label => allowed(label) && setActive(label)}
+              summary={campusSummary(academicData)} readOnly={readOnly}/> :
+              <CampusOverview campus={campus} registers={academicData.registers} account={account} navigate={setActive}/>}
+          </div>}
           {active === 'Settings' && <div className="campus-stack">
+            {canOpenCompletions && <section className="panel settings-completions-link">
+              <div><h2>Module completions</h2><p>Track remaining work, verification and ideas by module.</p></div>
+              <a className="button button-outline" href={completionsPath}>Open module completions <ChevronRight size={15} /></a>
+            </section>}
+            <ModuleOverview pageUrl={pageUrl}
+              canOpen={canOpenPage}
+              canOpenRegister={id => registersFor(account).some(register => register.id === id)}/>
             {canInspectSchema && <section className="panel">
               <h2>Database Schema &amp; ER Diagram</h2>
               <p>Inspect live tables, foreign keys, and schema health.</p>
@@ -292,30 +387,36 @@ function App({ store }) {
                 navigate('Database Schema')
               }}>Open schema inspector</a>
             </section>}
-            <ThemeSettings theme={theme} onChange={changeTheme}/>
-            <ArchitectureDiagram/>
+            <div id="themes"><ThemeSettings theme={theme} onChange={changeTheme}
+              animations={animations} onAnimationsChange={changeAnimations}
+              collapsibleNavigation={collapsibleNavigation} onCollapsibleNavigationChange={changeCollapsibleNavigation}/></div>
+            <div id="erp-architecture"><ArchitectureDiagram/></div>
           </div>}
           {active === 'Database Schema' && (canInspectSchema ? <SchemaInspector/> :
             <section className="panel" role="alert"><p>Access is restricted to system administrators.</p>
               <button className="button button-outline" onClick={() => navigate('Settings')}>Back to Settings</button>
             </section>)}
+          {active === 'Module completions' && (canOpenCompletions
+            ? <CompletionTracker connected={!readOnly && !preview} pageUrl={pageUrl} canOpen={canOpenPage} />
+            : <section className="panel" role="alert"><p>Module completions is available to system administrators.</p></section>)}
           {active === 'Timetable' && allowed(active) && <Timetable key={account.id} data={academicData.operations}
             update={updateOperations} account={account} canEdit={canEditTimetable} accounts={campus.accounts}
             activities={academicData.registers[activityRegister]} theme={theme}/>}
-          {active === 'Admissions decisions' && <AdmissionsDecisions data={academicData.operations} update={updateOperations} enroll={confirmEnrollment}
+          {active === 'Admissions decisions' && allowed(active) && <AdmissionsDecisions data={academicData.operations} update={updateOperations} enroll={confirmEnrollment}
             students={campus.accounts} openStudents={id => { setStudentFocus(id); setActive('Mentoring & student support') }}/>}
-          {active === 'Finance' && <StudentFinance data={academicData.operations} update={updateOperations} students={campus.accounts.filter(item => item.role === 'Student' && item.active)}/>}
-          {academicPage && allowed(active) && <AcademicWorkspace key={active + account.id} active={active} data={academicData} update={setAcademicData} account={account}/>}
-          {active === 'Academics' && <AcademicsWorkspace campus={campus} account={account}
+          {active === 'Finance' && allowed(active) && <StudentFinance data={academicData.operations} update={updateOperations} students={campus.accounts.filter(item => item.role === 'Student' && item.active)}/>}
+          {academicPage && allowed(active) && !(active === 'Reports & analytics' && overviewSection() === 'cohort' && admin) &&
+            <AcademicWorkspace key={active + account.id} active={active} data={academicData} update={setAcademicData} account={account}/>}
+          {active === 'Academics' && allowed(active) && <AcademicsWorkspace campus={campus} account={account}
             attendancePanel={courseId => <Teaching campus={campus} account={account} save={saveCampus} mode="attendance" initialCourse={courseId}/>}/>}
-          {active === 'Examinations' && <div className="academic-workspace campus-stack">
+          {active === 'Examinations' && allowed(active) && <div className="academic-workspace campus-stack">
             <div className="workspace-controls academic-controls"><Select label="Examinations workspace" value={examView} onChange={setExamView} choices={['Assessment marks', 'Semester results']}/></div>
             {examView === 'Assessment marks' ? <Teaching key={account.id + active} campus={campus} account={account} save={saveCampus} mode="marks"/>
               : <SemesterResults key={account.id} campus={campus} account={account} save={saveCampus}/>}
           </div>}
-          {active === 'Mentoring & student support' && <Mentoring key={account.id + studentFocus} initialStudent={studentFocus} campus={campus}
+          {active === 'Mentoring & student support' && allowed(active) && <Mentoring key={account.id + studentFocus} initialStudent={studentFocus} campus={campus}
             account={account} save={saveCampus} activities={academicData.registers[activityRegister]}/>}
-          {active === 'Activities & approvals' && <>
+          {active === 'Activities & approvals' && allowed(active) && <>
             <div className="workspace-controls" aria-label="Activity workspace">
               {['Club calendar','General activities'].map(view => <button key={view} className={'button button-' + (activityView === view ? 'primary' : 'outline')}
                 aria-pressed={activityView === view} onClick={() => setActivityView(view)}>{view}</button>)}
@@ -333,7 +434,7 @@ function App({ store }) {
           <footer className="page-footer"><span>© 2025 {wadiaCollege}</span><span><ShieldCheck size={15} /> {readOnly ? 'Fictional sample data' : store.label}</span></footer>
         </div>
       </main>
-      {sidebarOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}
+      {collapsibleNavigation && sidebarOpen && <button className="mobile-scrim" aria-label="Collapse navigation" onClick={closeSidebar} />}
       {notice && <div className="toast"><Check size={16} />{notice}</div>}
     </div>
   )
@@ -366,7 +467,7 @@ function Dashboard({ action, setActive, summary, readOnly }) {
     <section className="chart-grid dashboard-row-primary">
       <Panel title="Admissions overview" subtitle={summary?.local ? "Admitted applicants by intake year" : "Year-over-year enrollment"} tag={summary?.local ? "DEMO ADMISSIONS" : "2019 — 2025"} className="admissions-panel" action={!readOnly && <button className="panel-link" onClick={() => setActive('Students & Admissions')}>View admissions <ChevronRight size={14} /></button>}>
         <div className="chart-summary"><strong>{latestAdmissions.toLocaleString('en-IN')}</strong><span>{summary?.local ? "admitted applicants" : "new enrollments"}</span><span className="trend-pill"><ArrowUpRight size={13} /> {readOnly ? 'Sample' : summary ? 'live' : '8.8%'}</span></div>
-        <div className="chart-area admissions-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={admissionsChartData} barGap={9} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}><CartesianGrid vertical={false} stroke="#edf1f5" /><XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 14 }} dy={9} /><YAxis axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 14 }} tickFormatter={(value) => `${value / 1000}k`} /><Tooltip cursor={{ fill: '#f3f7fb' }} contentStyle={{ border: '1px solid #e4eaf1', borderRadius: 5, fontSize: 15 }} /><Bar dataKey="enrolled" name="Enrolled" fill="#1976cc" radius={[3, 3, 0, 0]} maxBarSize={28} /><Bar dataKey="target" name={summary?.local ? "Applications" : "Target"} fill="#dce8f4" radius={[3, 3, 0, 0]} maxBarSize={28} /></BarChart></ResponsiveContainer></div>
+        <div className="chart-area admissions-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={admissionsChartData} barGap={9} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}><CartesianGrid vertical={false} stroke="#edf1f5" /><XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 14 }} dy={9} /><YAxis axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 14 }} tickFormatter={(value) => `${value / 1000}k`} /><Tooltip cursor={{ fill: '#f3f7fb' }} contentStyle={{ border: '1px solid #e4eaf1', borderRadius: 5, fontSize: 15 }} /><Bar dataKey="enrolled" name="Enrolled" fill="var(--accent, #1976cc)" radius={[3, 3, 0, 0]} maxBarSize={28} /><Bar dataKey="target" name={summary?.local ? "Applications" : "Target"} fill="#dce8f4" radius={[3, 3, 0, 0]} maxBarSize={28} /></BarChart></ResponsiveContainer></div>
         <div className="chart-legend"><span><i className="legend-blue" /> {summary?.local ? "Admitted" : "Enrolled"}</span><span><i className="legend-pale" /> {summary?.local ? "Applications" : "Target"}</span><small>Source: Admissions office</small></div>
       </Panel>
 
@@ -379,7 +480,7 @@ function Dashboard({ action, setActive, summary, readOnly }) {
 
     <section className="chart-grid dashboard-row-secondary">
       <Panel title="Department performance" subtitle="Faculty-to-student ratio & teaching load" tag="5 DEPARTMENTS">
-        <div className="department-chart"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={departmentChartData} margin={{ top: 6, right: 8, left: -20, bottom: 0 }}><CartesianGrid vertical={false} stroke="#edf1f5" /><XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 12 }} interval={0} dy={8} /><YAxis yAxisId="left" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 12 }} /><YAxis yAxisId="right" orientation="right" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 12 }} /><Tooltip contentStyle={{ border: '1px solid #e4eaf1', borderRadius: 5, fontSize: 15 }} /><Bar yAxisId="left" dataKey="faculty" name="Faculty" fill="#8fc5ef" radius={[3, 3, 0, 0]} maxBarSize={25} /><Line yAxisId="right" dataKey="hours" name="Teaching hrs / week" stroke="#1765b5" strokeWidth={2} dot={{ r: 3, fill: '#1765b5' }} /></ComposedChart></ResponsiveContainer></div>
+        <div className="department-chart"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={departmentChartData} margin={{ top: 6, right: 8, left: -20, bottom: 0 }}><CartesianGrid vertical={false} stroke="#edf1f5" /><XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 12 }} interval={0} dy={8} /><YAxis yAxisId="left" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 12 }} /><YAxis yAxisId="right" orientation="right" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 12 }} /><Tooltip contentStyle={{ border: '1px solid #e4eaf1', borderRadius: 5, fontSize: 15 }} /><Bar yAxisId="left" dataKey="faculty" name="Faculty" fill="#8fc5ef" radius={[3, 3, 0, 0]} maxBarSize={25} /><Line yAxisId="right" dataKey="hours" name="Teaching hrs / week" stroke="var(--accent, #1765b5)" strokeWidth={2} dot={{ r: 3, fill: 'var(--accent, #1765b5)' }} /></ComposedChart></ResponsiveContainer></div>
         <div className="chart-legend"><span><i className="legend-sky" /> Faculty count</span><span><i className="legend-line" /> Teaching hours / week</span>{!readOnly && <button className="panel-link" onClick={() => setActive('Faculty & HR')}>Faculty insights <ChevronRight size={14} /></button>}</div>
       </Panel>
 

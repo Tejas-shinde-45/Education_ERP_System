@@ -41,8 +41,9 @@
 }
 
 .wadia-page-loader .wadia-loader-content img {
-  width: 120px;
-  height: 120px;
+  width: min(224px, 72vmin);
+  height: auto;
+  aspect-ratio: 1;
 }
 
 .wadia-loader-content span {
@@ -86,6 +87,18 @@
     background: #14263b;
     background: color-mix(in srgb, #14263b 95%, transparent);
     color: #bbd1e5;
+  }
+}
+
+@media screen {
+  :root[data-color-scheme="dark"] {
+    color-scheme: dark;
+    background: #17181a;
+  }
+
+  [data-color-scheme="dark"] .wadia-page-loader {
+    background: #17181a;
+    background: color-mix(in srgb, #17181a 95%, transparent);
   }
 }
 

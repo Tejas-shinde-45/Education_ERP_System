@@ -9,6 +9,10 @@ export const timetableThemes = {
     navy: '#0c4777', ink: '#0a2b48', accent: '#4eb2fd', selection: '#fecc00',
     border: '#9bc9ee', wash: '#e5f4ff', alternate: '#fff8de',
   },
+  'wadia-dark': {
+    navy: '#27282c', ink: '#25262a', accent: '#a77e00', selection: '#fecc00',
+    border: '#a8a8ad', wash: '#f0f0f2', alternate: '#fff7d7',
+  },
 }
 export const dayNames = [...weekdays, 'Sunday']
 const minutes = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))

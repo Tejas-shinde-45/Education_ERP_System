@@ -16,6 +16,7 @@ import './student-services.css'
 import { WadiaSectionLoader } from './WadiaLoaders'
 import { CertificateDownload, ClubPoster } from './ClubMedia'
 import { frontendPreview } from './previewConfig'
+import { overviewChoice } from './moduleDirectory'
 
 export function useRecords(account, path, live = false, revision = 0) {
   const requestKey = JSON.stringify([account.id, path])
@@ -576,7 +577,7 @@ export function ProfileChangeQueue({ account }) {
   const cutoff = Date.now() - Number(minimumAge || 0) * 86400000
   const visibleRequests = requests.filter(item => !minimumAge || Date.parse(item.created) <= cutoff)
   return <div className="campus-stack">
-    <Panel title="Assigned student profiles">
+    <Panel title="Assigned student profiles" id="assigned-student-profiles">
       <Feedback message={error} />
       {pending && <WadiaSectionLoader message="Loading profile change requests" />}
       {data && <>
@@ -606,7 +607,7 @@ export function ProfileChangeQueue({ account }) {
         </article>)}
       </>}
     </Panel>
-    <Panel title="Profile change requests">
+    <div id="profile-request-queue"><Panel title="Profile change requests">
       <Field name="age" label="Time waiting" required={false} value={minimumAge}
         choices={[[ '', 'Any age' ], ['3', '3 days or more'], ['7', '7 days or more'], ['14', '14 days or more']]}
         onChange={event => setMinimumAge(event.target.value)} />
@@ -616,7 +617,7 @@ export function ProfileChangeQueue({ account }) {
         <p>{request.status} · {dateTime(request.created)}</p>
         <Action onClick={() => select(request)}>Review request</Action>
       </article>)}
-    </Panel>
+    </Panel></div>
     {selected && <Profile key={selected.id} account={account} student={selected.student} initialSection="requests" onUpdated={reload} />}
   </div>
 }
@@ -645,7 +646,7 @@ export function StudentProfile({ account, campus }) {
           onChange={(e) => select(e.target.value)}
         />
       )}
-      {key && <Profile key={key} account={account} student={key} />}
+      {key && <Profile key={key} account={account} student={key} initialSection={overviewChoice(Object.keys(sections), 'identity')} />}
     </div>
   )
 }

@@ -11,6 +11,7 @@ import { deliveryState, approvalState } from './activityOperations'
 import { openPhoto } from './attachmentStore'
 import { buildCriterionReport, buildSarPackage, buildSarProgress, criterionSections, sarHeaders } from './sarPackage'
 import { SarProgressDashboard, SarRequirementChecklist } from './SarProgress'
+import { directoryReportTypes, overviewChoice, overviewSection, registerModules } from './moduleDirectory'
 import { exportCriterionPdf } from './criterionPdf'
 import { sarTableRecords, sarTables } from './sarTemplates'
 import './academic-workspace.css'
@@ -83,8 +84,8 @@ export function RecordsTable({ headers, rows, actions }) {
   </div>
 }
 
-export function Panel({ title, subtitle, children }) {
-  return <article className="panel">
+export function Panel({ title, subtitle, children, id }) {
+  return <article className="panel" id={id}>
     <div className="panel-header"><div><h2>{title}</h2><p>{subtitle}</p></div></div>
     {children}
   </article>
@@ -227,19 +228,24 @@ function Register({ module, records, setRecords, criterion, criterionOptions, de
   </>
 }
 
-function Modules({ data, update, defaultYear, account }) {
-  const available = modules.filter(module => {
-    if (['Activities & approvals', 'Attendance records', 'Assessment marks', 'Mentoring', 'Parent–teacher meetings', 'Student achievements & evidence'].includes(module.name)) return false
+export function registersFor(account) {
+  return registerModules.filter(module => {
     if (isAdmin(account)) return true
     if (account.role === 'Student') return ['Student surveys', 'Grievances', 'Career guidance', 'Industry training', 'Incubation'].includes(module.name)
     return ['Faculty & research', 'Teaching & student outcomes'].includes(module.group) ||
       (has(account, 'HOD') && ['Campus & mentoring', 'Quality & governance'].includes(module.group))
   })
+}
+
+function Modules({ data, update, defaultYear, account }) {
+  const available = registersFor(account)
   const groups = [...new Set(available.map(module => module.group))]
-  const [group, setGroup] = useState(groups[0])
+  const requested = available.find(item => item.id === overviewSection())
+  const [group, setGroup] = useState(requested?.group || groups[0])
   const choices = available.filter(module => module.group === group)
-  const [selected, setSelected] = useState('')
+  const [selected, setSelected] = useState(requested?.id || '')
   const module = choices.find(item => item.id === selected) || choices[0]
+  if (!module) return <Panel title="Academic modules" subtitle="No registers are available for this account." />
   return <>
     <div className="workspace-controls academic-controls">
       <Select label="Module area" value={group} onChange={setGroup} choices={groups}/>
@@ -295,8 +301,11 @@ function Calculator() {
 
 function Sar({ data, update, defaultYear, account }) {
   const sections = [...new Set(catalog.map(item => item.section))]
-  const [tab, setTab] = useState('Overview')
-  const [section, setSection] = useState(sections[0])
+  const requestedSection = overviewSection().split(':')
+  const criterionLink = requestedSection[0] === 'criterion' && sections.includes(requestedSection[1])
+  const views = ['Overview', 'Criteria & evidence', 'All evidence', 'Formula calculator', 'SAR evidence package']
+  const [tab, setTab] = useState(criterionLink ? 'Criteria & evidence' : overviewChoice(views, 'Overview'))
+  const [section, setSection] = useState(criterionLink ? requestedSection[1] : sections[0])
   const [subsection, setSubsection] = useState('')
   const [selected, setSelected] = useState('')
   const [editorRequest, setEditorRequest] = useState(0)
@@ -350,7 +359,7 @@ function Sar({ data, update, defaultYear, account }) {
   return <>
     <div className="workspace-controls academic-controls">
       <Select label="SAR workspace" value={tab} onChange={value => { setTab(value); setEditorRequest(0) }}
-        choices={['Overview', 'Criteria & evidence', 'All evidence', 'Formula calculator', 'SAR evidence package']}/>
+        choices={views}/>
       {tab === 'Overview' && scopeControls}
       {tab === 'Criteria & evidence' && <>
         <Select label="SAR section" value={section} onChange={openSection} choices={sections.map(value => [value, sectionLabel(value)])}/>
@@ -405,11 +414,7 @@ function Sar({ data, update, defaultYear, account }) {
   </>
 }
 
-const reportTypes = [
-  'Attendance by department', 'Imported semester attendance', 'Assessment performance', 'Course registration', 'Student financials',
-  'Faculty workload', 'Faculty research output', 'Student–faculty ratio',
-  'CO attainment', 'PO attainment', 'Activity approval status', 'Activity delivery and spending', 'Activity PO / PSO coverage', 'NBA evidence coverage', 'Academic audits',
-]
+const reportTypes = directoryReportTypes
 const average = values => values.reduce((sum, value) => sum + Number(value), 0) / values.length
 const round = number => Number(number.toFixed(2))
 
@@ -517,7 +522,7 @@ function makeReport(type, data, year, department, people) {
 }
 
 function Reports({ data, defaultYear, account }) {
-  const [type, setType] = useState(reportTypes[0])
+  const [type, setType] = useState(() => overviewChoice(reportTypes, reportTypes[0]))
   const [year, setYear] = useState(defaultYear)
   const [department, setDepartment] = useState(isAdmin(account) ? '' : account.department)
   const [people, setPeople] = useState([])

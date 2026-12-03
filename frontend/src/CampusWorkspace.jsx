@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { overviewChoice } from './moduleDirectory'
 import { accountDegree, accountStatus, emptyAccountFilters, facultyRank, filterChoices, filterRoster, rosterFilterFields, studentClass } from './accountDirectory'
 import { ExportButtons, Panel, RecordsTable, Select } from './AcademicWorkspace'
 import { Action, dateTime, Field, OperationForm, today } from './OperationsUI'
@@ -27,8 +28,8 @@ async function readImport(event, headers) {
     .filter(item => item.values.some(Boolean))
 }
 
-function Register({ title, headers, rows, actions, children, tableKey }) {
-  return <Panel title={title} subtitle={rows.length + ' records'}>
+function Register({ title, headers, rows, actions, children, id, tableKey }) {
+  return <Panel title={title} subtitle={rows.length + ' records'} id={id}>
     {children}
     <ExportButtons title={title} headers={headers} rows={rows.map(item => item.cells)}/>
     <RecordsTable key={tableKey} headers={headers} rows={rows} actions={actions}/>
@@ -295,13 +296,13 @@ export function Mentoring({ campus, account, save, activities = [], initialStude
       <Field label="Find student" name="search" required={false} value={query} onChange={event => setQuery(event.target.value)}/>
       {admins && <Action onClick={() => setMode('assignment')}>Assign mentor</Action>}
     </div>
-    <Register title={account.role === 'Student' ? 'My student profile' : 'Student roster'} headers={['Student ID', 'Student', 'Programme', 'Department', 'Year']}
+    <Register id="mentor-roster" title={account.role === 'Student' ? 'My student profile' : 'Student roster'} headers={['Student ID', 'Student', 'Programme', 'Department', 'Year']}
       rows={students.map(person => row(person.id, person.id, person.name, person.program, person.department, person.year))}
       actions={id => <Action onClick={() => { setStudent(id); setMode('profile') }}>Open profile</Action>}/>
     {current && mode === 'profile' && <Panel title={current.name} subtitle={[current.id, current.program, current.department, current.year].filter(Boolean).join(' · ')}>
       <EmergencyContact key={current.id} account={account} student={current.id}/>
     </Panel>}
-    {current && <Register title={current.name + ' · verified participation'} headers={['Event', 'Date', 'Department', 'Certificate']}
+    {current && <Register id="mentor-participation" title={current.name + ' · verified participation'} headers={['Event', 'Date', 'Department', 'Certificate']}
       rows={participation.map(item => row(item.id, item.title, item.date, item.department, item.completion.certificates ? 'Verified' : '—'))}
       actions={id => {
         const item = participation.find(activity => activity.id === id)
@@ -309,7 +310,7 @@ export function Mentoring({ campus, account, save, activities = [], initialStude
           [[current.name, item.title, item.date, item.completion.reviews.at(-1)?.actor]], [item.year]).catch(error => setNotice(error.message))}>Certificate PDF</Action>
       }}/>}
     {notice && <p role="status" className="academic-message">{notice}</p>}
-    {current && <Register title={current.name + ' · support history'} headers={['Date', 'Type', 'Title', 'Details', 'Recorded by', 'Status']}
+    {current && <Register id="mentor-support" title={current.name + ' · support history'} headers={['Date', 'Type', 'Title', 'Details', 'Recorded by', 'Status']}
       rows={support.map(item => row(item.id, item.date, item.type, item.title, item.notes, displayPerson(campus, item.authorId), item.state))}
       actions={id => {
         const item = support.find(record => record.id === id)
@@ -329,7 +330,7 @@ export function Mentoring({ campus, account, save, activities = [], initialStude
         <Field name="notes" label="Details or evidence link" maxLength={500}/>
       </OperationForm>}
     </Register>}
-    {account.role !== 'Student' && <Register title="Mentor assignments" headers={['Student ID', 'Faculty ID', 'Student', 'Mentor', 'Year', 'Status']}
+    {account.role !== 'Student' && <Register id="mentor-assignments" title="Mentor assignments" headers={['Student ID', 'Faculty ID', 'Student', 'Mentor', 'Year', 'Status']}
       rows={assignments.map(item => row(item.id, item.studentId, item.facultyId, displayPerson(campus, item.studentId), displayPerson(campus, item.facultyId), item.year, item.active ? 'Active' : 'Inactive'))}
       actions={admins ? id => assignments.find(item => item.id === id)?.active && <Action onClick={() => updateRecord('mentors', campus.mentors, id, { active: false }, 'Deactivated assignment')}>Deactivate</Action> : undefined}>
       {admins && <div className="workspace-controls academic-controls">
@@ -346,7 +347,7 @@ export function Mentoring({ campus, account, save, activities = [], initialStude
 }
 
 export function Administration({ campus, account, save, degree = '' }) {
-  const [tab, setTab] = useState('Accounts')
+  const [tab, setTab] = useState(() => overviewChoice(['Accounts', 'Audit trail'], 'Accounts'))
   const [edit, setEdit] = useState('')
   const [query, setQuery] = useState('')
   const [accountRole, setAccountRole] = useState('')

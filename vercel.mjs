@@ -17,6 +17,7 @@ export const config = {
   outputDirectory: 'dist',
   redirects: [{ source: '/', destination: '/education/erp/', permanent: false }],
   rewrites: [...apiRewrite,
+    { source: '/completions', destination: '/education/erp/index.html' },
     { source: '/admin/settings/database-schema', destination: '/education/erp/index.html' },
     { source: '/education/erp/(.*)', destination: '/education/erp/index.html' }],
 }
