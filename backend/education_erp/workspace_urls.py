@@ -15,6 +15,8 @@ urlpatterns = [
     path("receipt", students.receipt),
     path("notifications", students.notifications),
     path("cohort-summary", students.cohort_summary),
+    path("profile-change-requests", students.profile_change_queue),
+    path("profile-request-notifications", students.profile_request_notifications),
     path("emergency/<str:username>", students.emergency),
     path("profile/<str:username>", students.student_profile),
     path("profile/<str:username>/<str:section>", students.student_profile),

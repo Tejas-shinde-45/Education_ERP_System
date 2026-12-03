@@ -18,7 +18,7 @@ import AcademicsWorkspace from './AcademicsWorkspace'
 import StudentFinance from './StudentFinance'
 import { Administration, CampusOverview, Directory, Mentoring, Teaching } from './CampusWorkspace'
 import Activities from './ActivityWorkspace'
-import { CohortSummary, MentorAlerts, Notices, StudentProfile } from './StudentServices'
+import { CohortSummary, MentorAlerts, Notices, ProfileChangeQueue, ProfileRequestAlerts, StudentProfile } from './StudentServices'
 import { ActivityAudit } from './ActivityAudit'
 import { service, bootstrap, workspaceRequest } from './educationServices'
 import Clubs from './ClubsWorkspace'
@@ -28,12 +28,15 @@ import { activityRegister, auditEntry, has, isAdmin } from './campusData'
 import SemesterResults from './SemesterResults'
 import PrintLetterhead from './PrintLetterhead'
 import ThemeSettings, { initialTheme, themeStorageKey } from './ThemeSettings'
+import ArchitectureDiagram from './ArchitectureDiagram'
+import SchemaInspector, { schemaPath } from './SchemaInspector'
 import { wadiaCollege, wadiaCrest } from './wadiaBrand.js'
 
 const navItems = [
   { label: 'Overview', icon: LayoutDashboard },
   { label: 'Manage notices', icon: Bell },
   { label: 'Student profile', icon: GraduationCap },
+  { label: 'Profile change requests', icon: ClipboardCheck },
   { label: 'Activities audit log', icon: ShieldCheck },
   { label: 'Students & Admissions', icon: GraduationCap },
   { label: 'Admissions decisions', icon: ClipboardCheck },
@@ -56,9 +59,15 @@ const colors = ['#1878d2', '#35b8a6', '#a6b7cc']
 function App({ store }) {
   const readOnly = Boolean(store.readOnly)
   const [switchingAccount, setSwitchingAccount] = useState(false)
-  const [active, setActive] = useState('Overview')
+  const [active, setActive] = useState(() => window.location.pathname === schemaPath ? 'Database Schema' : 'Overview')
+  const canInspectSchema = store.canInspectSchema
+  useEffect(() => {
+    const sync = () => setActive(window.location.pathname === schemaPath ? 'Database Schema' : 'Settings')
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [])
   useLayoutEffect(() => {
-    document.title = active + ' | MES Wadia College ERP'
+    document.title = (active === 'Overview' ? 'MES Wadia College ERP' : active + ' | MES Wadia College ERP')
   }, [active])
   const [theme, setTheme] = useState(initialTheme)
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -73,14 +82,26 @@ function App({ store }) {
   const admin = isAdmin(account)
   const hod = has(account, 'HOD')
   const canPublishNotices = admin || account.role === 'Faculty'
-  const allowed = label => readOnly ? label === 'Overview' : admin || label === 'Overview' || label === 'Academic modules' ||
+  const canEditTimetable = admin || (account.role === 'Faculty' && hod)
+  const allowed = label => readOnly ? label === 'Overview' : label === 'Profile change requests'
+    ? account.role === 'Faculty' && has(account, 'Parent-Teacher')
+    : admin || label === 'Overview' || label === 'Academic modules' ||
     (label === 'Manage notices' && canPublishNotices) ||
     (label === 'Student profile' && account.role === 'Student') ||
-    (campusPages.includes(label) && label !== 'Users & audit') ||
+    (label === 'Mentoring & student support' && account.role === 'Faculty') ||
+    (campusPages.includes(label) && !['Users & audit', 'Mentoring & student support'].includes(label)) ||
     (label === 'Student clubs' && ['Student', 'Faculty'].includes(account.role)) ||
-    (hod && ['Timetable', 'NBA SAR Center', 'Reports & analytics'].includes(label))
+    (label === 'Timetable' && ['Student', 'Faculty'].includes(account.role)) ||
+    (hod && ['NBA SAR Center', 'Reports & analytics'].includes(label))
 
   const academicPage = academicPages.includes(active)
+
+  function navigate(label) {
+    const path = label === 'Database Schema' ? schemaPath : import.meta.env.BASE_URL
+    if (window.location.pathname !== path) window.history.pushState({}, '', path)
+    setActive(label)
+    setSidebarOpen(false)
+  }
 
   function changeTheme(value) {
     setTheme(value)
@@ -150,17 +171,15 @@ function App({ store }) {
         <div className="nav-section-label">WORKSPACE</div>
         <nav className="primary-nav academic-nav" aria-label="Primary navigation">
           {navItems.filter(item => allowed(item.label)).map(({ label, icon: Icon }) => (
-            <button key={label} className={`nav-link ${active === label ? 'active' : ''}`} onClick={() => { setActive(label); setSidebarOpen(false) }}>
+            <button key={label} className={`nav-link ${active === label ? 'active' : ''}`} onClick={() => navigate(label)}>
               <Icon size={17} strokeWidth={1.8} /><span>{label}</span>
             </button>
           ))}
           <div className="nav-section-label tools-label">TOOLS</div>
-          {allowed('Reports & analytics') && <button className={`nav-link ${active === 'Reports & analytics' ? 'active' : ''}`} onClick={() => {
-            setActive('Reports & analytics')
-            setSidebarOpen(false)
-          }}><Activity size={17} /><span>Reports & analytics</span></button>}
-          <button className={`nav-link ${active === 'Settings' ? 'active' : ''}`} aria-current={active === 'Settings' ? 'page' : undefined}
-            onClick={() => { setActive('Settings'); setSidebarOpen(false) }}>
+          {allowed('Reports & analytics') && <button className={`nav-link ${active === 'Reports & analytics' ? 'active' : ''}`}
+            onClick={() => navigate('Reports & analytics')}><Activity size={17} /><span>Reports & analytics</span></button>}
+          <button className={`nav-link ${['Settings', 'Database Schema'].includes(active) ? 'active' : ''}`}
+            aria-current={active === 'Settings' ? 'page' : undefined} onClick={() => navigate('Settings')}>
             <Settings2 size={17} /><span>Settings</span>
           </button>
         </nav>
@@ -180,7 +199,7 @@ function App({ store }) {
                 setSwitchingAccount(false)
               }
             }}>
-              {['Super Admin', 'Faculty', 'Student'].map(role => {
+              {['Super Admin', 'System Admin', 'Faculty', 'Student'].map(role => {
                 const accounts = store.demoAccounts.filter(person => person.role === role)
                 return accounts.length > 0 && <optgroup key={role} label={role}>
                   {accounts.map(person => <option key={person.id} value={person.id}>{person.name} · {person.addons.includes('HOD') ? 'HOD' : role}</option>)}
@@ -220,14 +239,36 @@ function App({ store }) {
           {active === 'Overview' && account.role === 'Student' && <Notices account={account}/>}
           {active === 'Manage notices' && canPublishNotices && <Notices account={account} campus={campus} manage/>}
           {active === 'Overview' && !readOnly && account.role !== 'Student' && <MentorAlerts account={account}/>}
+          {active === 'Overview' && !readOnly && (account.role === 'Student' || allowed('Profile change requests')) &&
+            <ProfileRequestAlerts account={account}
+              openProfile={() => navigate(account.role === 'Student' ? 'Student profile' : 'Profile change requests')}/>}
           {active === 'Student profile' && allowed(active) && <StudentProfile campus={campus} account={account}/>}
+          {active === 'Profile change requests' && allowed(active) && <ProfileChangeQueue account={account}/>}
           {active === 'Activities audit log' && admin && <ActivityAudit account={account}/>}
           {active === 'Reports & analytics' && admin && <CohortSummary account={account}/>}
           {active === 'Overview' && admin && <Dashboard action={action} setActive={label => allowed(label) && setActive(label)}
             summary={campusSummary(academicData)} readOnly={readOnly}/>}
           {active === 'Overview' && !admin && <CampusOverview campus={campus} registers={academicData.registers} account={account} navigate={setActive}/>}
-          {active === 'Settings' && <ThemeSettings theme={theme} onChange={changeTheme}/>}
-          {active === 'Timetable' && allowed(active) && <Timetable key={account.id} data={academicData.operations} update={updateOperations} account={account} accounts={campus.accounts} activities={academicData.registers[activityRegister]} theme={theme}/>}
+          {active === 'Settings' && <div className="campus-stack">
+            {canInspectSchema && <section className="panel">
+              <h2>Database Schema &amp; ER Diagram</h2>
+              <p>Inspect live tables, foreign keys, and schema health.</p>
+              <a className="button button-outline" href={schemaPath} onClick={event => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                event.preventDefault()
+                navigate('Database Schema')
+              }}>Open schema inspector</a>
+            </section>}
+            <ThemeSettings theme={theme} onChange={changeTheme}/>
+            <ArchitectureDiagram/>
+          </div>}
+          {active === 'Database Schema' && (canInspectSchema ? <SchemaInspector/> :
+            <section className="panel" role="alert"><p>Access is restricted to system administrators.</p>
+              <button className="button button-outline" onClick={() => navigate('Settings')}>Back to Settings</button>
+            </section>)}
+          {active === 'Timetable' && allowed(active) && <Timetable key={account.id} data={academicData.operations}
+            update={updateOperations} account={account} canEdit={canEditTimetable} accounts={campus.accounts}
+            activities={academicData.registers[activityRegister]} theme={theme}/>}
           {active === 'Admissions decisions' && <AdmissionsDecisions data={academicData.operations} update={updateOperations} enroll={confirmEnrollment}
             students={campus.accounts} openStudents={id => { setStudentFocus(id); setActive('Mentoring & student support') }}/>}
           {active === 'Finance' && <StudentFinance data={academicData.operations} update={updateOperations} students={campus.accounts.filter(item => item.role === 'Student' && item.active)}/>}

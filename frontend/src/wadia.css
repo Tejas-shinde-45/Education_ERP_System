@@ -65,6 +65,61 @@
 .theme-preview-wadia-blue i:nth-child(2) { background: var(--wadia-crest-blue); opacity: 1; }
 .theme-preview-wadia-blue i:first-child { background: var(--wadia-yellow); }
 
+.erp-architecture {
+  --architecture-accent: #1d6097;
+  --architecture-surface: #f1f6fc;
+  container-type: inline-size;
+}
+[data-theme="wadia-blue"] .erp-architecture {
+  --architecture-accent: #0c4777;
+  --architecture-surface: #e5f4ff;
+}
+.erp-architecture-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+}
+.erp-architecture-flow li { position: relative; display: grid; min-width: 0; }
+.erp-architecture-node {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--architecture-surface);
+}
+.erp-architecture-node > svg { color: var(--architecture-accent); }
+.erp-architecture-node h3 { margin: 6px 0 2px; font-size: 16px; }
+.erp-architecture-node code { color: var(--architecture-accent); overflow-wrap: anywhere; font-size: 13px; }
+.erp-architecture-node p { margin: 8px 0 0; }
+.erp-architecture-arrow {
+  position: absolute;
+  inset-inline-end: -23px;
+  top: calc(50% - 9px);
+  color: var(--architecture-accent);
+}
+.erp-architecture-apps { border-top: 1px solid var(--border); padding-top: 12px; }
+.erp-architecture-apps summary { cursor: pointer; font-weight: 700; color: var(--architecture-accent); }
+.erp-architecture-apps dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+}
+.erp-architecture-apps dl > div { border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+.erp-architecture-apps dt { font-weight: 700; }
+.erp-architecture-apps dd { margin: 2px 0 0; color: var(--muted); }
+@container (max-width: 690px) {
+  .erp-architecture-flow { grid-template-columns: minmax(0, 1fr); }
+  .erp-architecture-arrow {
+    top: auto;
+    bottom: -23px;
+    inset-inline-end: calc(50% - 9px);
+    transform: rotate(90deg);
+  }
+}
+
 .wadia-print-letterhead { display: none; }
 
 @media print {

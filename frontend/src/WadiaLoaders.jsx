@@ -4,15 +4,15 @@ function LoaderContent({ message, size }) {
   return (
     <div className="wadia-loader-content" aria-hidden="true">
       <img src={logo} width={size} height={size} alt="" />
-      <span>{message}</span>
+      {message && <span>{message}</span>}
     </div>
   )
 }
 
-export function WadiaPageLoader({ message = 'Opening College ERP' }) {
+export function WadiaPageLoader() {
   return (
-    <div className="wadia-page-loader" role="status" aria-live="polite" aria-busy="true" aria-label={message}>
-      <LoaderContent size={80} message={message} />
+    <div className="wadia-page-loader" role="status" aria-live="polite" aria-busy="true" aria-label="MES Wadia College ERP loading">
+      <LoaderContent size={120} />
     </div>
   )
 }

@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
 from apps.accounts.models import AccountPermission, AccountProfile, AuditEvent
-from education_erp.api import actor_data, check, demo_switcher, endpoint, is_admin, key, permit
+from education_erp.api import actor_data, can_inspect_schema, check, demo_switcher, endpoint, is_admin, key, permit
 
 
 def demo_accounts():
@@ -43,6 +43,7 @@ def session(request, profile, body):
         (not settings.WADIA_HOSTED_DEMO or request.session.get("wadia_demo_account")) else None,
         "csrf": get_token(request),
         "demoMode": enabled,
+        "canInspectSchema": can_inspect_schema(profile),
         "demoAccounts": [actor_data(account) for account in demo_accounts()] if enabled else [],
     }
 
@@ -56,7 +57,7 @@ def write_audit(profile, action, area, target, before=None, after=None):
 def save_account(profile, row):
     permit(is_admin(profile))
     username = key(row.get("id"))
-    role = {"Super Admin": "super_admin", "Faculty": "faculty", "Student": "student"}.get(row.get("role"))
+    role = {"Super Admin": "super_admin", "System Admin": "system_admin", "Faculty": "faculty", "Student": "student"}.get(row.get("role"))
     check(username and len(username) <= 150 and role and key(row.get("name")), "Enter valid account details.")
     user, created = get_user_model().objects.get_or_create(username=username)
     if created:
@@ -72,6 +73,7 @@ def save_account(profile, row):
     })
     permitted = {
         "super_admin": {"iqac", "principal"},
+        "system_admin": set(),
         "faculty": {"hod", "parent_teacher", "class_teacher", "faculty_coordinator"},
         "student": {"club_authority"},
     }[role]

@@ -22,6 +22,7 @@ from django.urls import include, path
 from django.views.decorators.http import require_GET
 
 from education_erp.api import hosted_demo_ready
+from education_erp.schema_inspector import database_schema
 
 
 @require_GET
@@ -39,6 +40,7 @@ def health(request):
 
 urlpatterns = [
     path('healthz', health),
+    path('api/admin/system/schema', database_schema),
     path('admin/', admin.site.urls),
     path('api/workspace/', include('education_erp.workspace_urls')),
 ]

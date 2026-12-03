@@ -17,6 +17,18 @@ class WorkspaceStudentProfile(TimestampedModel):
     sections = models.JSONField(default=dict)
 
 
+class ProfileCorrection(TimestampedModel):
+    student_profile = models.ForeignKey(WorkspaceStudentProfile, on_delete=models.CASCADE, related_name="corrections")
+    actor = models.ForeignKey(AccountProfile, on_delete=models.PROTECT)
+    request_id = models.UUIDField(db_index=True)
+    section = models.CharField(max_length=24)
+    field = models.CharField(max_length=80, blank=True)
+    changes = models.JSONField(default=dict)
+
+    class Meta:
+        ordering = ("-created_at",)
+
+
 class StudentUpdate(TimestampedModel):
     author = models.ForeignKey(AccountProfile, on_delete=models.PROTECT)
     content = models.JSONField(default=dict)

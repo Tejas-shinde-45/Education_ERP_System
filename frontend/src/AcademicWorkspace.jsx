@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BarChart, Bar, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { ChevronDown, ChevronLeft, ChevronRight, Download, Plus, Search } from 'lucide-react'
 import { catalog, criterionKey, departmentNames, evidenceModule, modules, sectionLabel, years } from './academicData'
@@ -9,7 +9,8 @@ import { billBalance } from './studentOperations'
 import { activityRegister, auditEntry, has, isAdmin, teachingReport } from './campusData'
 import { deliveryState, approvalState } from './activityOperations'
 import { openPhoto } from './attachmentStore'
-import { buildCriterionReport, buildSarPackage, criterionSections, sarHeaders, subcriterionCode } from './sarPackage'
+import { buildCriterionReport, buildSarPackage, buildSarProgress, criterionSections, sarHeaders } from './sarPackage'
+import { SarProgressDashboard, SarRequirementChecklist } from './SarProgress'
 import { exportCriterionPdf } from './criterionPdf'
 import { sarTableRecords, sarTables } from './sarTemplates'
 import './academic-workspace.css'
@@ -89,10 +90,10 @@ export function Panel({ title, subtitle, children }) {
   </article>
 }
 
-function Editor({ record, module, defaultCriterion, fixedCriterion, criterionOptions, defaultYear, states, onCancel, onSave, account }) {
+function Editor({ record, module, defaultCriterion, fixedCriterion, criterionOptions, defaultYear, defaultDepartment, states, onCancel, onSave, account }) {
   const restricted = !isAdmin(account)
   const [draft, setDraft] = useState(record || {
-    title: '', owner: restricted ? account.name : '', department: restricted ? account.department : departmentNames[0], year: defaultYear,
+    title: '', owner: restricted ? account.name : '', department: restricted ? account.department : defaultDepartment || departmentNames[0], year: defaultYear,
     status: 'Draft', notes: '', value: '', criterion: defaultCriterion, link: '',
   })
   const patch = (field, value) => setDraft(previous => ({ ...previous, [field]: value }))
@@ -139,7 +140,7 @@ function Editor({ record, module, defaultCriterion, fixedCriterion, criterionOpt
 const catalogByKey = new Map(catalog.map(item => [criterionKey(item), item]))
 const criterionCode = key => catalogByKey.get(key)?.code || ''
 
-function Register({ module, records, setRecords, criterion, criterionOptions, defaultYear, account, scope }) {
+function Register({ module, records, setRecords, criterion, criterionOptions, defaultYear, account, scope, startNew }) {
   const [query, setQuery] = useState('')
   const [recordYear, setYear] = useState(defaultYear)
   const [recordDepartment, setDepartment] = useState('')
@@ -147,7 +148,11 @@ function Register({ module, records, setRecords, criterion, criterionOptions, de
   const department = scope?.department ?? recordDepartment
   const allowedCriteria = criterionOptions && new Set(criterionOptions.map(criterionKey))
   const [status, setStatus] = useState('')
-  const [editor, setEditor] = useState(null)
+  const [editor, setEditor] = useState(startNew ? 'new' : null)
+  const editorPosition = useRef(null)
+  useEffect(() => {
+    if (startNew) editorPosition.current?.scrollIntoView({ block: 'start' })
+  }, [startNew])
   const [message, setMessage] = useState('')
   const admin = isAdmin(account)
   const states = module.evidence ? evidenceStates : generalStates
@@ -176,17 +181,17 @@ function Register({ module, records, setRecords, criterion, criterionOptions, de
     setStatus('')
     setDepartment('')
     setQuery('')
-    setMessage('Record saved in this browser.')
+    setMessage('Record updated.')
   }
   return <>
     <div className="workspace-toolbar">
-      <div><h2>{module.name}</h2><p>Demo records are saved in this browser.</p></div>
-      <button className="button button-primary" type="button" onClick={() => setEditor('new')}><Plus size={16}/> Add record</button>
+      <div><h2>{module.name}</h2></div>
+      <button className="button button-primary" type="button" onClick={() => setEditor('new')}><Plus size={16}/> {module.evidence ? 'Add evidence' : 'Add record'}</button>
     </div>
-    {editor && <Editor key={editor} module={module} record={records.find(record => record.id === editor)} account={account}
+    {editor && <div ref={editorPosition}><Editor key={editor} module={module} record={records.find(record => record.id === editor)} account={account}
       defaultCriterion={criterion || criterionKey(criterionOptions?.[0] || catalog[0])} fixedCriterion={criterion} criterionOptions={criterionOptions}
-      defaultYear={year || defaultYear || years[0]} states={module.evidence ? ['Draft', 'Submitted'] : states}
-      onCancel={() => setEditor(null)} onSave={save}/>}
+      defaultYear={year || defaultYear || years[0]} defaultDepartment={department} states={module.evidence ? ['Draft', 'Submitted'] : states}
+      onCancel={() => setEditor(null)} onSave={save}/></div>}
     {message && <p role="status" className="academic-message">{message}</p>}
     <div className="workspace-controls academic-controls">
       <label className="search-field"><Search size={16}/><input aria-label="Search records" value={query}
@@ -290,16 +295,19 @@ function Calculator() {
 
 function Sar({ data, update, defaultYear, account }) {
   const sections = [...new Set(catalog.map(item => item.section))]
-  const [tab, setTab] = useState('Criteria & evidence')
+  const [tab, setTab] = useState('Overview')
   const [section, setSection] = useState(sections[0])
-  const entries = catalog.filter(item => item.section === section)
+  const [subsection, setSubsection] = useState('')
   const [selected, setSelected] = useState('')
+  const [editorRequest, setEditorRequest] = useState(0)
   const numeric = /^\d+$/.test(section)
   const groups = numeric ? criterionSections(catalog, section) : []
-  const item = entries.find(entry => criterionKey(entry) === selected) || (numeric ? entries.find(entry => entry.code === groups[1]?.code) : null) || entries[0]
-  const group = numeric ? groups.find(itemGroup => itemGroup.code === subcriterionCode(item.code)) : null
-  const specificRequirement = group && item.code !== group.code
-  const criterion = !group || specificRequirement ? criterionKey(item) : ''
+  const group = groups.find(itemGroup => itemGroup.code === subsection)
+  const entries = group?.entries || catalog.filter(item => item.section === section)
+  const item = entries.find(entry => criterionKey(entry) === selected)
+  const heading = item || (group && { code: group.code, title: group.title, description: group.description }) ||
+    catalog.find(entry => entry.section === section && entry.code === section) || entries[0]
+  const criterion = item ? criterionKey(item) : ''
   const scoped = data.evidence.filter(record => isAdmin(account) || record.department === account.department)
   const [exportYear, setExportYear] = useState(defaultYear)
   const [exportDepartment, setExportDepartment] = useState('')
@@ -307,16 +315,28 @@ function Sar({ data, update, defaultYear, account }) {
   const [exportError, setExportError] = useState('')
   const selectedDepartment = exportDepartment || (isAdmin(account) ? '' : account.department)
   const scope = { year: exportYear, department: selectedDepartment }
-  const groupKeys = group && new Set(group.entries.map(criterionKey))
-  const schedules = group ? sarTables.filter(table => groupKeys.has(section + ':' + table.section)) : []
-  const evidenceForCriterion = scoped.filter(record => (criterion ? record.criterion === criterion : groupKeys?.has(record.criterion)) &&
-    (!scope.year || record.year === scope.year) && (!scope.department || record.department === scope.department))
+  const progress = buildSarProgress(catalog, scoped, scope)
+  const entryKeys = new Set((item ? [item] : entries).map(criterionKey))
+  const requirements = progress.sections.find(value => value.section === section).requirements.filter(value => entryKeys.has(value.key))
+  const schedules = sarTables.filter(table => entryKeys.has(section + ':' + table.section))
   const { rows: packageRows, summary } = tab === 'SAR evidence package'
     ? buildSarPackage(catalog, scoped, scope) : { rows: [], summary: {} }
   const scopeControls = <>
     <Select label="Academic year" value={exportYear} onChange={setExportYear} choices={[[ '', 'All years' ], ...years]}/>
     {isAdmin(account) && <Select label="Department" value={exportDepartment} onChange={setExportDepartment} choices={[[ '', 'All departments' ], ...departmentNames]}/>}
   </>
+  function openSection(value) {
+    setSection(value)
+    setSubsection('')
+    setSelected('')
+    setEditorRequest(0)
+    setExportError('')
+    setTab('Criteria & evidence')
+  }
+  function selectRequirement(value) {
+    setSelected(value)
+    setEditorRequest(0)
+  }
   async function download(subcriterion) {
     setWorking(subcriterion || section)
     setExportError('')
@@ -329,21 +349,20 @@ function Sar({ data, update, defaultYear, account }) {
   }
   return <>
     <div className="workspace-controls academic-controls">
-      <Select label="SAR workspace" value={tab} onChange={setTab} choices={['Criteria & evidence', 'All evidence', 'Formula calculator', 'SAR evidence package']}/>
+      <Select label="SAR workspace" value={tab} onChange={value => { setTab(value); setEditorRequest(0) }}
+        choices={['Overview', 'Criteria & evidence', 'All evidence', 'Formula calculator', 'SAR evidence package']}/>
+      {tab === 'Overview' && scopeControls}
       {tab === 'Criteria & evidence' && <>
-        <Select label="SAR section" value={section} onChange={value => { setSection(value); setSelected(''); setExportError('') }} choices={sections.map(value => [value, sectionLabel(value)])}/>
-        {group ? <>
-          <Select label="Sub-criterion" value={group.code} onChange={value => setSelected(section + ':' + value)}
-            choices={groups.map(itemGroup => [itemGroup.code, itemGroup.code + ' · ' + itemGroup.title])}/>
-          <Select label="Evidence requirement" value={specificRequirement ? criterionKey(item) : ''} onChange={value => setSelected(value || section + ':' + group.code)}
-            choices={[[ '', 'All requirements in this section' ], ...group.entries.filter(entry => entry.code !== group.code)
-              .map(entry => [criterionKey(entry), entry.code + ' · ' + (entry.title || 'Evidence requirement')])]}/>
-        </> : <Select label="SAR item" value={criterion} onChange={setSelected}
-          choices={entries.map(entry => [criterionKey(entry), entry.code + ' · ' + entry.title])}/>}
+        <Select label="SAR section" value={section} onChange={openSection} choices={sections.map(value => [value, sectionLabel(value)])}/>
+        {numeric && <Select label="Sub-criterion" value={subsection} onChange={value => { setSubsection(value); selectRequirement(''); setExportError('') }}
+          choices={[[ '', 'All sub-criteria' ], ...groups.map(itemGroup => [itemGroup.code, itemGroup.code + ' · ' + itemGroup.title])]}/>}
+        <Select label="Evidence requirement" value={criterion} onChange={selectRequirement}
+          choices={[[ '', 'All requirements' ], ...entries.map(entry => [criterionKey(entry), entry.code + ' · ' + entry.title])]}/>
         {scopeControls}
       </>}
     </div>
-    {tab === 'Formula calculator' ? <Calculator/> : tab === 'SAR evidence package' ? <Panel title="SAR evidence package" subtitle="Complete Tier-I catalog, including criteria with missing evidence.">
+    {tab === 'Overview' ? <SarProgressDashboard progress={progress} onOpenSection={openSection}/> :
+      tab === 'Formula calculator' ? <Calculator/> : tab === 'SAR evidence package' ? <Panel title="SAR evidence package" subtitle="Complete Tier-I catalog, including criteria with missing evidence.">
       <div className="workspace-controls academic-controls">
         {scopeControls}
         <ExportButtons title="NBA Tier-I SAR evidence package" headers={sarHeaders}
@@ -352,16 +371,16 @@ function Sar({ data, update, defaultYear, account }) {
       </div>
       <p>{summary.requirements} requirements · {summary.covered} with evidence · {summary.verified} verified · {summary.missing} missing</p>
     </Panel> : <>
-      {tab === 'Criteria & evidence' && <Panel title={(specificRequirement || !group ? item.code + ' · ' + item.title : group.code + ' · ' + group.title)} subtitle={specificRequirement || !group ? item.description : group.description}>
-        <p className="academic-message">{evidenceForCriterion.length} evidence records · {evidenceForCriterion.filter(record => record.status === 'Verified').length} verified</p>
-        {group && <>
+      {tab === 'Criteria & evidence' && <>
+        <Panel title={numeric ? heading.code + ' · ' + heading.title : heading.title} subtitle={heading.description}>
+        {numeric && <>
           <div className="campus-actions">
             <button className="button button-primary" type="button" onClick={() => download()} disabled={!!working}>
               <Download size={15}/> Export criterion {section} PDF
             </button>
-            <button className="button button-outline" type="button" onClick={() => download(group.code)} disabled={!!working}>
+            {group && <button className="button button-outline" type="button" onClick={() => download(group.code)} disabled={!!working}>
               <Download size={15}/> {group.code === section ? 'Export criterion-wide requirements PDF' : 'Export sub-criterion ' + group.code + ' PDF'}
-            </button>
+            </button>}
           </div>
           <p className="academic-message">PDFs follow the Tier-I SAR layout with numbered sections, marks, and tables. Blank fields stay visible, and the appendix lists evidence and gaps.</p>
           {schedules.length > 0 && <details>
@@ -370,10 +389,14 @@ function Sar({ data, update, defaultYear, account }) {
           </details>}
           {exportError && <p role="alert">{exportError}</p>}
         </>}
-      </Panel>}
-      <Register key={tab + section + (group?.code || '') + criterion} module={evidenceModule} records={scoped} defaultYear={defaultYear} account={account}
+        </Panel>
+        <SarRequirementChecklist key={JSON.stringify([section, subsection, criterion, scope])} requirements={requirements}
+          onOpen={selectRequirement} onAdd={value => { setSelected(value); setEditorRequest(current => current + 1) }}/>
+      </>}
+      <Register key={JSON.stringify([tab, section, subsection, criterion, editorRequest])} module={evidenceModule}
+        records={scoped} defaultYear={defaultYear} account={account} startNew={Boolean(editorRequest)}
         criterion={tab === 'Criteria & evidence' ? criterion : ''}
-        criterionOptions={tab === 'Criteria & evidence' ? group?.entries : undefined}
+        criterionOptions={tab === 'Criteria & evidence' ? entries : undefined}
         scope={tab === 'Criteria & evidence' ? scope : undefined}
         setRecords={(apply, event) => update(previous => ({ ...previous, evidence: apply(previous.evidence),
           campus: { ...previous.campus, audit: [event, ...previous.campus.audit] },

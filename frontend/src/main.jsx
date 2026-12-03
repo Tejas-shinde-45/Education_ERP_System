@@ -12,15 +12,16 @@ import './readability.css'
 import './wadia.css'
 
 async function workspaceForSession(session, options) {
-  let { account, demoAccounts } = session
+  let { account, demoAccounts, canInspectSchema } = session
   if (session.demoMode && !demoAccounts.some(item => item.id === account?.id)) {
     const initial = demoAccounts.find(item => item.id === 'admin') || demoAccounts[0]
     if (!initial) throw new Error('No demo accounts are available. Initialize the test database.')
     const selected = await workspaceRequest('session', { demoAccount: initial.id }, options)
     account = selected.account
     demoAccounts = selected.demoAccounts
+    canInspectSchema = selected.canInspectSchema
   }
-  return account ? { ...await openWorkspace(account, options), demoAccounts } : null
+  return account ? { ...await openWorkspace(account, options), demoAccounts, canInspectSchema } : null
 }
 
 function previewWorkspace() {
@@ -49,7 +50,7 @@ function Startup() {
       .finally(() => setReady(true))
   }, [])
 
-  if (!ready || busy) return <WadiaPageLoader message={ready ? 'Verifying credentials' : 'Opening College ERP'} />
+  if (!ready || busy) return <WadiaPageLoader />
   if (store) return <React.StrictMode><App store={store} /></React.StrictMode>
   return <main className="page-content">
     <section className="panel" style={{ width: 'min(100%, 28rem)', margin: '3rem auto', padding: '1.5rem' }}>
