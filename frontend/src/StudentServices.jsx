@@ -15,6 +15,7 @@ import {
 import './student-services.css'
 import { WadiaSectionLoader } from './WadiaLoaders'
 import { CertificateDownload, ClubPoster } from './ClubMedia'
+import { frontendPreview } from './previewConfig'
 
 export function useRecords(account, path, live = false, revision = 0) {
   const requestKey = JSON.stringify([account.id, path])
@@ -38,7 +39,7 @@ export function useRecords(account, path, live = false, revision = 0) {
       }
     }
     load()
-    const timer = live && setInterval(load, 10000)
+    const timer = live && !frontendPreview && setInterval(load, 10000)
     return () => {
       active = false
       clearInterval(timer)

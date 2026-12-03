@@ -1,4 +1,5 @@
-import { service, workspaceHeaders } from './educationServices'
+import { frontendPreview } from './previewConfig'
+import { service, workspaceHeaders, workspaceRequest } from './educationServices'
 
 const materialPath = (id) => 'academics/materials/' + encodeURIComponent(id)
 export const subjectMaterialsPath = (id) => 'academics/subjects/' + encodeURIComponent(id) + '/materials'
@@ -7,6 +8,7 @@ export const materialAction = (account, id, action, body) => service(account, ma
 const headers = workspaceHeaders
 
 export async function readMaterial(account, id, action, signal) {
+  if (frontendPreview) return workspaceRequest(materialPath(id) + '/' + action, undefined, { signal, account })
   const response = await fetch('/api/workspace/' + materialPath(id) + '/' + action, {
     headers: headers(account),
     signal,
@@ -25,6 +27,13 @@ export async function uploadMaterial(account, subject, file, metadata, progress)
     reader.onload = () => resolve(reader.result.split(',')[1])
     reader.readAsDataURL(file)
   })
+  if (frontendPreview) {
+    const result = await workspaceRequest(subjectMaterialsPath(subject), {
+      ...metadata, file: { name: file.name, mime: file.type || 'application/octet-stream', base64 },
+    }, { account })
+    progress(100)
+    return result
+  }
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest()
     request.open('POST', '/api/workspace/' + subjectMaterialsPath(subject))
