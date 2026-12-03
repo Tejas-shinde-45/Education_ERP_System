@@ -10,6 +10,7 @@ export async function workspaceRequest(path, body) {
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   const json = response.headers.get('content-type')?.includes('application/json')
+  if (path === 'session' && !json) throw new Error('The Django backend is unavailable. Check the ERP connection.')
   if (!response.ok) {
     const message = json ? (await response.json()).error : null
     throw new Error(message || 'The Django service returned HTTP ' + response.status + '.')

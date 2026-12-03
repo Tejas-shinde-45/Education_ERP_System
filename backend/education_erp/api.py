@@ -23,7 +23,15 @@ def permit(condition):
     check(condition, "This account cannot perform that action.", 403)
 
 
+def hosted_demo_ready():
+    from apps.quality.models import WorkspaceState
+
+    return WorkspaceState.objects.filter(pk="demo-fixtures").exists()
+
+
 def demo_switcher(request):
+    if settings.WADIA_HOSTED_DEMO:
+        return hosted_demo_ready()
     return (
         settings.DEBUG and settings.WADIA_DEMO_ACCOUNT_SWITCHER
         and request.META.get("REMOTE_ADDR") in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
@@ -32,7 +40,9 @@ def demo_switcher(request):
 
 
 def actor(request):
-    if request.session.get("wadia_demo_account"):
+    if settings.WADIA_HOSTED_DEMO:
+        permit(request.session.get("wadia_demo_account") and demo_switcher(request))
+    elif request.session.get("wadia_demo_account"):
         permit(demo_switcher(request))
     profile = getattr(request.user, "erp_profile", None)
     permit(request.user.is_authenticated and request.user.is_active and profile and profile.is_active)

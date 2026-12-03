@@ -12,6 +12,9 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qsl, unquote, urlsplit
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,8 +29,12 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or ("development-only-change-me
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
 WADIA_DEMO_ACCOUNT_SWITCHER = DEBUG and os.environ.get("WADIA_DEMO_ACCOUNT_SWITCHER", "1") == "1"
+WADIA_HOSTED_DEMO = os.environ.get("WADIA_HOSTED_DEMO") == "1"
 
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 # Application definition
@@ -99,6 +106,20 @@ DATABASES = {
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
     }
 }
+if database_url := os.environ.get("DATABASE_URL"):
+    database = urlsplit(database_url)
+    if database.scheme not in ("postgres", "postgresql") or not database.hostname or not database.path.strip("/"):
+        raise ImproperlyConfigured("DATABASE_URL must point to a PostgreSQL database.")
+    DATABASES["default"].update(
+        NAME=unquote(database.path.lstrip("/")),
+        USER=unquote(database.username or ""),
+        PASSWORD=unquote(database.password or ""),
+        HOST=database.hostname,
+        PORT=database.port or 5432,
+        OPTIONS=dict(parse_qsl(database.query)),
+    )
+elif WADIA_HOSTED_DEMO:
+    raise ImproperlyConfigured("The hosted demo requires a dedicated PostgreSQL DATABASE_URL.")
 CSRF_TRUSTED_ORIGINS = [
     origin for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",") if origin
 ]

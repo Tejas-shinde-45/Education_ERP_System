@@ -21,15 +21,24 @@ STATUS={"Submitted":"PENDING_APPROVAL","HOD approved":"PENDING_APPROVAL","IQAC a
 class Command(BaseCommand):
     help="Install the fictional Wadia workspace and session-backed demo accounts."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--if-empty", action="store_true", help="Skip an already initialized demo.")
+
     @transaction.atomic
     def handle(self,*args,**options):
         password=os.environ.get("WADIA_DEMO_PASSWORD")
-        if (password and len(password) < 8) or (not password and not settings.WADIA_DEMO_ACCOUNT_SWITCHER):
+        if (password and len(password) < 8) or (not password and not
+                (settings.WADIA_DEMO_ACCOUNT_SWITCHER or settings.WADIA_HOSTED_DEMO)):
             raise CommandError("Set WADIA_DEMO_PASSWORD to at least eight characters, or enable the local demo switcher.")
         path=Path(__file__).resolve().parents[2]/"fixtures"/"wadia_demo.json"
         initial=json.loads(path.read_text(encoding="utf-8"))
         if WorkspaceState.objects.filter(pk="meta").exists():
+            if options["if_empty"] and WorkspaceState.objects.filter(pk="demo-fixtures").exists():
+                self.stdout.write("The fictional workspace already exists.")
+                return
             raise CommandError("The workspace is already initialized; existing records were preserved.")
+        if settings.WADIA_HOSTED_DEMO and get_user_model().objects.exists():
+            raise CommandError("Hosted demo setup requires an empty database with no existing users.")
         people={}
         for row in initial["campus"]["accounts"]:
             user,created=get_user_model().objects.get_or_create(username=row["id"])
@@ -50,7 +59,8 @@ class Command(BaseCommand):
                      (("campus",initial["campus"]),("operations",initial["operations"]),("register",initial["registers"]))
                      for k,v in rows.items()}
         WorkspaceState.objects.bulk_create([WorkspaceState(collection=k,records=v) for k,v in collections.items() if isinstance(v,list)]
-                                          +[WorkspaceState(collection="evidence",records=initial["evidence"]),WorkspaceState(collection="meta")])
+                                          +[WorkspaceState(collection="evidence",records=initial["evidence"]),
+                                            WorkspaceState(collection="meta"),WorkspaceState(collection="demo-fixtures")])
         PlannerBook.objects.create(boards=initial["operations"]["timetables"],lessons=initial["operations"]["schedule"])
         clubs={}
         for row in initial["campus"].get("clubs",[]):

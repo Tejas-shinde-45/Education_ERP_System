@@ -52,7 +52,7 @@ def visible_rows(profile, name, rows):
 def snapshot(profile):
     from apps.activities.workspace import event_rows
     data = {"version": 4, "campus": {}, "operations": {}, "registers": {}, "evidence": []}
-    for row in WorkspaceState.objects.exclude(pk="meta"):
+    for row in WorkspaceState.objects.exclude(pk__in=("meta", "demo-fixtures")):
         if row.collection == "evidence":
             data["evidence"] = visible_rows(profile, row.collection, row.records)
             continue
@@ -115,7 +115,7 @@ def workspace(request, profile, body):
             plan[name.split("/",1)[1]] = rows
             continue
         row = WorkspaceState.objects.filter(collection=name).first()
-        check(row is not None and name != "meta", "Unknown workspace collection.", 404)
+        check(row is not None and name not in ("meta", "demo-fixtures"), "Unknown workspace collection.", 404)
         if name == "campus/accounts":
             permit(is_admin(profile))
             before = {r["id"]: r for r in row.records}

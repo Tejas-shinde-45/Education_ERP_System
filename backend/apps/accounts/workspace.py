@@ -1,7 +1,9 @@
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.db import transaction
 from django.middleware.csrf import get_token
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 
 from apps.accounts.models import AccountPermission, AccountProfile, AuditEvent
 from education_erp.api import actor_data, check, demo_switcher, endpoint, is_admin, key, permit
@@ -13,9 +15,11 @@ def demo_accounts():
     ).select_related("user").prefetch_related("permission_addons")
 
 
+@never_cache
 @endpoint("GET", "POST", authenticated=False)
 def session(request, profile, body):
     enabled = demo_switcher(request)
+    check(not settings.WADIA_HOSTED_DEMO or enabled, "The test database has not been initialized.", 503)
     if request.session.get("wadia_demo_account") and not enabled:
         logout(request)
     if request.method == "POST":
@@ -28,13 +32,15 @@ def session(request, profile, body):
             login(request, selected.user, backend="django.contrib.auth.backends.ModelBackend")
             request.session["wadia_demo_account"] = True
         else:
+            permit(not settings.WADIA_HOSTED_DEMO)
             user = authenticate(request, username=key(body.get("username")), password=body.get("password"))
             check(user and getattr(user, "erp_profile", None) and user.erp_profile.is_active, "Invalid account or password.", 401)
             login(request, user)
             request.session.pop("wadia_demo_account", None)
     profile = getattr(request.user, "erp_profile", None)
     return {
-        "account": actor_data(profile) if profile and profile.is_active else None,
+        "account": actor_data(profile) if profile and profile.is_active and
+        (not settings.WADIA_HOSTED_DEMO or request.session.get("wadia_demo_account")) else None,
         "csrf": get_token(request),
         "demoMode": enabled,
         "demoAccounts": [actor_data(account) for account in demo_accounts()] if enabled else [],

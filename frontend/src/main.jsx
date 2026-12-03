@@ -8,29 +8,30 @@ import './enhancements.css'
 import './readability.css'
 import './wadia.css'
 
+async function workspaceForSession(session) {
+  let { account, demoAccounts } = session
+  if (session.demoMode && !demoAccounts.some(item => item.id === account?.id)) {
+    const initial = demoAccounts.find(item => item.id === 'admin') || demoAccounts[0]
+    if (!initial) throw new Error('No demo accounts are available. Initialize the test database.')
+    const selected = await workspaceRequest('session', { demoAccount: initial.id })
+    account = selected.account
+    demoAccounts = selected.demoAccounts
+  }
+  return account ? { ...await openWorkspace(account), demoAccounts } : null
+}
+
 function Startup() {
   const [store, setStore] = useState(null)
   const [ready, setReady] = useState(false)
-  const [demoMode, setDemoMode] = useState(false)
+  const [session, setSession] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     workspaceRequest('session')
-      .then(async session => {
-        setDemoMode(session.demoMode)
-        let { account, demoAccounts } = session
-        if (session.demoMode && !demoAccounts.some(item => item.id === account?.id)) {
-          const initial = demoAccounts.find(item => item.id === 'admin') || demoAccounts[0]
-          if (!initial) throw new Error('No demo accounts available. Run python manage.py seed_wadia in the backend.')
-          const selected = await workspaceRequest('session', { demoAccount: initial.id })
-          account = selected.account
-          demoAccounts = selected.demoAccounts
-        }
-        if (account) {
-          const workspace = await openWorkspace(account)
-          setStore({ ...workspace, demoAccounts })
-        }
+      .then(async current => {
+        setSession(current)
+        setStore(await workspaceForSession(current))
       })
       .catch(failure => setError(failure.message))
       .finally(() => setReady(true))
@@ -42,7 +43,7 @@ function Startup() {
     <section className="panel" style={{ width: 'min(100%, 28rem)', margin: '3rem auto', padding: '1.5rem' }}>
       <img src={import.meta.env.BASE_URL + 'images/wadia-logo.png'} width="64" height="64" alt="MES Wadia College crest" />
       <h1>MES Wadia College ERP</h1>
-      {demoMode ? <>
+      {!session || session.demoMode ? <>
         {error && <p role="alert">{error}</p>}
         <button className="button button-outline" onClick={() => window.location.reload()}>Retry</button>
       </> : <form className="academic-form" onSubmit={async event => {
@@ -51,8 +52,9 @@ function Startup() {
         setError('')
         setBusy(true)
         try {
-          const { account } = await workspaceRequest('session', Object.fromEntries(form))
-          setStore(await openWorkspace(account))
+          const current = await workspaceRequest('session', Object.fromEntries(form))
+          setSession(current)
+          setStore(await workspaceForSession(current))
         } catch (failure) { setError(failure.message) }
         finally { setBusy(false) }
       }}>

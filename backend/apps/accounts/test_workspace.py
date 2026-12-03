@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
 
 from apps.accounts.models import AccountProfile
+from apps.quality.models import WorkspaceState
 
 
 @override_settings(DEBUG=True, WADIA_DEMO_ACCOUNT_SWITCHER=True)
@@ -41,3 +42,29 @@ class DemoSwitcherTests(TestCase):
         with override_settings(WADIA_DEMO_ACCOUNT_SWITCHER=False):
             self.assertEqual(client.get("/api/workspace/audit").status_code, 403)
             self.assertIsNone(client.get(self.url).json()["account"])
+
+
+@override_settings(DEBUG=False, WADIA_HOSTED_DEMO=True)
+class HostedDemoSwitcherTests(TestCase):
+    url = "/api/workspace/session"
+
+    def test_passwordless_switching_requires_a_fictional_demo_database(self):
+        for username, role in (("admin", "super_admin"), ("learner", "student")):
+            user = get_user_model().objects.create_user(username=username)
+            AccountProfile.objects.create(user=user, display_name=username, role=role)
+        client = Client(HTTP_HOST="localhost")
+
+        def submit(body):
+            return client.post(self.url, body, content_type="application/json", secure=True)
+
+        self.assertEqual(client.get(self.url, secure=True).status_code, 503)
+        self.assertEqual(submit({"demoAccount": "admin"}).status_code, 503)
+        WorkspaceState.objects.create(collection="demo-fixtures")
+        self.assertTrue(client.get(self.url, secure=True).json()["demoMode"])
+        self.assertEqual(submit({"demoAccount": "admin"}).json()["account"]["role"], "Super Admin")
+        self.assertEqual(client.get("/api/workspace/audit", secure=True).status_code, 200)
+        self.assertEqual(submit({"demoAccount": "learner"}).json()["account"]["role"], "Student")
+        self.assertEqual(client.get("/api/workspace/audit", secure=True).status_code, 403)
+        self.assertEqual(client.get(self.url, secure=True).json()["account"]["id"], "learner")
+        with override_settings(WADIA_HOSTED_DEMO=False):
+            self.assertIsNone(client.get(self.url, secure=True).json()["account"])

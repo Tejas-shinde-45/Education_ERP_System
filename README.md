@@ -40,3 +40,11 @@ Open http://127.0.0.1:5173/education/erp/. Vite proxies API requests to 127.0.0.
 Run python manage.py test and python manage.py makemigrations --check in backend/, and npm test and npm run build in frontend/. The Django tests use PostgreSQL.
 
 The source archive is on codex/wadia-erp-source-backup. Only source and fictional fixture data are included. Browser-local and live institutional databases are separate from this code transfer. Container packaging is deferred.
+
+## Hosted testing
+
+[Deploy the Django test API and its own PostgreSQL database on Render](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2FTejas-shinde-45%2FEducation_ERP_System).
+
+The blueprint creates free test resources, applies migrations and seeds fictional records once. Render's free PostgreSQL instances expire after 30 days. Use the generated service's HTTPS origin, without a path, as `ERP_DJANGO_ORIGIN` in Vercel's project Environment Variables, then redeploy the frontend. The Render setting `DJANGO_CSRF_TRUSTED_ORIGINS` must include the frontend's exact HTTPS origin. The blueprint trusts the existing Kohl Vercel URL.
+
+The Vercel ERP opens directly to the **Demo account** dropdown. This public test mode requires a dedicated database initialized with fictional records. Anyone with the demo link can edit shared test records. The Django service reports fixture and database readiness at `/healthz`.
