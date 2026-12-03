@@ -54,15 +54,16 @@ const sarSections = [...new Set(catalog.map(item => item.section))].map(key => {
 })
 
 export const moduleDirectory = [
-  group('Overview', 'Shows a role-specific home dashboard for students, faculty and administrators.', ['Student profile', 'Academics', 'Faculty & HR', 'Timetable', 'Finance'], [4, 5, 9], [
+  group('Overview', 'Shows a role-specific home dashboard for students, faculty and administrators.', ['My Profile', 'Academics', 'Faculty & HR', 'Timetable', 'Finance'], [4, 5, 9], [
     section('Campus dashboard', 'Shows enrolments, faculty counts, attendance, schedules and finance summaries.', '#campus-dashboard'),
-    section('Student notices and alerts', 'Shows targeted notices and updates on profile change requests.', '#student-notices', [9], ['Manage notices', 'Student profile']),
+    section('Student notices and alerts', 'Shows targeted notices and updates on profile change requests.', '#student-notices', [9], ['Manage notices', 'My Profile']),
   ]),
-  group('Manage notices', 'Publishes and targets announcements, priorities and document attachments.', ['Overview', 'Student profile', 'Users & audit'], [9], [
+  group('Manage notices', 'Publishes and targets announcements, priorities and document attachments.', ['Overview', 'My Profile', 'Users & audit'], [9], [
     section('Notice composer', 'Creates announcements for selected student audiences.', '#notice-composer'),
     section('Notice acknowledgement', 'Shows the student acknowledgement workflow on their dashboard.', null, [9], ['Overview']),
   ]),
-  group('Student profile', 'Maintains the Student Information System (SIS), including one-time submissions and profile completeness.', ['Students & Admissions', 'Mentoring & student support', 'Profile change requests', 'Student clubs'], [4, 9], [
+  group('My Profile', 'Opens the signed-in student or faculty member’s profile and evidence.', ['Students & Admissions', 'Mentoring & student support', 'Profile change requests', 'Student clubs', 'Faculty & HR', 'NBA SAR Center'], [4, 5, 6, 8, 9], [
+    section('Faculty portfolio', 'Captures faculty identity, qualifications, professional development and research evidence with PDFs.', 'faculty-evidence', [5, 6, 8, 9]),
     section('Basic & academic identity', 'Shows identity, enrolment identifiers, photo, completion and missing required fields.', 'identity'),
     section('Parent & guardian', 'Records guardian details, addresses and emergency contacts.', 'family', [9]),
     section('Health & medical', 'Stores medical information shared within permitted profile access.', 'health', [9]),
@@ -71,15 +72,15 @@ export const moduleDirectory = [
     section('Events participated', 'Shows verified participation and available certificates.', 'events', [2, 4]),
     section('Change requests', 'Lets students request field corrections and view decisions and correction history.', 'requests', [9]),
   ]),
-  group('Profile change requests', 'Gives assigned Parent-Teachers a dashboard for student profile completion and correction requests.', ['Student profile', 'Mentoring & student support', 'Users & audit'], [9], [
+  group('Profile change requests', 'Gives assigned Parent-Teachers a dashboard for student profile completion and correction requests.', ['My Profile', 'Mentoring & student support', 'Users & audit'], [9], [
     section('Assigned student profiles', 'Graphs complete and incomplete profiles, with division and completion filters.', '#assigned-student-profiles'),
     section('Request queue', 'Filters requests by waiting time and supports reviews, replies and recorded decisions.', '#profile-request-queue'),
   ]),
   group('Activities audit log', 'Tracks activity changes, approvals, attendance and event allocations for review and export.', ['Activities & approvals', 'Student clubs', 'Users & audit'], [8, 9]),
-  group('Students & Admissions', 'Lists students by department and gives staff access to student records.', ['Admissions decisions', 'Student profile', 'Academics', 'Mentoring & student support'], [4, 9], [
+  group('Students & Admissions', 'Lists students by department and gives staff access to student records.', ['Admissions decisions', 'My Profile', 'Academics', 'Mentoring & student support'], [4, 9], [
     section('Student directory', 'Searches student records by name, PRN, roll number or account ID and filters by department, year, division, programme, batch and status.', null),
   ]),
-  group('Admissions decisions', 'Tracks applications, review decisions, onboarding and enrolment.', ['Students & Admissions', 'Student profile', 'Finance'], [4, 9], [
+  group('Admissions decisions', 'Tracks applications, review decisions, onboarding and enrolment.', ['Students & Admissions', 'My Profile', 'Finance'], [4, 9], [
     section('Application queue', 'Filters applications and records admission decisions and their history.', '#applicant-queue'),
     section('Enrolment and onboarding', 'Select an admitted application to create an enrolled student record.', '#applicant-queue'),
   ]),
@@ -89,7 +90,7 @@ export const moduleDirectory = [
     section('Workload & visiting faculty', 'Opens the workload and visiting faculty register.', 'workload-visiting-faculty', [5], ['Academic modules']),
     section('Research & publications', 'Opens the faculty contributions register.', 'research-publications', [6], ['Academic modules']),
   ]),
-  group('Academics', 'Connects subject enrolment and teaching assignments with course materials and attendance.', ['Student profile', 'Faculty & HR', 'Timetable', 'Examinations'], [1, 2, 3], [
+  group('Academics', 'Connects subject enrolment and teaching assignments with course materials and attendance.', ['My Profile', 'Faculty & HR', 'Timetable', 'Examinations'], [1, 2, 3], [
     section('Subjects and study materials', 'Lists enrolled or assigned subjects and supports course materials, bookmarks and downloads.', 'Subjects', [1, 2]),
     section('Attendance register', 'Records attendance, imports semester spreadsheets and shows student subject attendance.', 'Attendance register', [2, 4]),
   ]),
@@ -104,11 +105,11 @@ export const moduleDirectory = [
     section('Refunds', 'Records refund requests, processing and references.'),
     section('Scholarships & financial aid', 'Records awards and applies financial assistance to student fees.'),
   ]),
-  group('Examinations', 'Maintains assessment scores and published semester results.', ['Academics', 'Student profile', 'Reports & analytics'], [3, 4], [
+  group('Examinations', 'Maintains assessment scores and published semester results.', ['Academics', 'My Profile', 'Reports & analytics'], [3, 4], [
     section('Assessment marks', 'Records and reports marks by course section.'),
     section('Semester results', 'Manages grading, attempts, backlogs and publication.'),
   ]),
-  group('Mentoring & student support', 'Tracks assigned mentors, student follow-ups, emergency contacts and support evidence.', ['Student profile', 'Profile change requests', 'Activities & approvals'], [4, 9], [
+  group('Mentoring & student support', 'Tracks assigned mentors, student follow-ups, emergency contacts and support evidence.', ['My Profile', 'Profile change requests', 'Activities & approvals'], [4, 9], [
     section('Student roster', 'Lists assigned students and opens their support and emergency contact details.', '#mentor-roster'),
     section('Verified participation', 'Shows verified activities and available certificates.', '#mentor-participation'),
     section('Support history', 'Records check-ins, follow-ups, evidence and Parent-Teacher meetings.', '#mentor-support'),
@@ -120,13 +121,13 @@ export const moduleDirectory = [
     section('General activity calendar', 'Views scheduled general activities by date.', 'Calendar'),
     section('Review queue', 'Shows proposals awaiting a decision.', 'Review queue'),
   ]),
-  group('Student clubs', 'Manages club discovery, event proposals, approvals, attendance and certificates.', ['Activities & approvals', 'Student profile', 'Activities audit log'], [2, 4, 9], [
+  group('Student clubs', 'Manages club discovery, event proposals, approvals, attendance and certificates.', ['Activities & approvals', 'My Profile', 'Activities audit log'], [2, 4, 9], [
     section('Discover', 'Lists visible clubs and activity details.'),
     section('Calendar', 'Shows approved or published events on the calendar.'),
     section('My proposals', 'Lets authorised club members manage their proposals.'),
     section('Approval queue', 'Lets designated reviewers process proposals.'),
   ]),
-  group('Academic modules', 'Provides subject registers used across the SIS, Faculty Information System and quality office.', ['Student profile', 'Faculty & HR', 'Reports & analytics', 'NBA SAR Center'], [1, 2, 3, 4, 5, 6, 7, 8, 9], registerSections),
+  group('Academic modules', 'Provides subject registers used across the SIS, Faculty Information System and quality office.', ['My Profile', 'Faculty & HR', 'Reports & analytics', 'NBA SAR Center'], [1, 2, 3, 4, 5, 6, 7, 8, 9], registerSections),
   group('NBA SAR Center', 'Tracks accreditation evidence and completion using the ERP\'s Tier-I SAR catalog.', ['Academic modules', 'Reports & analytics', 'Activities & approvals'], [1, 2, 3, 4, 5, 6, 7, 8, 9], [
     section('Accreditation progress', 'Shows evidence coverage and completion by criterion, year and department.', 'Overview'),
     section('Criteria & evidence', 'Lists required evidence, uploaded records and gaps per criterion.'),

@@ -154,6 +154,41 @@ function applyStandaloneChanges(data, changes) {
   return { revision: standaloneRevision }
 }
 
+function previewFacultyPortfolio(account, body) {
+  if (account.role !== 'Faculty') throw new Error('This account cannot perform that action.')
+  const key = 'wadia-faculty-portfolio-' + account.id
+  const saved = JSON.parse(window.localStorage.getItem(key) || '{"identity":{},"entries":[],"files":{}}')
+  if (!body) return saved
+  const previous = saved.entries.find(row => row.id === body.id)
+  if (body.id && !previous) throw new Error('Evidence unavailable.')
+  const file = body.file && 'preview-faculty-' + crypto.randomUUID()
+  if (file) {
+    const extension = body.file.name.split('.').pop().toLowerCase()
+    const allowed = body.action === 'identity' ? ['jpg', 'jpeg', 'png'] : ['pdf']
+    if (!allowed.includes(extension)) throw new Error('Unsupported file extension.')
+    saved.files[file] = { ...body.file, mime: extension === 'pdf' ? 'application/pdf' : extension === 'png' ? 'image/png' : 'image/jpeg' }
+  }
+  if (body.action === 'identity') {
+    saved.identity = body.values
+    if (file) {
+      delete saved.files[saved.photo]
+      saved.photo = file
+    }
+  } else if (body.action === 'delete') {
+    saved.entries = saved.entries.filter(row => row.id !== body.id)
+    delete saved.files[previous.file]
+  } else if (body.action === 'evidence') {
+    const { category, title, date, details } = body
+    const entry = { id: body.id || crypto.randomUUID(), category, title, date, details,
+      file: file || previous?.file, fileName: body.file?.name || previous?.fileName }
+    if (file && previous?.file) delete saved.files[previous.file]
+    saved.entries = saved.entries.filter(row => row.id !== entry.id).concat(entry).sort((a, b) => b.date.localeCompare(a.date))
+  }
+  try { window.localStorage.setItem(key, JSON.stringify(saved)) }
+  catch { throw new Error('Browser storage is full. Free some space or use the connected ERP.') }
+  return { ok: true }
+}
+
 function standaloneResponse(path, body) {
   const data = loadStandaloneData()
   const route = path.replace(/^\/+|\/+$/g, '')
@@ -170,6 +205,18 @@ function standaloneResponse(path, body) {
   if (route === 'state') {
     if (body && body.changes) return applyStandaloneChanges(data, body.changes)
     return { data, revision: standaloneRevision }
+  }
+  if (route === 'profile-avatar') {
+    const account = standaloneAccount(data)
+    return { photo: account.role === 'Student' ? previewProfile(data, account.id).identity.photo
+      : account.role === 'Faculty' ? previewFacultyPortfolio(account).photo : null }
+  }
+  if (route === 'faculty-portfolio') {
+    const account = standaloneAccount(data)
+    if (body) return previewFacultyPortfolio(account, body)
+    const { identity, photo, entries } = previewFacultyPortfolio(account)
+    return { identity: { 'Full name': account.name, Department: account.department, 'Employee number': account.id,
+      Designation: account.designation || account.cadre, 'Institutional email': account.email, ...identity }, photo, entries }
   }
   if (route === 'bootstrap') {
     return { events: data.registers?.['activities-approvals'] || [] }
@@ -300,6 +347,11 @@ function standaloneResponse(path, body) {
       return { id }
     }
     const id = parts.at(-1)
+    if (parts[0] === 'file' && id.startsWith('preview-faculty-')) {
+      const file = previewFacultyPortfolio(standaloneAccount(data)).files[id]
+      if (!file) throw new Error('File unavailable.')
+      return file
+    }
     const file = previewFiles.get(id)
     if (file && parts[0] === 'file') return file
     if (file?.base64) {

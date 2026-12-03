@@ -10,7 +10,7 @@ These models are derived from the ERP frontend in `frontend/src`. The prior sche
 | `academics` | `Department`, `Program`, `AcademicYear`, `Term`, `Cohort`, `Course`, `CourseSection` | Academic master data and scheduled course sections |
 | `students` | `Student`, `Guardian`, `StudentGuardian`, `StudentAddress`, `PreviousEducation`, `CourseEnrollment` | Student identity/SIS details, onboarding profile details and course registration |
 | `admissions` | `Application`, `ApplicationDecision`, `EnrollmentDraft` | Applicant queue, decision history, and resumable admitted-student onboarding |
-| `faculty` | `FacultyProfile`, `CourseTeachingAssignment` | Faculty directory details and section teaching assignments |
+| `faculty` | `FacultyProfile`, `CourseTeachingAssignment`, `FacultyPortfolio`, `FacultyContribution` | Faculty directory, teaching assignments, and individual NBA evidence |
 | `attendance` | `AttendanceSession`, `AttendanceRecord`, `AttendanceImportBatch`, `AttendanceImportRecord` | Per-session attendance and separately imported semester totals with workbook provenance |
 | `examinations` | `Assessment`, `AssessmentMark`, `SemesterResult`, `ResultAttempt` | Assessment marks and versioned semester results with retained attempts |
 | `timetable` | `Room`, `TimetableEntry` | Reusable rooms and course schedule entries |
@@ -40,6 +40,7 @@ No dashboard model was added. Dashboard cards, report rows, balances, attendance
 - `StudentAddress` is one-to-one with a student. `PreviousEducation` is also one-to-one because the current onboarding wizard captures one previous qualification.
 - `CourseEnrollment` joins a student to a course section. Its student/section pair is unique; attendance and assessment records reference this enrollment instead of repeating student-course membership.
 - `FacultyProfile` optionally links one-to-one to an account and belongs to a department. `CourseTeachingAssignment` links faculty to sections and supports multiple faculty assignments while preventing duplicate faculty/section pairs.
+- `FacultyPortfolio` links one-to-one to an account and optionally to its profile photo. `FacultyContribution` stores dated, categorized evidence and optionally links to a PDF in `WorkspaceDocument`.
 
 ### Admissions and enrollment
 

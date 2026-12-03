@@ -18,7 +18,9 @@ import AcademicsWorkspace from './AcademicsWorkspace'
 import StudentFinance from './StudentFinance'
 import { Administration, CampusOverview, Directory, Mentoring, Teaching } from './CampusWorkspace'
 import Activities from './ActivityWorkspace'
-import { CohortSummary, MentorAlerts, Notices, ProfileChangeQueue, ProfileRequestAlerts, StudentProfile } from './StudentServices'
+import { CohortSummary, MentorAlerts, Notices, ProfileChangeQueue, ProfileRequestAlerts, StudentProfile, ProfileAvatar } from './StudentServices'
+import FacultyPortfolio from './FacultyPortfolio'
+import './profile-navigation.css'
 import { ActivityAudit } from './ActivityAudit'
 import { service, bootstrap, workspaceRequest } from './educationServices'
 import Clubs from './ClubsWorkspace'
@@ -40,7 +42,6 @@ import { frontendPreview } from './previewConfig.js'
 export const navItems = [
   { label: 'Overview', icon: LayoutDashboard },
   { label: 'Manage notices', icon: Bell },
-  { label: 'Student profile', icon: GraduationCap },
   { label: 'Profile change requests', icon: ClipboardCheck },
   { label: 'Activities audit log', icon: ShieldCheck },
   { label: 'Students & Admissions', icon: GraduationCap },
@@ -59,7 +60,7 @@ export const navItems = [
 ]
 
 const campusPages = ['Academics', 'Examinations', 'Mentoring & student support', 'Activities & approvals', 'Users & audit']
-export const pageLabels = [...navItems.map(item => item.label), 'Reports & analytics', 'Settings']
+export const pageLabels = [...navItems.map(item => item.label), 'Reports & analytics', 'Settings', 'My Profile']
 const pageLabelSet = new Set(pageLabels)
 const pageSlug = label => label.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
@@ -69,6 +70,7 @@ export function pageFromLocation() {
   if (pathname === schemaPath) return 'Database Schema'
   if (pathname === completionsPath || pathname === completionsPath + '/') return 'Module completions'
   const route = pathname.startsWith(base) ? pathname.slice(base.length).replace(/\/$/, '') : ''
+  if (route === 'student-profile') return 'My Profile'
   return pageLabels.find(label => pageSlug(label) === route) || 'Overview'
 }
 
@@ -84,6 +86,7 @@ function App({ store }) {
   const readOnly = Boolean(store.readOnly)
   const preview = Boolean(store.preview || frontendPreview)
   const [switchingAccount, setSwitchingAccount] = useState(false)
+  const [avatarRevision, setAvatarRevision] = useState(0)
   const [active, setActiveState] = useState(pageFromLocation)
   const canInspectSchema = store.canInspectSchema
   const setActive = label => {
@@ -132,11 +135,11 @@ function App({ store }) {
   const hod = preview || has(account, 'HOD')
   const canPublishNotices = admin || account.role === 'Faculty'
   const canEditTimetable = admin || (account.role === 'Faculty' && hod)
-  const allowed = label => readOnly ? label === 'Overview' : label === 'Profile change requests'
+  const canOpenProfile = !readOnly && ['Student', 'Faculty'].includes(account.role)
+  const allowed = label => label === 'My Profile' ? canOpenProfile : readOnly ? label === 'Overview' : label === 'Profile change requests'
     ? account.role === 'Faculty' && has(account, 'Parent-Teacher')
     : preview ? pageLabelSet.has(label) : admin || label === 'Overview' || label === 'Academic modules' ||
     (label === 'Manage notices' && canPublishNotices) ||
-    (label === 'Student profile' && account.role === 'Student') ||
     (label === 'Mentoring & student support' && account.role === 'Faculty') ||
     (campusPages.includes(label) && !['Users & audit', 'Mentoring & student support'].includes(label)) ||
     (label === 'Student clubs' && ['Student', 'Faculty'].includes(account.role)) ||
@@ -299,34 +302,15 @@ function App({ store }) {
         </nav>
         <div className="sidebar-bottom">
           <div className="term-card"><div className="term-heading"><span className="live-dot" /> CURRENT TERM</div><b>Fall Semester 2025</b><div className="term-progress"><span /></div><small>Week 09 of 16 <span>56%</span></small></div>
-          {!readOnly && (store.demoAccounts?.length ? <label className="demo-account">
-            <span>Demo account</span>
-            <select value={account.id} disabled={switchingAccount} onChange={async event => {
-              const demoAccount = event.target.value
-              setSwitchingAccount(true)
-              try {
-                await store.save(academicData)
-                await workspaceRequest('session', { demoAccount })
-                window.location.reload()
-              } catch (error) {
-                setNotice(error.message)
-                setSwitchingAccount(false)
-              }
-            }}>
-              {['Super Admin', 'System Admin', 'Faculty', 'Student'].map(role => {
-                const accounts = store.demoAccounts.filter(person => person.role === role)
-                return accounts.length > 0 && <optgroup key={role} label={role}>
-                  {accounts.map(person => <option key={person.id} value={person.id}>{person.name} · {person.addons.includes('HOD') ? 'HOD' : role}</option>)}
-                </optgroup>
-              })}
-            </select>
-          </label> : <div className="demo-account">
-            <span>{account.name} · {account.role}</span>
-            <button className="button button-outline" onClick={async () => {
+          {canOpenProfile && <button type="button" className="sidebar-profile" onClick={() => navigate('My Profile')}
+            title="My Profile" aria-label="My Profile" aria-current={active === 'My Profile' ? 'page' : undefined}>
+            <ProfileAvatar account={account} revision={avatarRevision} />
+            <span className="sidebar-profile-label"><strong>My Profile</strong><small>{account.name}</small></span>
+          </button>}
+          {!readOnly && !store.demoAccounts?.length && <button className="button button-outline" onClick={async () => {
               try { await workspaceRequest('session', { logout: true }); window.location.reload() }
               catch (error) { setNotice(error.message) }
-            }}>Sign out</button>
-          </div>)}
+            }}>Sign out</button>}
         </div>
       </aside>
 
@@ -360,8 +344,12 @@ function App({ store }) {
           {active === 'Overview' && !readOnly && account.role !== 'Student' && <MentorAlerts account={account}/>}
           {active === 'Overview' && !readOnly && (account.role === 'Student' || allowed('Profile change requests')) &&
             <ProfileRequestAlerts account={account}
-              openProfile={() => navigate(account.role === 'Student' ? 'Student profile' : 'Profile change requests')}/>}
-          {active === 'Student profile' && allowed(active) && <StudentProfile campus={campus} account={account}/>}
+              openProfile={() => navigate(account.role === 'Student' ? 'My Profile' : 'Profile change requests')}/>}
+          {active === 'My Profile' && (canOpenProfile
+            ? account.role === 'Student'
+              ? <StudentProfile campus={campus} account={account} onUpdated={() => setAvatarRevision(value => value + 1)} />
+              : <FacultyPortfolio account={account} onUpdated={() => setAvatarRevision(value => value + 1)} />
+            : <p role="status">My Profile is available to student and faculty accounts.</p>)}
           {active === 'Profile change requests' && allowed(active) && <ProfileChangeQueue account={account}/>}
           {active === 'Activities audit log' && admin && <ActivityAudit account={account}/>}
           {active === 'Reports & analytics' && admin && ['', 'cohort'].includes(overviewSection()) && <CohortSummary account={account}/>}
@@ -434,6 +422,34 @@ function App({ store }) {
           <footer className="page-footer"><span>© 2025 {wadiaCollege}</span><span><ShieldCheck size={15} /> {readOnly ? 'Fictional sample data' : store.label}</span></footer>
         </div>
       </main>
+      {!readOnly && Boolean(store.demoAccounts?.length) && <details className="floating-demo">
+        <summary aria-label="Switch demo account" title="Switch demo account"><Users size={22} aria-hidden="true" /></summary>
+        <label className="panel floating-demo-panel">
+          <span>Switch demo account</span>
+          <select aria-label="Demo account" value={account.id} disabled={switchingAccount} onChange={async event => {
+              const demoAccount = event.target.value
+              setSwitchingAccount(true)
+              try {
+                await store.save(academicData)
+                await workspaceRequest('session', { demoAccount })
+                if (active === 'My Profile' && !store.demoAccounts.some(person =>
+                  person.id === demoAccount && ['Faculty', 'Student'].includes(person.role))) {
+                  window.location.assign(pageUrl('Overview'))
+                } else window.location.reload()
+              } catch (error) {
+                setNotice(error.message)
+                setSwitchingAccount(false)
+              }
+            }}>
+              {['Super Admin', 'System Admin', 'Faculty', 'Student'].map(role => {
+                const accounts = store.demoAccounts.filter(person => person.role === role)
+                return accounts.length > 0 && <optgroup key={role} label={role}>
+                  {accounts.map(person => <option key={person.id} value={person.id}>{person.name} · {person.addons.includes('HOD') ? 'HOD' : role}</option>)}
+                </optgroup>
+              })}
+            </select>
+        </label>
+      </details>}
       {collapsibleNavigation && sidebarOpen && <button className="mobile-scrim" aria-label="Collapse navigation" onClick={closeSidebar} />}
       {notice && <div className="toast"><Check size={16} />{notice}</div>}
     </div>

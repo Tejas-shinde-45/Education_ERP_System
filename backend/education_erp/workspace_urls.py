@@ -4,6 +4,7 @@ from apps.accounts.workspace import session
 from apps.academics import workspace as academics
 from apps.activities import workspace as activities
 from apps.clubs.workspace import clubs
+from apps.faculty import workspace as faculty
 from apps.quality.completions import completions, export_completions
 from apps.quality.workspace import workspace
 from apps.students import workspace as students
@@ -19,6 +20,8 @@ urlpatterns = [
     path("notifications", students.notifications),
     path("cohort-summary", students.cohort_summary),
     path("profile-change-requests", students.profile_change_queue),
+    path("profile-avatar", faculty.profile_avatar),
+    path("faculty-portfolio", faculty.faculty_portfolio),
     path("profile-request-notifications", students.profile_request_notifications),
     path("emergency/<str:username>", students.emergency),
     path("profile/<str:username>", students.student_profile),

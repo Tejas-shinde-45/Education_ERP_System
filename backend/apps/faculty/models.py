@@ -1,3 +1,5 @@
+import uuid
+
 from django.db import models
 
 from apps.accounts.models import AccountProfile, TimestampedModel
@@ -50,3 +52,41 @@ class CourseTeachingAssignment(TimestampedModel):
 
     def __str__(self):
         return f"{self.faculty} · {self.section}"
+
+
+class FacultyPortfolio(TimestampedModel):
+    account = models.OneToOneField(AccountProfile, on_delete=models.CASCADE)
+    contact = models.JSONField(default=dict, blank=True)
+    photo = models.OneToOneField("students.WorkspaceDocument", on_delete=models.SET_NULL, null=True, blank=True)
+
+
+class FacultyContribution(TimestampedModel):
+    class Category(models.TextChoices):
+        QUALIFICATION = "qualification", "Qualification"
+        APPOINTMENT = "appointment", "Appointment and teaching experience"
+        MEMBERSHIP = "membership", "Professional membership"
+        DEVELOPMENT = "development", "FDP or STTP"
+        MOOC = "mooc", "MOOC certification"
+        E_CONTENT = "e-content", "MOOC development and e-content"
+        MENTORING = "mentoring", "Student innovation mentoring"
+        INDUSTRY = "industry", "Industry training and collaboration"
+        PUBLICATION = "publication", "Research publication, book or chapter"
+        SUPERVISION = "supervision", "Ph.D. supervision"
+        IP = "ip", "Patent or copyright"
+        PROTOTYPE = "prototype", "Prototype or development work"
+        GRANT = "grant", "Research grant or sponsored project"
+        CONSULTANCY = "consultancy", "Consultancy"
+        AWARD = "award", "Award or recognition"
+        APPRAISAL = "appraisal", "Performance appraisal and development"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    portfolio = models.ForeignKey(FacultyPortfolio, on_delete=models.CASCADE)
+    category = models.CharField(max_length=20, choices=Category.choices)
+    title = models.CharField(max_length=200)
+    date = models.DateField()
+    details = models.JSONField(default=dict, blank=True)
+    document = models.OneToOneField("students.WorkspaceDocument", on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ("-date", "-created_at", "id")
+        indexes = [models.Index(fields=("portfolio", "category"), name="faculty_portfolio_category_idx")]

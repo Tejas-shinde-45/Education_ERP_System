@@ -110,10 +110,10 @@
   [data-navigation="rail"] .sidebar .nav-link.active > svg { color: #71c4ff; }
   [data-navigation="rail"]:is([data-theme="wadia-blue"], [data-theme="wadia-dark"]) .sidebar .nav-link.active > svg { color: #173f68; }
   [data-navigation="rail"] .nav-link > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  [data-navigation="rail"] :is(.brand-lockup > div, .nav-section-label, .nav-link > span, .institution-switch, .sidebar-bottom) {
+  [data-navigation="rail"] :is(.brand-lockup > div, .nav-section-label, .nav-link > span, .institution-switch) {
     opacity: var(--rail-label-opacity, 0);
   }
-  [data-navigation="rail"] :is(.institution-switch, .sidebar-bottom) {
+  [data-navigation="rail"] .institution-switch {
     flex-shrink: 0;
     min-width: 208px;
     visibility: var(--rail-extra-visibility, hidden);
@@ -152,7 +152,7 @@
 
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-animations="on"][data-navigation="rail"] .sidebar { transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1); }
-  [data-animations="on"][data-navigation="rail"] :is(.brand-lockup > div, .nav-section-label, .nav-link > span, .institution-switch, .sidebar-bottom) {
+  [data-animations="on"][data-navigation="rail"] :is(.brand-lockup > div, .nav-section-label, .nav-link > span, .institution-switch) {
     transition: opacity 160ms ease;
   }
   [data-animations="on"] .nav-highlight { transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1); }

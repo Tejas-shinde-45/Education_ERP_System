@@ -48,13 +48,22 @@ test('preview sidebar contains the implemented ERP modules', () => {
 })
 
 test('every implemented module has a direct route that resolves on refresh', () => {
-  assert.equal(pageLabels.length, navItems.length + 2)
+  assert.equal(pageLabels.length, navItems.length + 3)
   for (const label of pageLabels) {
     window.location.pathname = pageUrl(label)
     assert.equal(pageFromLocation(), label, `Route did not resolve for ${label}`)
     const markup = renderToStaticMarkup(React.createElement(App, { store }))
     assert.ok(markup.includes(`<b>${label.replaceAll('&', '&amp;')}</b>`), `Page did not render for ${label}`)
   }
+})
+
+test('My Profile is separate from scrollable navigation and preserves the old URL', () => {
+  const account = store.demoAccounts.find(person => person.role === 'Student')
+  window.location.pathname = '/education/erp/student-profile/'
+  assert.equal(pageFromLocation(), 'My Profile')
+  const markup = renderToStaticMarkup(React.createElement(App, { store: { ...store, account } }))
+  assert.match(markup, /<\/nav><div class="sidebar-bottom">.*class="sidebar-profile"/)
+  assert.match(markup, /<details class="floating-demo">/)
 })
 
 test('Settings inventory covers every workspace and academic register', () => {

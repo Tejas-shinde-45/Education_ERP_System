@@ -156,7 +156,16 @@ function useFile(account, id) {
   }, [account.id, id])
   return { url, error }
 }
-function FileView({ account, id, name = 'Document', photo = false }) {
+export function ProfileAvatar({ account, revision }) {
+  const { data } = useRecords(account, 'profile-avatar', false, revision)
+  const { url } = useFile(account, data?.photo)
+  const initials = account.name?.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
+  return <span className="profile-avatar" aria-hidden="true">
+    {url ? <img src={url} alt="" /> : initials || '?'}
+  </span>
+}
+
+export function FileView({ account, id, name = 'Document', photo = false }) {
   const [open, toggle] = useState(false)
   const { url, error } = useFile(account, photo || open ? id : null)
   if (!id) return null
@@ -632,7 +641,7 @@ function ProfileMetricBars({ title, items }) {
     </div>)}
   </section>
 }
-export function StudentProfile({ account, campus }) {
+export function StudentProfile({ account, campus, onUpdated }) {
   const students = campus.accounts.filter((s) => s.role === 'Student' && s.active)
   const [key, select] = useState(account.role === 'Student' ? account.id : students[0]?.id)
   return (
@@ -646,7 +655,7 @@ export function StudentProfile({ account, campus }) {
           onChange={(e) => select(e.target.value)}
         />
       )}
-      {key && <Profile key={key} account={account} student={key} initialSection={overviewChoice(Object.keys(sections), 'identity')} />}
+      {key && <Profile key={key} account={account} student={key} onUpdated={onUpdated} initialSection={overviewChoice(Object.keys(sections), 'identity')} />}
     </div>
   )
 }

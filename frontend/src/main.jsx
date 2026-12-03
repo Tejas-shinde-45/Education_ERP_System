@@ -34,12 +34,21 @@ function Startup() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
+    let cancelled = false
+    const startedAt = Date.now()
+    let readyTimer
+    const finishStartup = () => {
+      const remaining = Math.max(0, 800 - (Date.now() - startedAt))
+      readyTimer = window.setTimeout(() => {
+        if (!cancelled) setReady(true)
+      }, remaining)
+    }
     if (frontendPreview) {
       createFrontendPreviewWorkspace()
         .then(setStore)
         .catch(failure => setError(failure.message))
-        .finally(() => setReady(true))
-      return
+        .finally(finishStartup)
+      return () => { cancelled = true; window.clearTimeout(readyTimer) }
     }
     const options = { signal: AbortSignal.timeout(5000) }
     workspaceRequest('session', undefined, options)
@@ -54,7 +63,8 @@ function Startup() {
         const initial = seedCampusScale(upgradeEducation(createSampleAcademicData()))
         setStore({ initial, account: initial.campus.accounts[0], label: 'Read-only preview', readOnly: true })
       })
-      .finally(() => setReady(true))
+      .finally(finishStartup)
+    return () => { cancelled = true; window.clearTimeout(readyTimer) }
   }, [])
 
   if (!ready || busy) return <WadiaPageLoader />
