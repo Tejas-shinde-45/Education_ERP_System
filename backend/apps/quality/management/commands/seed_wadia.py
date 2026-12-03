@@ -3,6 +3,7 @@ import os
 from datetime import date
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -23,8 +24,8 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self,*args,**options):
         password=os.environ.get("WADIA_DEMO_PASSWORD")
-        if not password or len(password)<8:
-            raise CommandError("Set WADIA_DEMO_PASSWORD to a local password of at least eight characters.")
+        if (password and len(password) < 8) or (not password and not settings.WADIA_DEMO_ACCOUNT_SWITCHER):
+            raise CommandError("Set WADIA_DEMO_PASSWORD to at least eight characters, or enable the local demo switcher.")
         path=Path(__file__).resolve().parents[2]/"fixtures"/"wadia_demo.json"
         initial=json.loads(path.read_text(encoding="utf-8"))
         if WorkspaceState.objects.filter(pk="meta").exists():
@@ -33,7 +34,10 @@ class Command(BaseCommand):
         for row in initial["campus"]["accounts"]:
             user,created=get_user_model().objects.get_or_create(username=row["id"])
             if created:
-                user.set_password(password)
+                if password:
+                    user.set_password(password)
+                else:
+                    user.set_unusable_password()
                 user.save(update_fields=["password"])
             profile,_=AccountProfile.objects.get_or_create(user=user,defaults={
                 "display_name":row["name"],"role":{"Super Admin":"super_admin","Student":"student","Faculty":"faculty"}[row["role"]],

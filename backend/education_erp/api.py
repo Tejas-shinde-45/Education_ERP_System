@@ -1,7 +1,9 @@
 """Shared session and JSON helpers for the Wadia React workspace."""
 import json
 from functools import wraps
+from urllib.parse import urlsplit
 
+from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 
@@ -21,9 +23,19 @@ def permit(condition):
     check(condition, "This account cannot perform that action.", 403)
 
 
+def demo_switcher(request):
+    return (
+        settings.DEBUG and settings.WADIA_DEMO_ACCOUNT_SWITCHER
+        and request.META.get("REMOTE_ADDR") in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+        and urlsplit("//" + request.get_host()).hostname in {"localhost", "127.0.0.1", "::1"}
+    )
+
+
 def actor(request):
+    if request.session.get("wadia_demo_account"):
+        permit(demo_switcher(request))
     profile = getattr(request.user, "erp_profile", None)
-    permit(request.user.is_authenticated and profile and profile.is_active)
+    permit(request.user.is_authenticated and request.user.is_active and profile and profile.is_active)
     return profile
 
 

@@ -4,20 +4,41 @@ from django.middleware.csrf import get_token
 from django.utils import timezone
 
 from apps.accounts.models import AccountPermission, AccountProfile, AuditEvent
-from education_erp.api import actor_data, check, endpoint, is_admin, key, permit
+from education_erp.api import actor_data, check, demo_switcher, endpoint, is_admin, key, permit
+
+
+def demo_accounts():
+    return AccountProfile.objects.filter(
+        is_active=True, user__is_active=True, user__is_staff=False, user__is_superuser=False,
+    ).select_related("user").prefetch_related("permission_addons")
 
 
 @endpoint("GET", "POST", authenticated=False)
 def session(request, profile, body):
+    enabled = demo_switcher(request)
+    if request.session.get("wadia_demo_account") and not enabled:
+        logout(request)
     if request.method == "POST":
         if body.get("logout"):
             logout(request)
+        elif "demoAccount" in body:
+            permit(enabled)
+            selected = demo_accounts().filter(user__username=key(body["demoAccount"])).first()
+            check(selected, "This demo account is unavailable.", 404)
+            login(request, selected.user, backend="django.contrib.auth.backends.ModelBackend")
+            request.session["wadia_demo_account"] = True
         else:
             user = authenticate(request, username=key(body.get("username")), password=body.get("password"))
             check(user and getattr(user, "erp_profile", None) and user.erp_profile.is_active, "Invalid account or password.", 401)
             login(request, user)
+            request.session.pop("wadia_demo_account", None)
     profile = getattr(request.user, "erp_profile", None)
-    return {"account": actor_data(profile) if profile and profile.is_active else None, "csrf": get_token(request)}
+    return {
+        "account": actor_data(profile) if profile and profile.is_active else None,
+        "csrf": get_token(request),
+        "demoMode": enabled,
+        "demoAccounts": [actor_data(account) for account in demo_accounts()] if enabled else [],
+    }
 
 
 def write_audit(profile, action, area, target, before=None, after=None):

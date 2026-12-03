@@ -21,12 +21,12 @@ In backend/ using a Python virtual environment:
     python -m pip install -r requirements.txt
     python manage.py migrate
 
-For a fictional evaluation workspace, set WADIA_DEMO_PASSWORD to a local password at least eight characters long and run:
+For a fictional evaluation workspace with DJANGO_DEBUG=1, run:
 
     python manage.py seed_wadia
     python manage.py runserver 127.0.0.1:8012
 
-Sample account IDs are admin, FAC-101 and NSU-25-08421. They use the password set at seed time. The command is for an empty evaluation workspace. It preserves existing rows on a repeat invocation. Accounts created from ERP administration can have their password set with Django's changepassword command.
+The local demo opens without a password. Use the **Demo account** dropdown in the sidebar to switch between Super Admin, Faculty/HOD and Student. The switcher works on loopback with Django debug enabled. Set WADIA_DEMO_ACCOUNT_SWITCHER=0 to use password sign-in in development. For password testing, set WADIA_DEMO_PASSWORD before seeding or use Django's changepassword command for existing accounts. Sample account IDs are admin, FAC-101 and NSU-25-08421. The seed command preserves existing rows on a repeat invocation.
 
 In frontend/ with Node 22.13+ or Node 24:
 

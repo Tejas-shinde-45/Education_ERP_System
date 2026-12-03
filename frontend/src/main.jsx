@@ -11,12 +11,27 @@ import './wadia.css'
 function Startup() {
   const [store, setStore] = useState(null)
   const [ready, setReady] = useState(false)
+  const [demoMode, setDemoMode] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     workspaceRequest('session')
-      .then(async data => { if (data.account) setStore(await openWorkspace(data.account)) })
+      .then(async session => {
+        setDemoMode(session.demoMode)
+        let { account, demoAccounts } = session
+        if (session.demoMode && !demoAccounts.some(item => item.id === account?.id)) {
+          const initial = demoAccounts.find(item => item.id === 'admin') || demoAccounts[0]
+          if (!initial) throw new Error('No demo accounts available. Run python manage.py seed_wadia in the backend.')
+          const selected = await workspaceRequest('session', { demoAccount: initial.id })
+          account = selected.account
+          demoAccounts = selected.demoAccounts
+        }
+        if (account) {
+          const workspace = await openWorkspace(account)
+          setStore({ ...workspace, demoAccounts })
+        }
+      })
       .catch(failure => setError(failure.message))
       .finally(() => setReady(true))
   }, [])
@@ -27,7 +42,10 @@ function Startup() {
     <section className="panel" style={{ width: 'min(100%, 28rem)', margin: '3rem auto', padding: '1.5rem' }}>
       <img src={import.meta.env.BASE_URL + 'images/wadia-logo.png'} width="64" height="64" alt="MES Wadia College crest" />
       <h1>MES Wadia College ERP</h1>
-      <form className="academic-form" onSubmit={async event => {
+      {demoMode ? <>
+        {error && <p role="alert">{error}</p>}
+        <button className="button button-outline" onClick={() => window.location.reload()}>Retry</button>
+      </> : <form className="academic-form" onSubmit={async event => {
         event.preventDefault()
         const form = new FormData(event.currentTarget)
         setError('')
@@ -42,7 +60,7 @@ function Startup() {
         <label className="form-field">Password<input name="password" required type="password" autoComplete="current-password" /></label>
         {error && <p role="alert">{error}</p>}
         <button className="button button-primary">Sign in</button>
-      </form>
+      </form>}
     </section>
   </main>
 }

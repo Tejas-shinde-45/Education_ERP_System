@@ -54,6 +54,7 @@ const campusPages = ['Academics', 'Examinations', 'Mentoring & student support',
 
 const colors = ['#1878d2', '#35b8a6', '#a6b7cc']
 function App({ store }) {
+  const [switchingAccount, setSwitchingAccount] = useState(false)
   const [active, setActive] = useState('Overview')
   useLayoutEffect(() => {
     document.title = active + ' | MES Wadia College ERP'
@@ -163,13 +164,34 @@ function App({ store }) {
         </nav>
         <div className="sidebar-bottom">
           <div className="term-card"><div className="term-heading"><span className="live-dot" /> CURRENT TERM</div><b>Fall Semester 2025</b><div className="term-progress"><span /></div><small>Week 09 of 16 <span>56%</span></small></div>
-          <div className="demo-account">
+          {store.demoAccounts?.length ? <label className="demo-account">
+            <span>Demo account</span>
+            <select value={account.id} disabled={switchingAccount} onChange={async event => {
+              const demoAccount = event.target.value
+              setSwitchingAccount(true)
+              try {
+                await store.save(academicData)
+                await workspaceRequest('session', { demoAccount })
+                window.location.reload()
+              } catch (error) {
+                setNotice(error.message)
+                setSwitchingAccount(false)
+              }
+            }}>
+              {['Super Admin', 'Faculty', 'Student'].map(role => {
+                const accounts = store.demoAccounts.filter(person => person.role === role)
+                return accounts.length > 0 && <optgroup key={role} label={role}>
+                  {accounts.map(person => <option key={person.id} value={person.id}>{person.name} · {person.addons.includes('HOD') ? 'HOD' : role}</option>)}
+                </optgroup>
+              })}
+            </select>
+          </label> : <div className="demo-account">
             <span>{account.name} · {account.role}</span>
             <button className="button button-outline" onClick={async () => {
               try { await workspaceRequest('session', { logout: true }); window.location.reload() }
               catch (error) { setNotice(error.message) }
             }}>Sign out</button>
-          </div>
+          </div>}
         </div>
       </aside>
 
