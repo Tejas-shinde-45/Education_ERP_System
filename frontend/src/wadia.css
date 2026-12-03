@@ -13,7 +13,18 @@
 
   .sidebar { overflow: auto; scrollbar-width: none; }
   .sidebar .academic-nav { flex: 0 0 auto; overflow: visible; }
-  .sidebar .brand-lockup { flex-shrink: 0; }
+  .sidebar .brand-lockup {
+    flex-shrink: 0;
+    height: auto;
+    min-height: 76px;
+    padding-block: 10px;
+  }
+  .sidebar .brand-lockup > div { min-width: 0; }
+  .sidebar .brand-lockup strong {
+    font-size: 16px;
+    line-height: 1.25;
+    letter-spacing: normal;
+  }
 
   .nav-link.active { border-radius: 10px; }
 

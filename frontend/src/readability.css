@@ -17,7 +17,21 @@ body { font-size: 15px; line-height: 1.5; }
 .page-content .metric-card { min-height: 115px; }
 .page-content .nav-link, .page-content .button { min-height: 36px; }
 .sidebar .nav-link { font-size: 14px; min-height: 39px; }
-.sidebar .nav-section-label, .sidebar .term-card small, .sidebar .institution-switch span { color: #d6e4f2; }
+.sidebar .nav-section-label, .sidebar .term-card small { color: #d6e4f2; }
+.sidebar .institution-switch { padding: 8px; margin: 12px 0 16px; }
+.institution-degree-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 3px 4px;
+  border: 1px solid #6686ad;
+  border-radius: 4px;
+  background: #183657;
+  color: #f2f7ff;
+  color-scheme: dark;
+  font-size: 13px;
+  cursor: pointer;
+}
 .sidebar .academic-nav { min-height: 0; overflow-y: auto; }
 .demo-account { display: grid; gap: 4px; color: #f2f7ff; font-size: 14px; padding: 8px 0 10px; }
 .demo-account select { width: 100%; min-height: 40px; color: #f2f7ff; border: 1px solid #6686ad; background: #183657; padding: 4px 8px; }

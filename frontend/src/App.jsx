@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Bell, BookOpen, Building2, CalendarDays,
-  Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, ClipboardCheck, CreditCard,
+  Activity, ArrowDownRight, ArrowUpRight, Bell, BookOpen, CalendarDays,
+  Check, ChevronLeft, ChevronRight, CircleHelp, ClipboardCheck, CreditCard,
   Download, GraduationCap, LayoutDashboard, Menu, MoreHorizontal, Search, Settings2, Upload, Printer,
   ShieldCheck, SlidersHorizontal, Sparkles, Users, X,
 } from 'lucide-react'
@@ -29,6 +29,7 @@ import SemesterResults from './SemesterResults'
 import PrintLetterhead from './PrintLetterhead'
 import ThemeSettings, { initialTheme, themeStorageKey } from './ThemeSettings'
 import ArchitectureDiagram from './ArchitectureDiagram'
+import { defaultDegree, degreeOptions } from './accountDirectory'
 import SchemaInspector, { schemaPath } from './SchemaInspector'
 import { wadiaCollege, wadiaCrest } from './wadiaBrand.js'
 import { frontendPreview } from './previewConfig.js'
@@ -100,10 +101,13 @@ function App({ store }) {
   const [academicData, setAcademicData] = useState(store.initial)
   const [examView, setExamView] = useState('Assessment marks')
   const [studentFocus, setStudentFocus] = useState('')
+  const [selectedDegree, setSelectedDegree] = useState(defaultDegree)
   const [activityView, setActivityView] = useState('Club calendar')
   const campus = academicData.campus
   const clubOwners = new Set(campus.accounts.filter(item => item.role === 'Student' && has(item, 'Club Authority')).map(item => item.id))
   const account = campus.accounts.find(item => item.id === store.account.id) || store.account
+  const canSelectDegree = !readOnly && isAdmin(account)
+  const directoryDegree = canSelectDegree ? selectedDegree : ''
   const admin = preview || isAdmin(account)
   const hod = preview || has(account, 'HOD')
   const canPublishNotices = admin || account.role === 'Faculty'
@@ -187,10 +191,16 @@ function App({ store }) {
       <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
         <div className="brand-lockup">
           <img className="wadia-sidebar-crest" src={wadiaCrest.href} alt="" />
-          <div><strong>Wadia</strong><small>ACADEMIC ERP</small></div>
+          <div><strong>M.E.S's Wadia College of Engineering</strong><small>ACADEMIC ERP</small></div>
           <button className="icon-button sidebar-close" aria-label="Close navigation" onClick={() => setSidebarOpen(false)}><X size={18} /></button>
         </div>
-        <div className="institution-switch"><div className="institution-icon"><Building2 size={16} /></div><div><b>{wadiaCollege}</b><span>Main campus</span></div><ChevronDown size={14} /></div>
+        {canSelectDegree && <div className="institution-switch">
+          <select className="institution-degree-select" aria-label="Degree" value={selectedDegree}
+            onChange={event => setSelectedDegree(event.target.value)}>
+            <option value="">All degrees</option>
+            {degreeOptions.map(degree => <option key={degree} value={degree}>{degree}</option>)}
+          </select>
+        </div>}
         <div className="nav-section-label">WORKSPACE</div>
         <nav className="primary-nav academic-nav" aria-label="Primary navigation">
           {navItems.filter(item => allowed(item.label)).map(({ label, icon: Icon }) => (
@@ -314,9 +324,11 @@ function App({ store }) {
               <Activities key={account.id} data={academicData} account={account} save={saveCampus} saveCompletion={saveCompletion}/>}
           </>}
           {active === 'Student clubs' && allowed(active) && <Clubs account={account} onCalendarChanged={refreshActivityCalendar}/>}
-          {active === 'Users & audit' && <Administration campus={campus} account={account} save={saveCampus}/>}
-          {admin && active === 'Students & Admissions' && <Directory key="students" campus={campus} role="Student" navigate={setActive}/>}
-          {admin && active === 'Faculty & HR' && <Directory key="faculty" campus={campus} role="Faculty" navigate={setActive}/>}
+          {active === 'Users & audit' && allowed(active) && <Administration campus={campus} account={account} save={saveCampus} degree={directoryDegree}/>}
+          {admin && active === 'Students & Admissions' && <Directory key={'students:' + directoryDegree}
+            campus={campus} role="Student" navigate={setActive} degree={directoryDegree}/>}
+          {admin && active === 'Faculty & HR' && <Directory key={'faculty:' + directoryDegree}
+            campus={campus} role="Faculty" navigate={setActive} degree={directoryDegree}/>}
 
           <footer className="page-footer"><span>© 2025 {wadiaCollege}</span><span><ShieldCheck size={15} /> {readOnly ? 'Fictional sample data' : store.label}</span></footer>
         </div>

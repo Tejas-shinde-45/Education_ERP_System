@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { accountDegree, accountStatus, emptyAccountFilters, facultyRank, filterChoices, filterRoster, rosterFilterFields, studentClass } from './accountDirectory'
 import { ExportButtons, Panel, RecordsTable, Select } from './AcademicWorkspace'
 import { Action, dateTime, Field, OperationForm, today } from './OperationsUI'
 import { activeYear, activityRegister, attendanceStates, availableCourses, displayPerson, has, isAdmin, listRoles, roster, uid } from './campusData'
@@ -26,11 +27,11 @@ async function readImport(event, headers) {
     .filter(item => item.values.some(Boolean))
 }
 
-function Register({ title, headers, rows, actions, children }) {
+function Register({ title, headers, rows, actions, children, tableKey }) {
   return <Panel title={title} subtitle={rows.length + ' records'}>
     {children}
     <ExportButtons title={title} headers={headers} rows={rows.map(item => item.cells)}/>
-    <RecordsTable headers={headers} rows={rows} actions={actions}/>
+    <RecordsTable key={tableKey} headers={headers} rows={rows} actions={actions}/>
   </Panel>
 }
 
@@ -69,23 +70,47 @@ export function CampusOverview({ campus, registers, account, navigate }) {
   </div>
 }
 
-export function Directory({ campus, role, navigate }) {
-  const [filter, setFilter] = useState('')
-  const [query, setQuery] = useState('')
+function RosterFilters({ accounts, role, filters, onChange, onRoleChange, children }) {
+  const searchLabel = role === 'Student' ? 'Search students' : role === 'Faculty' ? 'Search faculty' : 'Search accounts'
+  const options = role ? accounts.filter(person => person.role === role) : accounts
+  const fields = rosterFilterFields(role)
+  return <div className="workspace-controls academic-controls roster-filters">
+    {onRoleChange && <Select label="Account role" value={role} onChange={onRoleChange}
+      choices={choose('All roles', [...new Set(['Student', 'Faculty', ...accounts.map(person => person.role)])])}/>}
+    <Field label={searchLabel} name="roster-search" type="search" required={false}
+      placeholder={role === 'Student' ? 'Name, PRN or roll number' : 'Name or account ID'}
+      value={filters.query} onChange={event => onChange({ ...filters, query: event.target.value })}/>
+    {fields.map(([key, label, value]) => {
+      const matches = filterChoices(options, value)
+      const values = key === 'rank' ? [...new Set(['Assistant Professor', 'Associate Professor', 'Professor', ...matches])] : matches
+      return <Select key={key} label={label} value={filters[key]} choices={choose('All', values)}
+        onChange={next => onChange({ ...filters, [key]: next })}/>
+    })}
+    {Object.values(filters).some(Boolean) && <button type="button" className="button button-outline"
+      onClick={() => onChange(emptyAccountFilters)}>Clear filters</button>}
+    {children}
+  </div>
+}
+
+export function Directory({ campus, role, navigate, degree = '' }) {
+  const [filters, setFilters] = useState(emptyAccountFilters)
   const student = role === 'Student'
-  const people = campus.accounts.filter(item => item.role === role && (!filter || item.department === filter) &&
-    [item.name, item.id, item.prn, item.department, item.program, item.designation].some(value => value?.toLowerCase().includes(query.trim().toLowerCase())))
+  const scopedAccounts = degree ? campus.accounts.filter(person => accountDegree(person) === degree) : campus.accounts
+  const people = filterRoster(scopedAccounts, filters, role)
   return <div className="academic-workspace campus-stack">
-    <div className="workspace-controls academic-controls">
-      <Field label={student ? 'Search students' : 'Search faculty'} name="search" value={query} onChange={event => setQuery(event.target.value)} required={false}/>
-      <Select label="Department" value={filter} onChange={setFilter} choices={choose('All departments', departmentNames)}/>
+    <RosterFilters accounts={scopedAccounts} role={role} filters={filters} onChange={setFilters}>
       <Action onClick={() => navigate('Users & audit')}>Manage accounts and imports</Action>
       {student && <Action onClick={() => navigate('Admissions decisions')}>Admissions decisions</Action>}
-    </div>
+    </RosterFilters>
     <Register title={student ? 'Student directory' : 'Faculty directory'}
-      headers={['ID', 'Name', 'Department', student ? 'Programme' : 'Designation', student ? 'Academic year' : 'Assigned sections', 'Status']}
-      rows={people.map(person => row(person.id, person.prn || person.id, person.name, person.department, (student ? person.program : person.designation) || '—',
-        student ? person.year || '—' : campus.courses.filter(course => course.facultyId === person.id).length, person.active ? 'Active' : 'Inactive'))}/>
+      tableKey={JSON.stringify(filters)}
+      headers={['ID', 'Name', 'Department', ...(student ? ['Programme', 'Academic year', 'Class / division'] : ['Rank / designation', 'Assigned sections']), 'Status']}
+      rows={people.map(person => {
+        const details = student ? studentClass(person) : null
+        const academic = student ? [person.program || '—', details.year || '—', details.division || '—'] :
+          [facultyRank(person) || '—', campus.courses.filter(course => course.facultyId === person.id).length]
+        return row(person.id, person.prn || person.id, person.name, person.department, ...academic, accountStatus(person))
+      })}/>
   </div>
 }
 
@@ -320,15 +345,29 @@ export function Mentoring({ campus, account, save, activities = [], initialStude
   </div>
 }
 
-export function Administration({ campus, account, save }) {
+export function Administration({ campus, account, save, degree = '' }) {
   const [tab, setTab] = useState('Accounts')
   const [edit, setEdit] = useState('')
   const [query, setQuery] = useState('')
+  const [accountRole, setAccountRole] = useState('')
+  const [accountFilters, setAccountFilters] = useState(emptyAccountFilters)
   const [date, setDate] = useState('')
   const [importRole, setImportRole] = useState('Student')
   const [notice, setNotice] = useState('')
+  useEffect(() => {
+    setAccountFilters(emptyAccountFilters)
+  }, [degree])
   const existing = campus.accounts.find(item => item.id === edit)
   if (!isAdmin(account)) return <Panel title="Administrator access" subtitle="Select an administrator demo account to manage users."/>
+  const scopedAccounts = degree ? campus.accounts.filter(person =>
+    !['Student', 'Faculty'].includes(person.role) || accountDegree(person) === degree) : campus.accounts
+  const visibleAccounts = filterRoster(scopedAccounts, accountFilters, accountRole)
+  const detailHeaders = accountRole === 'Student' ? ['PRN', 'Roll number', 'Academic year', 'Class / division', 'Programme', 'Batch'] :
+    accountRole === 'Faculty' ? ['Rank / designation'] : []
+  function changeAccountRole(role) {
+    setAccountRole(role)
+    setAccountFilters(current => ({ ...emptyAccountFilters, query: current.query, status: current.status }))
+  }
   const events = campus.audit.filter(item => (!date || item.date.slice(0, 10) === date) &&
     [item.actor, item.action, item.area, item.target].some(value => value.toLowerCase().includes(query.toLowerCase())))
   async function submit(fields, form) {
@@ -395,7 +434,7 @@ export function Administration({ campus, account, save }) {
               : [['DEMO-NEW-FACULTY', 'Demo Lecturer', departmentNames[0], 'Lecturer', 'Assistant Professor', '']]}/>
           <Field label="Import CSV or Excel" name="accounts" type="file" accept=".csv,.xlsx,.xls" required={false} onChange={importAccounts}/>
           <ExportButtons title={importRole + ' roster'} headers={accountHeaders}
-            rows={campus.accounts.filter(person => person.role === importRole).map(person =>
+            rows={scopedAccounts.filter(person => person.role === importRole).map(person =>
               [person.id, person.name, person.department, person.program || person.designation, person.batch || person.cadre, person.semester])}/>
         </div>
         {notice && <p role="status" className="academic-message">{notice}</p>}
@@ -403,9 +442,19 @@ export function Administration({ campus, account, save }) {
       {edit && <Panel title={existing ? 'Edit demo account' : 'New demo account'} subtitle="Accounts are used to preview access inside this browser.">
         <AccountEditor key={edit} existing={existing} account={account} submit={submit} close={() => setEdit('')}/>
       </Panel>}
-      <Register title="Users and permissions" headers={['Account', 'Name', 'Role', 'Department', 'Add-ons', 'Status']}
-        rows={campus.accounts.map(item => row(item.id, item.id, item.name, item.role, item.department || 'Institute', item.addons.join(', '), item.active ? 'Active' : 'Inactive'))}
-        actions={id => <Action onClick={() => setEdit(id)}>Edit</Action>}/>
+      <Register title="Users and permissions" tableKey={JSON.stringify([accountRole, accountFilters])}
+        headers={['Account', 'Name', 'Role', 'Department', ...detailHeaders, 'Add-ons', 'Status']}
+        rows={visibleAccounts.map(item => {
+          const details = studentClass(item)
+          const academic = accountRole === 'Student' ? [item.prn, item.rollNumber, details.year, details.division, item.program, item.batch] :
+            accountRole === 'Faculty' ? [facultyRank(item)] : []
+          return row(item.id, item.id, item.name, item.role, item.department || 'Institute', ...academic.map(value => value || '—'),
+            item.addons.join(', '), accountStatus(item))
+        })}
+        actions={id => <Action onClick={() => setEdit(id)}>Edit</Action>}>
+        <RosterFilters accounts={scopedAccounts} role={accountRole} filters={accountFilters}
+          onChange={setAccountFilters} onRoleChange={changeAccountRole}/>
+      </Register>
     </> : <Register title="Audit trail" headers={['Time', 'Actor', 'Action', 'Area', 'Record', 'Before', 'After']}
       rows={events.map(item => row(item.id, dateTime(item.date), item.actor, item.action, item.area, item.target, display(item.before), display(item.after)))}/>}
   </div>
