@@ -15,6 +15,7 @@ import {
 import './student-services.css'
 import { WadiaSectionLoader } from './WadiaLoaders'
 import { CertificateDownload, ClubPoster } from './ClubMedia'
+import { frontendPreview } from './previewConfig'
 
 export function useRecords(account, path, live = false, revision = 0) {
   const requestKey = JSON.stringify([account.id, path])
@@ -38,7 +39,7 @@ export function useRecords(account, path, live = false, revision = 0) {
       }
     }
     load()
-    const timer = live && setInterval(load, 10000)
+    const timer = live && !frontendPreview && setInterval(load, 10000)
     return () => {
       active = false
       clearInterval(timer)
@@ -689,9 +690,9 @@ function Profile({ account, student, initialSection = 'identity', onUpdated }) {
   const fields = sectionFields[section]
   const isStudent = account.role === 'Student'
   const requests = data.changeRequests || []
-  const canWrite = key => isStudent
+  const canWrite = key => !frontendPreview && (isStudent
     ? !data.lockedSections.includes(key) && !requests.some(row => row.section === key && ['Pending', 'Needs information'].includes(row.status))
-    : data.canReviewChanges && requests.some(row => row.section === key && row.status === 'Pending')
+    : data.canReviewChanges && requests.some(row => row.section === key && row.status === 'Pending'))
   const correction = !isStudent && requests.find(row => row.section === section && row.status === 'Pending')
   const lockedFields = fields?.filter(field => isStudent
     ? section === 'identity' && !contactFields.includes(field)
@@ -737,7 +738,7 @@ function Profile({ account, student, initialSection = 'identity', onUpdated }) {
       </nav>
       <Feedback message={error || message} />
       <h3>{sections[section]}</h3>
-      {isStudent && requestSections[section] && !canWrite(section) &&
+      {isStudent && !frontendPreview && requestSections[section] && !canWrite(section) &&
         <p>This section is locked. <button type="button" className="panel-link" onClick={() => openSection('requests')}>Request a change</button></p>}
       {fields && !canWrite(section) && <>
         {identityCard}
@@ -835,7 +836,8 @@ function Profile({ account, student, initialSection = 'identity', onUpdated }) {
         </>
       )}
       {section === 'requests' && <>
-        {isStudent && <ChangeRequestForm save={save} />}
+        {frontendPreview && <p>Profile changes require the connected ERP workspace.</p>}
+        {isStudent && !frontendPreview && <ChangeRequestForm save={save} />}
         {!requests.length && <p>No change requests yet.</p>}
         {[...requests].reverse().map(request => <article key={request.id} className="sis-notice">
           <strong>{request.field || requestSections[request.section]} · {request.status}</strong>

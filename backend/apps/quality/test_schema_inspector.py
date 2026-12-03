@@ -19,7 +19,7 @@ class SchemaInspectorTests(TestCase):
         for role in ("student", "faculty", "system_admin", "super_admin"):
             with self.subTest(role=role):
                 self.login_as(role)
-                expected = 200 if role.endswith("_admin") else 403
+                expected = (200 if connection.vendor == "postgresql" else 503) if role.endswith("_admin") else 403
                 self.assertEqual(self.client.get(self.url).status_code, expected)
 
     @override_settings(WADIA_HOSTED_DEMO=True)
@@ -32,6 +32,8 @@ class SchemaInspectorTests(TestCase):
         self.assertEqual(self.client.get(self.url).status_code, 403)
 
     def test_composite_foreign_keys_and_partial_index_lint(self):
+        if connection.vendor != "postgresql":
+            self.skipTest("The schema inspector uses PostgreSQL catalog metadata.")
         with connection.cursor() as cursor:
             cursor.execute("CREATE TABLE schema_probe_parent (a int, b int, PRIMARY KEY (a, b))")
             cursor.execute("""

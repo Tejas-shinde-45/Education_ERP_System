@@ -35,6 +35,12 @@ ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").sp
 if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
     ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+if os.environ.get("VERCEL"):
+    ALLOWED_HOSTS.append(".vercel.app")
+    for env_var in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+        if host := os.environ.get(env_var):
+            ALLOWED_HOSTS.append(host)
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 # Application definition
@@ -96,17 +102,33 @@ WSGI_APPLICATION = 'education_erp.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("POSTGRES_DB", "education_erp"),
-        "USER": os.environ.get("POSTGRES_USER", "education_erp"),
-        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
-        "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
-        "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+database_url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+use_local_sqlite = DEBUG and not (database_url or os.environ.get("POSTGRES_DB") or os.environ.get("POSTGRES_HOST"))
+database_engine = os.environ.get("DJANGO_DB_ENGINE", "sqlite" if use_local_sqlite else "postgresql")
+if database_engine == "sqlite":
+    if WADIA_HOSTED_DEMO:
+        raise ImproperlyConfigured("The hosted demo must use its dedicated PostgreSQL DATABASE_URL.")
+    DATABASES = {"default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": os.environ.get("DJANGO_SQLITE_PATH", str(BASE_DIR / "db.sqlite3")),
+    }}
+elif database_engine == "postgresql":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("POSTGRES_DB", "education_erp"),
+            "USER": os.environ.get("POSTGRES_USER", "education_erp"),
+            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
+            "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
+            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+        }
     }
-}
-if database_url := os.environ.get("DATABASE_URL"):
+else:
+    raise ImproperlyConfigured("DJANGO_DB_ENGINE must be sqlite or postgresql.")
+
+if database_url:
+    if database_engine != "postgresql":
+        raise ImproperlyConfigured("DATABASE_URL requires DJANGO_DB_ENGINE=postgresql.")
     database = urlsplit(database_url)
     if database.scheme not in ("postgres", "postgresql") or not database.hostname or not database.path.strip("/"):
         raise ImproperlyConfigured("DATABASE_URL must point to a PostgreSQL database.")
@@ -123,6 +145,13 @@ elif WADIA_HOSTED_DEMO:
 CSRF_TRUSTED_ORIGINS = [
     origin for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173").split(",") if origin
 ]
+if os.environ.get("VERCEL"):
+    CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
+    for env_var in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+        if host := os.environ.get(env_var):
+            origin = f"https://{host}"
+            if origin not in CSRF_TRUSTED_ORIGINS:
+                CSRF_TRUSTED_ORIGINS.append(origin)
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 DATA_UPLOAD_MAX_MEMORY_SIZE = 36 * 1024 * 1024

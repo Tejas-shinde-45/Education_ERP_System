@@ -14,7 +14,9 @@ React JS (Vite) frontend, Django Python backend and PostgreSQL. The latest Wadia
 
 ## Local setup
 
-Create an empty PostgreSQL database and a user authorized to use it. Set POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_HOST and POSTGRES_PORT for the backend. Use a unique DJANGO_SECRET_KEY. For loopback development set DJANGO_DEBUG=1.
+On Windows, run run-local.ps1 from the repository folder. It initializes the local demo database and starts both services; open http://127.0.0.1:5173/education/erp/. Run stop-local.ps1 to stop the services started by the script.
+
+Local development uses SQLite by default, so no database server or credentials are required. Set DJANGO_DEBUG=1 for local development. To use PostgreSQL locally, set DJANGO_DB_ENGINE=postgresql and configure POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_HOST and POSTGRES_PORT, or provide DATABASE_URL. Hosted deployments use PostgreSQL and must not use SQLite.
 
 In backend/ using a Python virtual environment:
 
@@ -37,7 +39,7 @@ Open http://127.0.0.1:5173/education/erp/. Vite proxies API requests to 127.0.0.
 
 ## Verification
 
-Run python manage.py test and python manage.py makemigrations --check in backend/, and npm test and npm run build in frontend/. The Django tests use PostgreSQL.
+Run python manage.py test and python manage.py makemigrations --check in backend/, and npm test and npm run build in frontend/. Local Django commands work with SQLite; hosted deployments use PostgreSQL.
 
 The source archive is on codex/wadia-erp-source-backup. Only source and fictional fixture data are included. Browser-local and live institutional databases are separate from this code transfer. Container packaging is deferred.
 
