@@ -54,6 +54,7 @@ const campusPages = ['Academics', 'Examinations', 'Mentoring & student support',
 
 const colors = ['#1878d2', '#35b8a6', '#a6b7cc']
 function App({ store }) {
+  const readOnly = Boolean(store.readOnly)
   const [switchingAccount, setSwitchingAccount] = useState(false)
   const [active, setActive] = useState('Overview')
   useLayoutEffect(() => {
@@ -72,7 +73,7 @@ function App({ store }) {
   const admin = isAdmin(account)
   const hod = has(account, 'HOD')
   const canPublishNotices = admin || account.role === 'Faculty'
-  const allowed = label => admin || label === 'Overview' || label === 'Academic modules' ||
+  const allowed = label => readOnly ? label === 'Overview' : admin || label === 'Overview' || label === 'Academic modules' ||
     (label === 'Manage notices' && canPublishNotices) ||
     (label === 'Student profile' && account.role === 'Student') ||
     (campusPages.includes(label) && label !== 'Users & audit') ||
@@ -122,9 +123,10 @@ function App({ store }) {
     })
   }
   useEffect(() => {
+    if (readOnly) return
     Promise.resolve().then(() => store.save(academicData))
       .catch(error => setNotice(error.message))
-  }, [academicData, store])
+  }, [academicData, readOnly, store])
 
   async function refreshActivityCalendar() {
     const snapshot = await bootstrap()
@@ -164,7 +166,7 @@ function App({ store }) {
         </nav>
         <div className="sidebar-bottom">
           <div className="term-card"><div className="term-heading"><span className="live-dot" /> CURRENT TERM</div><b>Fall Semester 2025</b><div className="term-progress"><span /></div><small>Week 09 of 16 <span>56%</span></small></div>
-          {store.demoAccounts?.length ? <label className="demo-account">
+          {!readOnly && (store.demoAccounts?.length ? <label className="demo-account">
             <span>Demo account</span>
             <select value={account.id} disabled={switchingAccount} onChange={async event => {
               const demoAccount = event.target.value
@@ -191,30 +193,38 @@ function App({ store }) {
               try { await workspaceRequest('session', { logout: true }); window.location.reload() }
               catch (error) { setNotice(error.message) }
             }}>Sign out</button>
-          </div>}
+          </div>)}
         </div>
       </aside>
 
       <main className="main-shell">
         <header className="topbar">
           <div className="topbar-left"><button className="icon-button menu-button" aria-label="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={19} /></button><div className="breadcrumb"><span>Wadia College</span><ChevronRight size={14} /><b>{active}</b></div></div>
-          <div className="topbar-actions"><div className="system-status"><span className="live-dot" /> {store.label}</div><button className="icon-button notification-button" aria-label="Notifications" onClick={() => action('Notifications')}><Bell size={18} /><i /></button><div className="top-divider" /><button className="help-button" onClick={() => action('Help center')}><CircleHelp size={17} /><span>Help center</span></button></div>
+          <div className="topbar-actions">
+            <div className="system-status">{!readOnly && <span className="live-dot" />} {store.label}</div>
+            {!readOnly && <><button className="icon-button notification-button" aria-label="Notifications" onClick={() => action('Notifications')}><Bell size={18} /><i /></button><div className="top-divider" /><button className="help-button" onClick={() => action('Help center')}><CircleHelp size={17} /><span>Help center</span></button></>}
+          </div>
         </header>
 
         <div className="page-content" key={JSON.stringify([account.id, active])}>
           {active !== 'Timetable' && <PrintLetterhead/>}
           <div className="page-heading">
-            <div><h1>{active === 'Overview' ? 'Welcome, ' + account.name : active}</h1><p>{hod ? 'Head of department' : clubOwners.has(account.id) ? 'Student · Club owner' : account.role}{account.department && ' · ' + account.department}</p></div>
+            <div><h1>{active === 'Overview' ? readOnly ? 'Overview' : 'Welcome, ' + account.name : active}</h1>
+              <p>{readOnly ? 'Institutional dashboard' : hod ? 'Head of department' : clubOwners.has(account.id) ? 'Student · Club owner' : account.role}{account.department && ' · ' + account.department}</p></div>
           </div>
 
+          {readOnly && <div className="workspace-controls" role="status">
+            <span><strong>Read-only preview.</strong> The ERP backend is unavailable. This dashboard shows fictional sample data. Editing is unavailable.</span>
+            <button className="button button-outline" onClick={() => window.location.reload()}>Retry connection</button>
+          </div>}
           {active === 'Overview' && account.role === 'Student' && <Notices account={account}/>}
           {active === 'Manage notices' && canPublishNotices && <Notices account={account} campus={campus} manage/>}
-          {active === 'Overview' && account.role !== 'Student' && <MentorAlerts account={account}/>}
+          {active === 'Overview' && !readOnly && account.role !== 'Student' && <MentorAlerts account={account}/>}
           {active === 'Student profile' && allowed(active) && <StudentProfile campus={campus} account={account}/>}
           {active === 'Activities audit log' && admin && <ActivityAudit account={account}/>}
           {active === 'Reports & analytics' && admin && <CohortSummary account={account}/>}
           {active === 'Overview' && admin && <Dashboard action={action} setActive={label => allowed(label) && setActive(label)}
-            summary={campusSummary(academicData)}/>}
+            summary={campusSummary(academicData)} readOnly={readOnly}/>}
           {active === 'Overview' && !admin && <CampusOverview campus={campus} registers={academicData.registers} account={account} navigate={setActive}/>}
           {active === 'Settings' && <ThemeSettings theme={theme} onChange={changeTheme}/>}
           {active === 'Timetable' && allowed(active) && <Timetable key={account.id} data={academicData.operations} update={updateOperations} account={account} accounts={campus.accounts} activities={academicData.registers[activityRegister]} theme={theme}/>}
@@ -244,7 +254,7 @@ function App({ store }) {
           {admin && active === 'Students & Admissions' && <Directory key="students" campus={campus} role="Student" navigate={setActive}/>}
           {admin && active === 'Faculty & HR' && <Directory key="faculty" campus={campus} role="Faculty" navigate={setActive}/>}
 
-          <footer className="page-footer"><span>© 2025 {wadiaCollege}</span><span><ShieldCheck size={15} /> Django workspace · PostgreSQL</span></footer>
+          <footer className="page-footer"><span>© 2025 {wadiaCollege}</span><span><ShieldCheck size={15} /> {readOnly ? 'Fictional sample data' : 'Django workspace · PostgreSQL'}</span></footer>
         </div>
       </main>
       {sidebarOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}
@@ -253,7 +263,7 @@ function App({ store }) {
   )
 }
 
-function Dashboard({ action, setActive, summary }) {
+function Dashboard({ action, setActive, summary, readOnly }) {
   const apiDepartments = summary?.faculty?.by_department || []
   const departmentChartData = apiDepartments.length ? apiDepartments.map((item) => ({ name: item.name, students: item.student_count, faculty: item.faculty_count, hours: item.average_weekly_hours || 0, target: item.target_hours || 18 })) : mockDepartments
   const apiAdmissions = summary?.students?.admissions_by_year || []
@@ -269,17 +279,17 @@ function Dashboard({ action, setActive, summary }) {
     <DataTools context="Overview" headers={['Metric', 'Value']} rows={[
       ['Active students', summary?.students?.active ?? 8642], ['Active faculty', summary?.faculty?.active ?? 349],
       ['Attendance rate', `${summary?.attendance?.rate ?? 87.4}%`], ['Fee collection', summary?.finance?.collected ?? '₹ 16.6 Cr'],
-    ]} onImport={(count) => action(`${count} overview row${count === 1 ? '' : 's'} parsed for review`)} />
+    ]} readOnly={readOnly} onImport={(count) => action(`${count} overview row${count === 1 ? '' : 's'} parsed for review`)} />
     <section className="kpi-grid" aria-label="Institution metrics">
-      <MetricCard label="ENROLLED STUDENTS" value={summary ? (summary.students.active || 0).toLocaleString('en-IN') : '8,642'} change="Live" positive note={summary ? 'active records' : 'vs. previous year'} icon={GraduationCap} color="blue" spark={[42, 50, 47, 60, 55, 64, 59, 76]} />
-      <MetricCard label="FACULTY & STAFF" value={summary ? (summary.faculty.active || 0).toLocaleString('en-IN') : '349'} change="Live" positive note={summary ? 'active faculty' : 'vs. previous year'} icon={Users} color="teal" spark={[40, 44, 42, 51, 48, 59, 62, 69]} />
-      <MetricCard label="ATTENDANCE RATE" value={summary ? `${summary.attendance.rate}%` : '87.4%'} change="Live" positive note={summary ? `${summary.attendance.records} marked records` : 'vs. previous month'} icon={ClipboardCheck} color="violet" spark={[68, 74, 72, 78, 72, 76, 70, 65]} />
-      <MetricCard label="FEE COLLECTION" value={summary ? amountInCrores(summary.finance.collected) : '₹ 16.6 Cr'} change="Live" positive note={summary ? `${amountInCrores(summary.finance.invoiced)} invoiced` : 'of ₹ 21.4 Cr invoiced'} icon={CreditCard} color="amber" spark={[32, 40, 36, 48, 51, 57, 63, 73]} />
+      <MetricCard label="ENROLLED STUDENTS" value={summary ? (summary.students.active || 0).toLocaleString('en-IN') : '8,642'} change={readOnly ? "Sample" : "Live"} positive note={summary ? 'active records' : 'vs. previous year'} icon={GraduationCap} color="blue" spark={[42, 50, 47, 60, 55, 64, 59, 76]} />
+      <MetricCard label="FACULTY & STAFF" value={summary ? (summary.faculty.active || 0).toLocaleString('en-IN') : '349'} change={readOnly ? "Sample" : "Live"} positive note={summary ? 'active faculty' : 'vs. previous year'} icon={Users} color="teal" spark={[40, 44, 42, 51, 48, 59, 62, 69]} />
+      <MetricCard label="ATTENDANCE RATE" value={summary ? `${summary.attendance.rate}%` : '87.4%'} change={readOnly ? "Sample" : "Live"} positive note={summary ? `${summary.attendance.records} marked records` : 'vs. previous month'} icon={ClipboardCheck} color="violet" spark={[68, 74, 72, 78, 72, 76, 70, 65]} />
+      <MetricCard label="FEE COLLECTION" value={summary ? amountInCrores(summary.finance.collected) : '₹ 16.6 Cr'} change={readOnly ? "Sample" : "Live"} positive note={summary ? `${amountInCrores(summary.finance.invoiced)} invoiced` : 'of ₹ 21.4 Cr invoiced'} icon={CreditCard} color="amber" spark={[32, 40, 36, 48, 51, 57, 63, 73]} />
     </section>
 
     <section className="chart-grid dashboard-row-primary">
-      <Panel title="Admissions overview" subtitle={summary?.local ? "Admitted applicants by intake year" : "Year-over-year enrollment"} tag={summary?.local ? "DEMO ADMISSIONS" : "2019 — 2025"} className="admissions-panel" action={<button className="panel-link" onClick={() => setActive('Students & Admissions')}>View admissions <ChevronRight size={14} /></button>}>
-        <div className="chart-summary"><strong>{latestAdmissions.toLocaleString('en-IN')}</strong><span>{summary?.local ? "admitted applicants" : "new enrollments"}</span><span className="trend-pill"><ArrowUpRight size={13} /> {summary ? 'live' : '8.8%'}</span></div>
+      <Panel title="Admissions overview" subtitle={summary?.local ? "Admitted applicants by intake year" : "Year-over-year enrollment"} tag={summary?.local ? "DEMO ADMISSIONS" : "2019 — 2025"} className="admissions-panel" action={!readOnly && <button className="panel-link" onClick={() => setActive('Students & Admissions')}>View admissions <ChevronRight size={14} /></button>}>
+        <div className="chart-summary"><strong>{latestAdmissions.toLocaleString('en-IN')}</strong><span>{summary?.local ? "admitted applicants" : "new enrollments"}</span><span className="trend-pill"><ArrowUpRight size={13} /> {readOnly ? 'Sample' : summary ? 'live' : '8.8%'}</span></div>
         <div className="chart-area admissions-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={admissionsChartData} barGap={9} margin={{ top: 4, right: 4, left: -18, bottom: 0 }}><CartesianGrid vertical={false} stroke="#edf1f5" /><XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 14 }} dy={9} /><YAxis axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 14 }} tickFormatter={(value) => `${value / 1000}k`} /><Tooltip cursor={{ fill: '#f3f7fb' }} contentStyle={{ border: '1px solid #e4eaf1', borderRadius: 5, fontSize: 15 }} /><Bar dataKey="enrolled" name="Enrolled" fill="#1976cc" radius={[3, 3, 0, 0]} maxBarSize={28} /><Bar dataKey="target" name={summary?.local ? "Applications" : "Target"} fill="#dce8f4" radius={[3, 3, 0, 0]} maxBarSize={28} /></BarChart></ResponsiveContainer></div>
         <div className="chart-legend"><span><i className="legend-blue" /> {summary?.local ? "Admitted" : "Enrolled"}</span><span><i className="legend-pale" /> {summary?.local ? "Applications" : "Target"}</span><small>Source: Admissions office</small></div>
       </Panel>
@@ -294,22 +304,22 @@ function Dashboard({ action, setActive, summary }) {
     <section className="chart-grid dashboard-row-secondary">
       <Panel title="Department performance" subtitle="Faculty-to-student ratio & teaching load" tag="5 DEPARTMENTS">
         <div className="department-chart"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={departmentChartData} margin={{ top: 6, right: 8, left: -20, bottom: 0 }}><CartesianGrid vertical={false} stroke="#edf1f5" /><XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 12 }} interval={0} dy={8} /><YAxis yAxisId="left" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 12 }} /><YAxis yAxisId="right" orientation="right" axisLine={false} tickLine={false} tick={{ fill: '#7f8ca0', fontSize: 12 }} /><Tooltip contentStyle={{ border: '1px solid #e4eaf1', borderRadius: 5, fontSize: 15 }} /><Bar yAxisId="left" dataKey="faculty" name="Faculty" fill="#8fc5ef" radius={[3, 3, 0, 0]} maxBarSize={25} /><Line yAxisId="right" dataKey="hours" name="Teaching hrs / week" stroke="#1765b5" strokeWidth={2} dot={{ r: 3, fill: '#1765b5' }} /></ComposedChart></ResponsiveContainer></div>
-        <div className="chart-legend"><span><i className="legend-sky" /> Faculty count</span><span><i className="legend-line" /> Teaching hours / week</span><button className="panel-link" onClick={() => setActive('Faculty & HR')}>Faculty insights <ChevronRight size={14} /></button></div>
+        <div className="chart-legend"><span><i className="legend-sky" /> Faculty count</span><span><i className="legend-line" /> Teaching hours / week</span>{!readOnly && <button className="panel-link" onClick={() => setActive('Faculty & HR')}>Faculty insights <ChevronRight size={14} /></button>}</div>
       </Panel>
 
-      <Panel title="Attendance pulse" subtitle={summary?.local ? "Daily session attendance · 2025–26" : "Daily attendance · November"} tag={summary?.local ? "SESSION RECORDS" : "30 DAYS"} action={<button className="icon-button tiny-icon" aria-label="Attendance options" onClick={() => action('Attendance options')}><MoreHorizontal size={18} /></button>}>
-        <div className="attendance-stat"><strong>{summary ? `${summary.attendance.rate}%` : '87.4%'}</strong><span className="trend-pill"><ArrowUpRight size={13} /> {summary ? 'live' : '2.3%'}</span><small>{summary ? `${summary.attendance.records} records` : 'vs. October'}</small></div>
+      <Panel title="Attendance pulse" subtitle={summary?.local ? "Daily session attendance · 2025–26" : "Daily attendance · November"} tag={summary?.local ? "SESSION RECORDS" : "30 DAYS"} action={!readOnly && <button className="icon-button tiny-icon" aria-label="Attendance options" onClick={() => action('Attendance options')}><MoreHorizontal size={18} /></button>}>
+        <div className="attendance-stat"><strong>{summary ? `${summary.attendance.rate}%` : '87.4%'}</strong><span className="trend-pill"><ArrowUpRight size={13} /> {readOnly ? 'Sample' : summary ? 'live' : '2.3%'}</span><small>{summary ? `${summary.attendance.records} records` : 'vs. October'}</small></div>
         <div className="attendance-chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={attendanceChartData} margin={{ top: 5, right: 3, left: -26, bottom: 0 }}><defs><linearGradient id="attendanceFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#2da5c7" stopOpacity={0.2} /><stop offset="95%" stopColor="#2da5c7" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid vertical={false} stroke="#edf1f5" /><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#8b97a7', fontSize: 12 }} /><YAxis domain={[65, 100]} axisLine={false} tickLine={false} tick={{ fill: '#8b97a7', fontSize: 12 }} tickFormatter={(value) => `${value}%`} /><Tooltip contentStyle={{ border: '1px solid #e4eaf1', borderRadius: 5, fontSize: 15 }} formatter={(value) => [`${value}%`, 'Attendance']} /><Area type="monotone" dataKey="rate" stroke="#2099bd" strokeWidth={2} fill="url(#attendanceFill)" /></AreaChart></ResponsiveContainer></div>
         <div className="attendance-foot"><span><i className="legend-cyan" /> Daily rate</span><span className="defaulter"><b>{summary?.attendance?.below75 ?? 428}</b> below 75% threshold</span></div>
       </Panel>
     </section>
 
     <section className="bottom-grid">
-      <Panel title={summary?.local ? "Tuesday’s schedule" : "Today’s schedule"} subtitle={summary?.local ? "Fall 2025" : "Tuesday, 18 November"} tag={summary?.local ? "SAMPLE DAY" : "3 UPCOMING"} action={<button className="panel-link" onClick={() => setActive('Timetable')}>Open timetable <ChevronRight size={14} /></button>}>
+      <Panel title={summary?.local ? "Tuesday’s schedule" : "Today’s schedule"} subtitle={summary?.local ? "Fall 2025" : "Tuesday, 18 November"} tag={summary?.local ? "SAMPLE DAY" : "3 UPCOMING"} action={!readOnly && <button className="panel-link" onClick={() => setActive('Timetable')}>Open timetable <ChevronRight size={14} /></button>}>
         <div className="schedule-list">{(summary?.schedule || sessions).map((session, index) => <div className="schedule-item" key={session.course}><div className="schedule-time">{session.time.split(' – ')[0]}<span>{session.time.split(' – ')[1]}</span></div><div className={`schedule-indicator ${index === 0 ? 'on' : ''}`} /><div className="schedule-detail"><b>{session.course}</b><span>{session.faculty} <i /> {session.room}</span></div><span className={`schedule-status ${index === 0 ? 'status-live' : ''}`}>{session.status}</span></div>)}</div>
       </Panel>
-      <Panel title="Finance snapshot" subtitle="Current academic year" tag="AS OF TODAY" action={<button className="panel-link" onClick={() => setActive('Finance')}>View finance <ChevronRight size={14} /></button>}>
-        <div className="finance-overview"><div><span>TOTAL COLLECTED</span><b>{summary ? amountInCrores(summary.finance.collected) : '₹ 16.6 Cr'}</b><i><ArrowUpRight size={13} /> {summary ? 'live ledger totals' : '12.6% vs last year'}</i></div><div><span>OUTSTANDING DUES</span><b>{summary ? amountInCrores(summary.finance.outstanding) : '₹ 4.8 Cr'}</b><i className="finance-warning"><ArrowDownRight size={13} /> {summary ? 'invoiced less paid' : '6.2% from last month'}</i></div></div>
+      <Panel title="Finance snapshot" subtitle="Current academic year" tag={readOnly ? "SAMPLE LEDGER" : "AS OF TODAY"} action={!readOnly && <button className="panel-link" onClick={() => setActive('Finance')}>View finance <ChevronRight size={14} /></button>}>
+        <div className="finance-overview"><div><span>TOTAL COLLECTED</span><b>{summary ? amountInCrores(summary.finance.collected) : '₹ 16.6 Cr'}</b><i><ArrowUpRight size={13} /> {readOnly ? 'sample ledger totals' : summary ? 'live ledger totals' : '12.6% vs last year'}</i></div><div><span>OUTSTANDING DUES</span><b>{summary ? amountInCrores(summary.finance.outstanding) : '₹ 4.8 Cr'}</b><i className="finance-warning"><ArrowDownRight size={13} /> {summary ? 'invoiced less paid' : '6.2% from last month'}</i></div></div>
         <div className="finance-progress"><span style={{ width: `${summary && Number(summary.finance.invoiced) ? Math.min(100, Number(summary.finance.collected) / Number(summary.finance.invoiced) * 100) : 77.5}%` }} /></div><div className="finance-progress-label"><span>{summary && Number(summary.finance.invoiced) ? `${(Number(summary.finance.collected) / Number(summary.finance.invoiced) * 100).toFixed(1)}% of invoiced fees collected` : '77.5% of invoiced fees collected'}</span><b>{summary ? `${amountInCrores(summary.finance.invoiced)} invoiced` : '₹ 21.4 Cr invoiced'}</b></div>
         <div className="defaulter-strip"><span className="defaulter-icon"><Sparkles size={15} /></span><span><b>{summary?.local ? "Demo student ledger" : "Fee recovery is on track"}</b><small>{summary?.local ? "Totals include recorded refunds and applied awards." : "Collection is 4.2% ahead of the semester target."}</small></span><ChevronRight size={15} /></div>
       </Panel>
@@ -331,7 +341,7 @@ function StatusPill({ value }) {
   return <span className={`status-pill ${state}`}>{text || '—'}</span>
 }
 
-function DataTools({ context, headers, rows, onImport }) {
+function DataTools({ context, headers, rows, onImport, readOnly }) {
   const input = useRef(null)
   const safeName = context.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-')
   function download(filename, content) {
@@ -374,8 +384,8 @@ function DataTools({ context, headers, rows, onImport }) {
     } finally { event.target.value = '' }
   }
   return <div className={`data-tools ${context === 'Overview' ? 'dashboard-data-tools' : ''}`}>
-    <input ref={input} type="file" accept=".csv,text/csv" onChange={handleImport} hidden />
-    <button className="button button-outline" onClick={() => input.current?.click()}><Upload size={14} /> Import</button>
+    {!readOnly && <><input ref={input} type="file" accept=".csv,text/csv" onChange={handleImport} hidden />
+    <button className="button button-outline" onClick={() => input.current?.click()}><Upload size={14} /> Import</button></>}
     <button className="button button-outline" onClick={() => exportRows(rows)}><Download size={14} /> Export</button>
     <button className="button button-outline" onClick={() => download(`${safeName}-template.csv`, `${headers.map(cell).join(',')}\r\n`)}>Template</button>
     <button className="button button-outline print-action" onClick={() => window.print()}><Printer size={14} /> Print</button>

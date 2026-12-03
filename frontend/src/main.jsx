@@ -2,22 +2,30 @@ import React, { useEffect, useState } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import App from './App.jsx'
 import { openWorkspace, workspaceRequest } from './educationServices'
+import { createSampleAcademicData } from './academicData'
+import { upgradeEducation } from './educationMigration'
+import { seedCampusScale } from './educationSeed'
 import { WadiaPageLoader } from './WadiaLoaders'
 import './styles.css'
 import './enhancements.css'
 import './readability.css'
 import './wadia.css'
 
-async function workspaceForSession(session) {
+async function workspaceForSession(session, options) {
   let { account, demoAccounts } = session
   if (session.demoMode && !demoAccounts.some(item => item.id === account?.id)) {
     const initial = demoAccounts.find(item => item.id === 'admin') || demoAccounts[0]
     if (!initial) throw new Error('No demo accounts are available. Initialize the test database.')
-    const selected = await workspaceRequest('session', { demoAccount: initial.id })
+    const selected = await workspaceRequest('session', { demoAccount: initial.id }, options)
     account = selected.account
     demoAccounts = selected.demoAccounts
   }
-  return account ? { ...await openWorkspace(account), demoAccounts } : null
+  return account ? { ...await openWorkspace(account, options), demoAccounts } : null
+}
+
+function previewWorkspace() {
+  const initial = seedCampusScale(upgradeEducation(createSampleAcademicData()))
+  return { initial, account: initial.campus.accounts[0], label: 'Read-only preview', readOnly: true }
 }
 
 function Startup() {
@@ -28,12 +36,16 @@ function Startup() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    workspaceRequest('session')
+    const options = { signal: AbortSignal.timeout(5000) }
+    workspaceRequest('session', undefined, options)
       .then(async current => {
+        if (!Array.isArray(current?.demoAccounts) || typeof current.demoMode !== 'boolean') {
+          throw new Error('The ERP API did not return a valid session.')
+        }
         setSession(current)
-        setStore(await workspaceForSession(current))
+        setStore(await workspaceForSession(current, options))
       })
-      .catch(failure => setError(failure.message))
+      .catch(() => setStore(previewWorkspace()))
       .finally(() => setReady(true))
   }, [])
 
