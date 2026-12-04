@@ -2,6 +2,7 @@ import { modules } from './academicData.js'
 import { seedCampus } from './campusData.js'
 import { upgradeEducation } from './educationMigration.js'
 import { seedCampusScale } from './educationSeed.js'
+import { normalizeAuditRecords, standaloneProfile, standaloneSubjects } from './workspaceFallbacks.js'
 
 const api = '/api/workspace/'
 const storageKey = 'wadia-standalone-erp-v1'
@@ -26,6 +27,7 @@ function loadStandaloneData() {
     campus: seedCampus(),
     operations: { applicants: [], schedule: [], bills: [], payments: [], refunds: [], awards: [], timetables: [] },
     registers: Object.fromEntries(modules.map(module => [module.id, []])),
+    profiles: {},
   }
   standaloneData = seedCampusScale(upgradeEducation(base))
   try {
@@ -94,16 +96,28 @@ function standaloneResponse(path, body) {
     return { events: data.registers?.['activities-approvals'] || [] }
   }
   if (path === 'academics/subjects') {
-    return {
-      subjects: (data.campus?.courses || []).map(course => ({
-        id: course.id,
-        title: course.title,
-        department: course.department,
-        materials: [],
-      })),
-    }
+    return standaloneSubjects(data)
   }
-  if (path === 'audit') return data.campus?.audit || []
+  if (path.startsWith('academics/subjects/') && path.endsWith('/materials')) return []
+  if (path === 'audit') return normalizeAuditRecords(data.campus?.audit, data.campus?.accounts)
+  if (path.startsWith('profile/')) {
+    const [, studentId, section] = path.split('/')
+    if (!body || body.list) return standaloneProfile(data, studentId)
+    const profile = standaloneProfile(data, studentId)
+    if (section === 'identity' || section === 'family' || section === 'health' || section === 'career') {
+      profile[section] = { ...profile[section], ...(body.values || body) }
+    } else if (section === 'achievements' && body.values) {
+      const id = body.id || crypto.randomUUID()
+      profile.achievements = [...profile.achievements.filter(item => item.id !== id), { ...body.values, id }]
+    } else if (section === 'resumes' && body.remove) {
+      profile.resumes = profile.resumes.filter(item => item.id !== body.id)
+    } else if (section === 'resumes' && body.file) {
+      profile.resumes = [...profile.resumes, { id: crypto.randomUUID(), name: body.file.name }]
+    }
+    const next = { ...data, profiles: { ...(data.profiles || {}), [studentId]: profile } }
+    saveStandaloneData(next)
+    return profile
+  }
   if (path === 'notices' || path === 'notifications' || path === 'cohort-summary') return []
   if (path.startsWith('clubs/')) return []
   return {}

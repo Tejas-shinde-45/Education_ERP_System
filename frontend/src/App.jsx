@@ -29,6 +29,8 @@ import SemesterResults from './SemesterResults'
 import PrintLetterhead from './PrintLetterhead'
 import ThemeSettings, { initialTheme, themeStorageKey } from './ThemeSettings'
 import { wadiaCollege, wadiaCrest } from './wadiaBrand.js'
+import PageErrorBoundary from './PageErrorBoundary.jsx'
+import { navigationAllowed } from './navigation.js'
 
 const navItems = [
   { label: 'Overview', icon: LayoutDashboard },
@@ -50,7 +52,6 @@ const navItems = [
   { label: 'Users & audit', icon: Settings2 },
 ]
 
-const campusPages = ['Academics', 'Examinations', 'Mentoring & student support', 'Activities & approvals', 'Users & audit']
 
 const colors = ['#1878d2', '#35b8a6', '#a6b7cc']
 function App({ store }) {
@@ -72,12 +73,7 @@ function App({ store }) {
   const admin = isAdmin(account)
   const hod = has(account, 'HOD')
   const canPublishNotices = admin || account.role === 'Faculty'
-  const allowed = label => admin || label === 'Overview' || label === 'Academic modules' ||
-    (label === 'Manage notices' && canPublishNotices) ||
-    (label === 'Student profile' && account.role === 'Student') ||
-    (campusPages.includes(label) && label !== 'Users & audit') ||
-    (label === 'Student clubs' && ['Student', 'Faculty'].includes(account.role)) ||
-    (hod && ['Timetable', 'NBA SAR Center', 'Reports & analytics'].includes(label))
+  const allowed = label => navigationAllowed(label, account)
 
   const academicPage = academicPages.includes(active)
 
@@ -202,6 +198,7 @@ function App({ store }) {
         </header>
 
         <div className="page-content" key={JSON.stringify([account.id, active])}>
+          <PageErrorBoundary resetKey={active + account.id}>
           {active !== 'Timetable' && <PrintLetterhead/>}
           <div className="page-heading">
             <div><h1>{active === 'Overview' ? 'Welcome, ' + account.name : active}</h1><p>{hod ? 'Head of department' : clubOwners.has(account.id) ? 'Student · Club owner' : account.role}{account.department && ' · ' + account.department}</p></div>
@@ -244,7 +241,12 @@ function App({ store }) {
           {admin && active === 'Students & Admissions' && <Directory key="students" campus={campus} role="Student" navigate={setActive}/>}
           {admin && active === 'Faculty & HR' && <Directory key="faculty" campus={campus} role="Faculty" navigate={setActive}/>}
 
+          {!['Overview', 'Manage notices', 'Student profile', 'Activities audit log', 'Reports & analytics', 'Settings', 'Timetable', 'Admissions decisions', 'Finance', ...academicPages, 'Academics', 'Examinations', 'Mentoring & student support', 'Activities & approvals', 'Student clubs', 'Users & audit', 'Students & Admissions', 'Faculty & HR'].includes(active) && (
+            <section className="panel" role="status"><h2>Page unavailable</h2><p>This dashboard page is not configured.</p></section>
+          )}
+
           <footer className="page-footer"><span>© 2025 {wadiaCollege}</span><span><ShieldCheck size={15} /> Django workspace · PostgreSQL</span></footer>
+          </PageErrorBoundary>
         </div>
       </main>
       {sidebarOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}

@@ -69,9 +69,9 @@ function SubjectSelector({ subjects, selected, select, student }) {
               <span>{courseType[subject.course_type]}</span>
             </span>
             <strong>{subject.name}</strong>
-            <small>{subject.faculty.join(', ') || 'Faculty assignment pending'}</small>
+            <small>{(subject.faculty || []).join(', ') || 'Faculty assignment pending'}</small>
             <span className="subject-chips">
-              {!student && subject.divisions.length > 0 && <span>Div. {subject.divisions.join(', ')}</span>}
+              {!student && (subject.divisions || []).length > 0 && <span>Div. {subject.divisions.join(', ')}</span>}
               <span>
                 {subject.materialCount} {subject.materialCount === 1 ? 'resource' : 'resources'}
               </span>
@@ -88,7 +88,11 @@ export default function AcademicsWorkspace({ campus, account, attendancePanel })
   const [subjectId, select] = useState('')
   const [view, setView] = useState('Subjects')
   const student = account.role === 'Student'
-  const subjects = data?.subjects || []
+  const subjects = Array.isArray(data?.subjects) ? data.subjects.map((subject) => ({
+    ...subject, faculty: Array.isArray(subject.faculty) ? subject.faculty : [],
+    divisions: Array.isArray(subject.divisions) ? subject.divisions : [],
+    materials: Array.isArray(subject.materials) ? subject.materials : [],
+  })) : []
   const selected = subjects.find((subject) => subject.id === subjectId) || subjects[0]
   return (
     <div className="academics-workspace">
@@ -141,7 +145,7 @@ export default function AcademicsWorkspace({ campus, account, attendancePanel })
                     <span>Semester {selected.semester}</span>
                   </div>
                   <h2>{selected.name}</h2>
-                  <p>{selected.faculty.join(', ') || 'Faculty assignment pending'}</p>
+                  <p>{(selected.faculty || []).join(', ') || 'Faculty assignment pending'}</p>
                   <div className="subject-chips">
                     <span>
                       L–T–P{' '}
@@ -150,7 +154,7 @@ export default function AcademicsWorkspace({ campus, account, attendancePanel })
                         .join('–')}
                     </span>
                     <span>Credits {selected.credits ?? '—'}</span>
-                    {selected.divisions.length > 0 && <span>Division {selected.divisions.join(', ')}</span>}
+                    {(selected.divisions || []).length > 0 && <span>Division {selected.divisions.join(', ')}</span>}
                   </div>
                 </header>
                 <Materials account={account} subject={selected} changed={reload} />

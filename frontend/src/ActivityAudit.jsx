@@ -15,10 +15,11 @@ const kinds = [
   'OD_EXEMPTION',
 ]
 const actions = ['CREATED', 'APPROVED', 'SENT_TO_RECHECK', 'REJECTED', 'ALLOCATED', 'UPDATED', 'DELETED']
-const label = (v) => v.replaceAll('_', ' ').toLowerCase()
+const label = (v) => String(v ?? '').replaceAll('_', ' ').toLowerCase()
 const fmtDate = (v) => new Date(v).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
 export function ActivityAudit({ account }) {
-  const { data = [], error, pending } = useRecords(account, 'audit', true)
+  const { data: response, error, pending } = useRecords(account, 'audit', true)
+  const data = Array.isArray(response) ? response : []
   const [filter, set] = useState({
       range: 'All dates',
       actor: '',

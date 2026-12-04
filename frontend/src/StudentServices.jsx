@@ -464,7 +464,7 @@ const sections = {
   events: 'Events participated',
 }
 export function StudentProfile({ account, campus }) {
-  const students = campus.accounts.filter((s) => s.role === 'Student' && s.active)
+    const students = (campus?.accounts || []).filter((s) => s.role === 'Student' && s.active)
   const [key, select] = useState(account.role === 'Student' ? account.id : students[0]?.id)
   return (
     <div className="campus-stack">
@@ -477,6 +477,7 @@ export function StudentProfile({ account, campus }) {
           onChange={(e) => select(e.target.value)}
         />
       )}
+      {!key && <Panel title="Student profile"><p>No student profile is available for this account.</p></Panel>}
       {key && <Profile key={key} account={account} student={key} />}
     </div>
   )
@@ -488,7 +489,13 @@ function Profile({ account, student }) {
     [preview, setPreview] = useState(''),
     [editing, edit] = useState(null),
     [message, setMessage] = useState('')
-  const { data, error, reload } = useRecords(account, path, section === 'events', section)
+  const { data: response, error, reload } = useRecords(account, path, section === 'events', section)
+  const data = response && response.identity ? {
+    ...response, family: response.family || {}, health: response.health || {}, career: response.career || {},
+    achievements: Array.isArray(response.achievements) ? response.achievements : [],
+    resumes: Array.isArray(response.resumes) ? response.resumes : [], mentors: Array.isArray(response.mentors) ? response.mentors : [],
+    events: Array.isArray(response.events) ? response.events : [],
+  } : response
   useEffect(() => {
     if (!photo) {
       setPreview('')
@@ -510,12 +517,12 @@ function Profile({ account, student }) {
       setMessage(e.message)
     }
   }
-  if (!data)
+  if (!data || !data.identity)
     return error ? (
       <Feedback message={error} />
     ) : (
       <Panel title="Student profile">
-        <WadiaSectionLoader height="24rem" message="Loading student profile" />
+        {data ? <p>Student identity data is incomplete.</p> : <WadiaSectionLoader height="24rem" message="Loading student profile" />}
       </Panel>
     )
   const fields = { identity: identityFields, family: familyFields, health: healthFields, career: careerFields }[
