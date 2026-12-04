@@ -12,10 +12,47 @@
   }
 
   .sidebar { overflow: auto; scrollbar-width: none; }
-  .sidebar .academic-nav { flex: 0 0 auto; overflow: visible; }
-  .sidebar .brand-lockup { flex-shrink: 0; }
+  .sidebar .academic-nav {
+    flex: 0 0 auto;
+    overflow: visible;
+    position: relative;
+    isolation: isolate;
+  }
+  .sidebar .brand-lockup {
+    flex-shrink: 0;
+    height: auto;
+    min-height: 76px;
+    padding-block: 10px;
+  }
+  .sidebar .brand-lockup > div { min-width: 0; }
+  .sidebar .brand-lockup strong {
+    font-size: 16px;
+    line-height: 1.25;
+    letter-spacing: normal;
+  }
 
   .nav-link.active { border-radius: 10px; }
+  .nav-highlight { display: none; }
+  .academic-nav[data-highlight] .nav-highlight {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--nav-highlight-height);
+    border-radius: 10px;
+    background: #1b3859;
+    transform: translateY(var(--nav-highlight-top));
+    pointer-events: none;
+    z-index: -1;
+  }
+  .academic-nav[data-highlight] .nav-link.active { background: transparent; }
+  .academic-nav[data-highlight] .nav-link.active::before { content: none; }
+  [data-theme="classic"] .nav-highlight::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -14px;
+    width: 3px;
+    background: #35a9d0;
+  }
 
   [data-theme="wadia-blue"] {
     --border: #c4dcef;
@@ -29,6 +66,7 @@
   [data-theme="wadia-blue"] .sidebar .term-progress span { background: var(--wadia-yellow); }
   [data-theme="wadia-blue"] .nav-link.active { background: var(--wadia-yellow); color: #10243f; }
   [data-theme="wadia-blue"] .nav-link.active::before { content: none; }
+  [data-theme="wadia-blue"] .academic-nav[data-highlight] .nav-highlight { background: var(--wadia-yellow); }
 
   [data-theme="wadia-blue"] .main-shell {
     background-color: #f2f8fe;
@@ -50,10 +88,87 @@
   [data-theme="wadia-blue"] :focus-visible { outline: 2px solid #1273b9; outline-offset: 2px; }
 }
 
+@media screen {
+  [data-navigation="rail"] { --rail-width: 64px; }
+  [data-navigation="rail"] .main-shell { margin-left: var(--rail-width); }
+  [data-navigation="rail"] .sidebar {
+    --rail-expanded-width: min(252px, calc(100vw - 24px));
+    width: var(--rail-current-width, var(--rail-width));
+    padding-inline: 10px;
+    transform: none;
+    overflow-x: hidden;
+  }
+  [data-navigation="rail"] .sidebar:is(.sidebar-open, :has(:focus-visible)) {
+    --rail-current-width: var(--rail-expanded-width);
+    --rail-label-opacity: 1;
+    --rail-extra-visibility: visible;
+  }
+  [data-navigation="rail"] .brand-lockup { padding-inline: 5px 0; }
+  [data-navigation="rail"] .brand-lockup > div { flex: 0 0 151px; }
+  [data-navigation="rail"] .nav-link { gap: 12px; padding-inline-start: 13px; }
+  [data-navigation="rail"] .nav-link > svg { flex: none; color: #71c4ff; }
+  [data-navigation="rail"] .sidebar .nav-link.active > svg { color: #71c4ff; }
+  [data-navigation="rail"]:is([data-theme="wadia-blue"], [data-theme="wadia-dark"]) .sidebar .nav-link.active > svg { color: #173f68; }
+  [data-navigation="rail"] .nav-link > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-navigation="rail"] :is(.brand-lockup > div, .nav-section-label, .nav-link > span, .institution-switch) {
+    opacity: var(--rail-label-opacity, 0);
+  }
+  [data-navigation="rail"] .institution-switch {
+    flex-shrink: 0;
+    min-width: 208px;
+    visibility: var(--rail-extra-visibility, hidden);
+  }
+  [data-navigation="rail"] :is(.menu-button, .sidebar-close) { display: none; }
+}
+
+@media screen and (hover: hover) and (pointer: fine) {
+  [data-navigation="rail"] .sidebar:hover {
+    --rail-current-width: var(--rail-expanded-width);
+    --rail-label-opacity: 1;
+    --rail-extra-visibility: visible;
+  }
+}
+
+@media screen and (max-width: 850px), screen and (hover: none), screen and (pointer: coarse) {
+  [data-navigation="rail"] :is(.menu-button, .sidebar-close) { display: inline-flex; }
+  [data-navigation="rail"] .sidebar-open .brand-lockup > div { flex-basis: 127px; }
+}
+
+@media screen and (max-width: 850px) {
+  [data-navigation="pinned"] { --pinned-sidebar-width: clamp(112px, 32vw, 224px); }
+  [data-navigation="pinned"] .sidebar { width: var(--pinned-sidebar-width); transform: none; }
+  [data-navigation="pinned"] .main-shell { margin-left: var(--pinned-sidebar-width); min-width: 0; }
+}
+
+@media screen and (max-width: 620px) {
+  [data-navigation="pinned"] .sidebar { padding-inline: 6px; }
+  [data-navigation="pinned"] .brand-lockup { flex-direction: column; align-items: flex-start; gap: 5px; padding-inline: 4px; }
+  [data-navigation="pinned"] .brand-lockup strong { font-size: 13px; }
+  [data-navigation="pinned"] .brand-lockup small { font-size: 10px; letter-spacing: .6px; }
+  [data-navigation="pinned"] .nav-section-label { padding-inline: 4px; }
+  [data-navigation="pinned"] .nav-link { gap: 5px; padding: 4px; height: auto; font-size: 12px; overflow-wrap: anywhere; }
+  [data-navigation="pinned"] .nav-link > svg { flex: none; width: 14px; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-animations="on"][data-navigation="rail"] .sidebar { transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-animations="on"][data-navigation="rail"] :is(.brand-lockup > div, .nav-section-label, .nav-link > span, .institution-switch) {
+    transition: opacity 160ms ease;
+  }
+  [data-animations="on"] .nav-highlight { transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-animations="on"]:is([data-theme="wadia-blue"], [data-theme="wadia-dark"]) .academic-nav[data-highlight] .nav-link { transition: color 100ms ease; }
+  [data-animations="on"]:is([data-theme="wadia-blue"], [data-theme="wadia-dark"]) .academic-nav[data-highlight] .nav-link.active { transition-delay: 100ms; }
+}
+
+[data-animations="off"] .sidebar { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .sidebar { transition: none; }
+}
+
 .theme-settings fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .theme-settings legend { padding: 0; font-size: 19px; font-weight: 700; }
 .theme-settings p { margin: 6px 0 18px; }
-.theme-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px; max-width: 570px; }
+.theme-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px; max-width: 780px; }
 .theme-option { display: grid; grid-template-columns: auto 1fr; gap: 7px 9px; align-items: center; padding: 12px; border: 1px solid #bfd2e5; border-radius: 12px; cursor: pointer; }
 .theme-option:has(input:checked) { border-color: #176fc1; box-shadow: inset 0 0 0 1px #176fc1; }
 .theme-option input { grid-area: 2 / 1; margin: 0; accent-color: #176fc1; }
@@ -64,6 +179,104 @@
 .theme-preview-wadia-blue { background: #0c4777; }
 .theme-preview-wadia-blue i:nth-child(2) { background: var(--wadia-crest-blue); opacity: 1; }
 .theme-preview-wadia-blue i:first-child { background: var(--wadia-yellow); }
+.theme-preview-wadia-dark { background: #17181a; }
+.theme-preview-wadia-dark i { background: #44464b; opacity: 1; }
+.theme-preview-wadia-dark i:first-child { background: var(--wadia-yellow); }
+.theme-preview-wadia-dark i:last-child { background: #a7a8ac; }
+
+.appearance-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.appearance-setting label { font-weight: 700; cursor: pointer; }
+.theme-settings .appearance-setting p { margin: 4px 0 0; color: var(--muted); }
+.appearance-setting input {
+  appearance: none;
+  display: grid;
+  align-items: center;
+  flex: 0 0 44px;
+  height: 26px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid #526c83;
+  border-radius: 999px;
+  background: #526c83;
+  cursor: pointer;
+}
+.appearance-setting input::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+}
+.appearance-setting input:checked { background: var(--blue); border-color: var(--blue); }
+.appearance-setting input:checked::before { justify-self: end; }
+.appearance-setting input:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+@media (forced-colors: active) {
+  .appearance-setting input { appearance: auto; display: inline-block; }
+  .appearance-setting input::before { content: none; }
+}
+
+.erp-architecture {
+  --architecture-accent: #1d6097;
+  --architecture-surface: #f1f6fc;
+  container-type: inline-size;
+}
+[data-theme="wadia-blue"] .erp-architecture {
+  --architecture-accent: #0c4777;
+  --architecture-surface: #e5f4ff;
+}
+.erp-architecture-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+}
+.erp-architecture-flow li { position: relative; display: grid; min-width: 0; }
+.erp-architecture-node {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--architecture-surface);
+}
+.erp-architecture-node > svg { color: var(--architecture-accent); }
+.erp-architecture-node h3 { margin: 6px 0 2px; font-size: 16px; }
+.erp-architecture-node code { color: var(--architecture-accent); overflow-wrap: anywhere; font-size: 13px; }
+.erp-architecture-node p { margin: 8px 0 0; }
+.erp-architecture-arrow {
+  position: absolute;
+  inset-inline-end: -23px;
+  top: calc(50% - 9px);
+  color: var(--architecture-accent);
+}
+.erp-architecture-apps { border-top: 1px solid var(--border); padding-top: 12px; }
+.erp-architecture-apps summary { cursor: pointer; font-weight: 700; color: var(--architecture-accent); }
+.erp-architecture-apps dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+}
+.erp-architecture-apps dl > div { border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+.erp-architecture-apps dt { font-weight: 700; }
+.erp-architecture-apps dd { margin: 2px 0 0; color: var(--muted); }
+@container (max-width: 690px) {
+  .erp-architecture-flow { grid-template-columns: minmax(0, 1fr); }
+  .erp-architecture-arrow {
+    top: auto;
+    bottom: -23px;
+    inset-inline-end: calc(50% - 9px);
+    transform: rotate(90deg);
+  }
+}
 
 .wadia-print-letterhead { display: none; }
 

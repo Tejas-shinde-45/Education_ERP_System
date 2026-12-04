@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { overviewChoice } from './moduleDirectory'
 import { Panel, Select } from './AcademicWorkspace'
 import { Action, dateTime, Field, OperationForm, OperationTable, today } from './OperationsUI'
 import { aidTypes, billBalance, financeAction, money, parseMoney, paymentModes, refundable } from './studentOperations'
@@ -53,7 +54,7 @@ function FinanceForm({ editor, data, close, onSave }) {
 }
 
 export default function StudentFinance({ data, update, students = [] }) {
-  const [view, setView] = useState(views[0])
+  const [view, setView] = useState(() => overviewChoice(views, views[0]))
   const [editor, setEditor] = useState(null)
   const [invoiceFilter, setInvoiceFilter] = useState('')
   const [notice, setNotice] = useState('')

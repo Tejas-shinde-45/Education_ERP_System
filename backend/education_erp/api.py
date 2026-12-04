@@ -53,6 +53,11 @@ def is_admin(profile):
     return profile.role == "super_admin"
 
 
+def can_inspect_schema(profile):
+    return bool(profile and profile.is_active and profile.user.is_active
+                and profile.role in {"super_admin", "system_admin"} and not settings.WADIA_HOSTED_DEMO)
+
+
 def has(profile, addon):
     return profile.permission_addons.filter(addon=addon).exists()
 

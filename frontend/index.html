@@ -5,16 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#10243f" />
     <meta name="description" content="Wadia College of Engineering academic ERP dashboard" />
-    <link rel="icon" href="%BASE_URL%favicon.ico" sizes="16x16 32x32" />
-    <link rel="icon" type="image/png" href="%BASE_URL%images/wadia-logo.png" />
-    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" sizes="180x180" />
-    <link rel="manifest" href="%BASE_URL%site.webmanifest" />
-    <link rel="preload" as="image" href="%BASE_URL%images/wadia-logo.png" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3" sizes="16x16 32x32" />
+    <link rel="icon" type="image/png" href="/images/wadia-tab-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" as="image" href="/images/wadia-logo.png" />
+    <script>
+      try {
+        if (localStorage.getItem('education-erp-theme') === 'wadia-dark') {
+          document.documentElement.dataset.colorScheme = 'dark'
+        }
+      } catch {}
+    </script>
     <link rel="stylesheet" href="/src/wadia-loader.css" />
     <title>MES Wadia College ERP</title>
   </head>
   <body>
-    <div id="root"><div class="wadia-page-loader" role="status" aria-live="polite" aria-busy="true" aria-label="Opening College ERP"><div class="wadia-loader-content" aria-hidden="true"><img src="/images/wadia-logo.png" width="80" height="80" alt="" /><span>Opening College ERP</span></div></div></div>
+    <div id="root"><div class="wadia-page-loader" role="status" aria-live="polite" aria-busy="true" aria-label="MES Wadia College ERP loading"><div class="wadia-loader-content" aria-hidden="true"><img src="/images/wadia-logo.png" width="224" height="224" alt="" /></div></div></div>
     <noscript><p class="wadia-startup-error">Enable JavaScript to open MES Wadia College ERP.</p></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -18,6 +18,7 @@ class TimestampedModel(models.Model):
 class AccountProfile(TimestampedModel):
     class Role(models.TextChoices):
         SUPER_ADMIN = "super_admin", "Super Admin"
+        SYSTEM_ADMIN = "system_admin", "System Admin"
         FACULTY = "faculty", "Faculty"
         STUDENT = "student", "Student"
 

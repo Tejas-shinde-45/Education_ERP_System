@@ -1,8 +1,9 @@
-import { displayPeriods, divisionPeriods, durationOf, timetableThemes } from './timetableData.js'
+import { displayPeriods, divisionPeriods, divisionWeek, durationOf, lessonsForDivision, timetableThemes } from './timetableData.js'
 import { wadiaName } from './wadiaBrand.js'
 import { loadWadiaCrest } from './wadiaPdf.js'
 
-export async function createTimetablePdf(board, schedule, theme = 'wadia-blue') {
+export async function createTimetablePdf(board, allLessons, theme = 'wadia-blue', { division } = {}) {
+  const schedule = division ? lessonsForDivision(allLessons, division) : allLessons
   const [{ jsPDF }, tableModule, crest] = await Promise.all([
     import('jspdf'), import('jspdf-autotable'), loadWadiaCrest(),
   ])
@@ -32,15 +33,35 @@ export async function createTimetablePdf(board, schedule, theme = 'wadia-blue') 
     doc.setFont('helvetica', 'normal').setFontSize(10)
     doc.text(board.department + '  |  ' + board.term, center, 20, { align: 'center', maxWidth })
     doc.setFont('helvetica', 'bold').setFontSize(12)
-    doc.text(board.name, center, 26, { align: 'center', maxWidth })
+    doc.text(division ? board.name + ' | ' + division : board.name, center, 26, { align: 'center', maxWidth })
     doc.setDrawColor(selection).setLineWidth(0.55)
     doc.line(margin, 31, 2 * center - margin, 31)
   }
   let y = bodyTop
+  if (division) {
+    const rows = divisionWeek(board, schedule, division).map(({ period, slots }) => {
+      const time = { content: period.start + '-' + period.end, styles: accentStyle }
+      if (period.label) return [time, { content: period.label, colSpan: board.days.length, styles: { ...accentStyle, fillColor: alternate } }]
+      return [time, ...slots.filter(Boolean).map(({ item, span }) => ({
+        content: item ? [item.course, [codes.get(item.instructor), item.room].join(' | '),
+          [item.kind || 'Lecture', durationOf(item) + ' min', item.scope === 'all' && 'All divisions'].filter(Boolean).join(' | ')].join('\n') : '',
+        rowSpan: span, styles: item ? { fillColor: item.scope === 'all' ? selection : wash } : {},
+      }))]
+    })
+    autoTable(doc, {
+      startY: y, margin: margins, theme: 'grid', head: [['Lecture hours', ...board.days]],
+      body: rows, styles: style, headStyles: headerStyle, rowPageBreak: 'avoid',
+      columnStyles: {
+        0: { cellWidth: 30 },
+        ...Object.fromEntries(board.days.map((_, index) => [index + 1, { cellWidth: (center * 2 - margin * 2 - 30) / board.days.length }])),
+      },
+    })
+    y = doc.lastAutoTable.finalY + 5
+  }
   const visiblePeriods = displayPeriods(board.periods, schedule)
   const periodGroups = []
   for (let i = 0; i < visiblePeriods.length; i += 12) periodGroups.push(visiblePeriods.slice(i, i + 12))
-  const dayTables = board.days.flatMap(day => periodGroups.map(periods => ({ day, periods })))
+  const dayTables = division ? [] : board.days.flatMap(day => periodGroups.map(periods => ({ day, periods })))
   for (const { day, periods } of dayTables) {
     const rows = []
     for (const [index, division] of board.divisions.entries()) {

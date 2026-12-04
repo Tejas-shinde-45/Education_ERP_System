@@ -1,23 +1,29 @@
 import React, { useEffect, useState } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import App from './App.jsx'
-import { openWorkspace, workspaceRequest } from './educationServices'
+import { createFrontendPreviewWorkspace, openWorkspace, workspaceRequest } from './educationServices'
+import { frontendPreview } from './previewConfig'
+import { createSampleAcademicData } from './academicData'
+import { upgradeEducation } from './educationMigration'
+import { seedCampusScale } from './educationSeed'
 import { WadiaPageLoader } from './WadiaLoaders'
 import './styles.css'
 import './enhancements.css'
 import './readability.css'
 import './wadia.css'
+import './dark-theme.css'
 
-async function workspaceForSession(session) {
-  let { account, demoAccounts } = session
+async function workspaceForSession(session, options) {
+  let { account, demoAccounts, canInspectSchema } = session
   if (session.demoMode && !demoAccounts.some(item => item.id === account?.id)) {
     const initial = demoAccounts.find(item => item.id === 'admin') || demoAccounts[0]
     if (!initial) throw new Error('No demo accounts are available. Initialize the test database.')
-    const selected = await workspaceRequest('session', { demoAccount: initial.id })
+    const selected = await workspaceRequest('session', { demoAccount: initial.id }, options)
     account = selected.account
     demoAccounts = selected.demoAccounts
+    canInspectSchema = selected.canInspectSchema
   }
-  return account ? { ...await openWorkspace(account), demoAccounts } : null
+  return account ? { ...await openWorkspace(account, options), demoAccounts, canInspectSchema } : null
 }
 
 function Startup() {
@@ -28,16 +34,40 @@ function Startup() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    workspaceRequest('session')
+    let cancelled = false
+    const startedAt = Date.now()
+    let readyTimer
+    const finishStartup = () => {
+      const remaining = Math.max(0, 800 - (Date.now() - startedAt))
+      readyTimer = window.setTimeout(() => {
+        if (!cancelled) setReady(true)
+      }, remaining)
+    }
+    if (frontendPreview) {
+      createFrontendPreviewWorkspace()
+        .then(setStore)
+        .catch(failure => setError(failure.message))
+        .finally(finishStartup)
+      return () => { cancelled = true; window.clearTimeout(readyTimer) }
+    }
+    const options = { signal: AbortSignal.timeout(5000) }
+    workspaceRequest('session', undefined, options)
       .then(async current => {
+        if (!Array.isArray(current?.demoAccounts) || typeof current.demoMode !== 'boolean') {
+          throw new Error('The ERP API did not return a valid session.')
+        }
         setSession(current)
-        setStore(await workspaceForSession(current))
+        setStore(await workspaceForSession(current, options))
       })
-      .catch(failure => setError(failure.message))
-      .finally(() => setReady(true))
+      .catch(() => {
+        const initial = seedCampusScale(upgradeEducation(createSampleAcademicData()))
+        setStore({ initial, account: initial.campus.accounts[0], label: 'Read-only preview', readOnly: true })
+      })
+      .finally(finishStartup)
+    return () => { cancelled = true; window.clearTimeout(readyTimer) }
   }, [])
 
-  if (!ready || busy) return <WadiaPageLoader message={ready ? 'Verifying credentials' : 'Opening College ERP'} />
+  if (!ready || busy) return <WadiaPageLoader />
   if (store) return <React.StrictMode><App store={store} /></React.StrictMode>
   return <main className="page-content">
     <section className="panel" style={{ width: 'min(100%, 28rem)', margin: '3rem auto', padding: '1.5rem' }}>

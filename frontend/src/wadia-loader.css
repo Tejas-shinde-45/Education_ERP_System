@@ -32,17 +32,23 @@
   animation: wadia-loader-enter 200ms 150ms ease-out both;
 }
 
+.wadia-page-loader .wadia-loader-content {
+  opacity: 1;
+  animation: none;
+}
+
 .wadia-loader-content img {
   display: block;
   width: 48px;
   height: 48px;
   object-fit: contain;
-  animation: wadia-crest-breathe 2.2s 150ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: wadia-crest-breathe 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 .wadia-page-loader .wadia-loader-content img {
-  width: 80px;
-  height: 80px;
+  width: min(224px, 72vmin);
+  height: auto;
+  aspect-ratio: 1;
 }
 
 .wadia-loader-content span {
@@ -89,6 +95,18 @@
   }
 }
 
+@media screen {
+  :root[data-color-scheme="dark"] {
+    color-scheme: dark;
+    background: #17181a;
+  }
+
+  [data-color-scheme="dark"] .wadia-page-loader {
+    background: #17181a;
+    background: color-mix(in srgb, #17181a 95%, transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wadia-loader-content {
     animation-timing-function: step-end;
@@ -100,7 +118,7 @@
     opacity: 1;
   }
 
-  .wadia-loader-content span::after {
+  .wadia-section-loader .wadia-loader-content span::after {
     content: '';
     display: block;
     width: 1.5rem;

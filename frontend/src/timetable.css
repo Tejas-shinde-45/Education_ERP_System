@@ -1,5 +1,33 @@
 .timetable-workspace { min-width: 0; }
-.timetable-workspace .academic-controls { flex-wrap: wrap; }
+.timetable-workspace .timetable-toolbar { display: grid; gap: 10px; }
+.timetable-toolbar-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; min-width: 0; }
+.timetable-board-controls > .academic-select { flex: 0 1 clamp(220px, 42%, 460px); }
+.timetable-toolbar-row :is(.form-select, .button) { height: 42px; }
+.timetable-board-controls + .timetable-view-controls {
+  border-top: 1px solid var(--timetable-border);
+  padding-top: 10px;
+}
+.timetable-view-switch, .timetable-grid-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.timetable-grid-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+.timetable-grid-toolbar .timetable-help { margin: 0; }
+.timetable-grid-actions { margin-inline-start: auto; }
+.timetable-workspace .timetable-grid-actions .button:disabled { opacity: .65; cursor: default; }
+@media (max-width: 540px) {
+  .timetable-board-controls > .academic-select { flex-basis: 100%; }
+  .timetable-grid-actions { margin-inline-start: 0; }
+}
+.timetable-view-switch [aria-pressed="true"] {
+  color: var(--timetable-selection-ink, var(--timetable-ink));
+  background: var(--timetable-selection);
+  border-color: var(--timetable-navy);
+  font-weight: 700;
+}
 .timetable-workspace :is(.workspace-controls, .panel, .form-field > input, .form-select, .button-outline) {
   border-color: var(--timetable-border);
 }
@@ -12,8 +40,17 @@
   background: var(--panel);
   color: var(--timetable-ink);
 }
-.timetable-sheet h2 { margin: 0; color: var(--timetable-navy); }
-.timetable-sheet header p { margin: 6px 0 16px; color: var(--muted); }
+.timetable-sheet h2 { margin: 0; color: var(--timetable-heading-ink, var(--timetable-navy)); }
+.timetable-sheet-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+.timetable-sheet-heading p { margin: 6px 0 0; color: var(--muted); }
+.timetable-shared > :is(strong, span) { display: block; }
 .timetable-help { margin: 12px 0; color: var(--muted); font-size: .875rem; }
 .timetable-pool { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .timetable-pool button:not(.button) {
@@ -48,6 +85,23 @@
 .timetable-day thead th { background: var(--timetable-wash); white-space: nowrap; }
 .timetable-day thead th:first-child { width: 75px; }
 .timetable-day thead th:nth-child(2) { width: 60px; }
+.timetable-day .timetable-week thead th:first-child { width: 110px; }
+.timetable-day .timetable-week thead th:nth-child(2) { width: auto; }
+.timetable-week td { height: 42px; }
+.timetable-week td :is(strong, span, small) { display: block; }
+.timetable-week td :is(span, small) { margin-top: 3px; }
+.timetable-week .timetable-open { background: var(--panel); }
+.timetable-week .timetable-empty { color: var(--muted); }
+.timetable-division-link {
+  border: 0;
+  background: transparent;
+  color: var(--timetable-heading-ink, var(--timetable-navy));
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .timetable-day tbody th, .timetable-filled { background: var(--timetable-wash); }
 .timetable-day .timetable-division-alt :is(th, .timetable-filled) { background: var(--timetable-alternate); }
 .timetable-day td.timetable-break { background: var(--timetable-alternate); font-weight: 700; }
@@ -59,10 +113,16 @@
   border: 0;
   cursor: pointer;
 }
-.timetable-day td button:hover, .timetable-day td button:focus-visible { background: var(--timetable-selection); }
+.timetable-day td button:hover, .timetable-day td button:focus-visible {
+  background: var(--timetable-selection);
+  color: var(--timetable-selection-ink, var(--timetable-ink));
+}
 .timetable-day td.timetable-filled button { font-weight: 700; cursor: grab; }
-.timetable-day td.timetable-shared { background: var(--timetable-selection); }
-.timetable-shared button { padding: 8px; }
+.timetable-day td.timetable-shared {
+  background: var(--timetable-selection);
+  color: var(--timetable-selection-ink, var(--timetable-ink));
+}
+.timetable-day .timetable-shared button { padding: 8px; color: inherit; }
 .timetable-shared button span,
 .timetable-filled button small { display: block; margin-top: 3px; font-size: .72rem; font-weight: 500; }
 .timetable-drop-error {

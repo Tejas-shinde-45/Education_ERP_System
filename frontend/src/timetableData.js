@@ -9,6 +9,10 @@ export const timetableThemes = {
     navy: '#0c4777', ink: '#0a2b48', accent: '#4eb2fd', selection: '#fecc00',
     border: '#9bc9ee', wash: '#e5f4ff', alternate: '#fff8de',
   },
+  'wadia-dark': {
+    navy: '#27282c', ink: '#25262a', accent: '#a77e00', selection: '#fecc00',
+    border: '#a8a8ad', wash: '#f0f0f2', alternate: '#fff7d7',
+  },
 }
 export const dayNames = [...weekdays, 'Sunday']
 const minutes = time => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
@@ -112,4 +116,45 @@ export function divisionPeriods(periods, schedule, day, cohort) {
     const span = item ? periods.slice(index).filter(slot => slot.start < item.end).length : 1
     return [{ item, period, span }]
   })
+}
+
+export function lessonsForDivision(schedule, cohort) {
+  return schedule.filter(row => (row.cohorts || [row.cohort]).includes(cohort))
+}
+
+export function divisionWeek(board, schedule, cohort) {
+  const lessons = lessonsForDivision(schedule, cohort)
+  const periods = displayPeriods(board.periods, lessons)
+  const slotsByDay = new Map(board.days.map(day => [
+    day, new Map(divisionPeriods(periods, lessons, day, cohort).map(slot => [slot.period.start, slot])),
+  ]))
+  return periods.map(period => ({
+    period,
+    slots: board.days.map(day => slotsByDay.get(day).get(period.start)),
+  }))
+}
+
+const classYears = ['FE', 'SE', 'TE', 'BE']
+const divisionNumbers = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
+const classLabel = value => String(value || '').trim().toUpperCase()
+
+function cohortKey(value) {
+  const label = classLabel(value)
+  const match = label.match(/^(FE|SE|TE|BE|YEAR\s*[1-4])[\s.\-·–—]*([A-H]|[1-8]|I{1,3}|IV|V|VI{1,3})$/)
+  if (!match) return ''
+  const [, year, division] = match
+  const classYear = year.startsWith('YEAR') ? classYears[Number(year.at(-1)) - 1] : year
+  const letter = /^[A-H]$/.test(division) ? division.charCodeAt(0) - 64 : 0
+  return classYear + ':' + (Number(division) || letter || divisionNumbers.indexOf(division) + 1)
+}
+
+export function studentTimetableDivision(board, account = {}) {
+  if (!board || board.department !== account.department) return ''
+  const cohort = classLabel(account.cohort)
+  const exact = cohort && board.divisions.find(division => classLabel(division) === cohort)
+  if (exact) return exact
+  const match = cohortKey(cohort) || cohortKey(classLabel(account.year) + ' ' + classLabel(account.division))
+  if (!match) return ''
+  const aliases = board.divisions.filter(division => cohortKey(division) === match)
+  return aliases.length === 1 ? aliases[0] : ''
 }

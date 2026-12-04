@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { overviewChoice } from './moduleDirectory'
 import { ExportButtons, Panel, RecordsTable, Select } from './AcademicWorkspace'
 import { Action, dateTime, Field, OperationForm } from './OperationsUI'
 import { activityRegister, approvalOptions, has, isAdmin, reviewActivity } from './campusData'
@@ -84,7 +85,7 @@ function Calendar({ records, open }) {
 import { EventAllocations } from './ActivityAudit'
 
 export default function Activities({ data, account, save, saveCompletion, focus }) {
-  const [view, setView] = useState('Register')
+  const [view, setView] = useState(() => overviewChoice(['Register', 'Calendar', 'Review queue'], 'Register'))
   const [selected, setSelected] = useState(focus?.activityId || '')
   const [editor, setEditor] = useState(focus?.create ? 'new' : '')
   const [filter, setFilter] = useState('All statuses')

@@ -83,7 +83,7 @@ function studentDepartment(student) {
     (student.program.startsWith('BBA') ? 'Business' : 'Arts & Humanities')
 }
 
-function seed() {
+export function createSampleAcademicData() {
   const registers = {}
   for (const [index, module] of modules.entries()) {
     registers[module.id] = years.flatMap((year, yearIndex) => students.map((student, personIndex) => ({
@@ -102,6 +102,7 @@ function seed() {
   const criteria = ['A1', '1.1', '2.1', '3.1', '4.1', '5.1', '6.1', '7.1', '8.1', '9.1']
   return {
     registers,
+    operations: seedStudentOperations(),
     evidence: catalog.filter(item => criteria.includes(item.code)).flatMap((item, index) =>
       years.map((year, yearIndex) => ({
         id: `evidence-${item.section}-${item.code}-${yearIndex}`,
@@ -132,7 +133,7 @@ export function loadAcademicData() {
       return saved.operations ? saved : { ...saved, operations: seedStudentOperations() }
     }
   } catch { /* Use demo records if saved data is unavailable. */ }
-  return { ...seed(), operations: seedStudentOperations() }
+  return createSampleAcademicData()
 }
 
 export function saveAcademicData(data) {

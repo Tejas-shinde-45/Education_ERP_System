@@ -1,12 +1,15 @@
+from copy import deepcopy
+from datetime import date
 from uuid import uuid4
 
 from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 
 from apps.accounts.models import AccountProfile
 from apps.activities.workspace import participant_events
-from apps.quality.workspace import collection, subjects_for
-from apps.students.models import ProfileNotification, StudentUpdate, WorkspaceDocument, WorkspaceStudentProfile
+from apps.quality.workspace import collection, parent_teacher_students as assigned_students, subjects_for
+from apps.students.models import ProfileCorrection, ProfileNotification, StudentUpdate, WorkspaceDocument, WorkspaceStudentProfile
 from education_erp.api import check, endpoint, has, is_admin, key, permit
 from education_erp.documents import respond, store_document
 
@@ -20,14 +23,41 @@ HEALTH_KEYS={"Blood group","Height (cm)","Weight (kg)","Known allergies","Chroni
              "Health insurance policy","Emergency medical notes"}
 CAREER_KEYS={"GitHub","LinkedIn","Portfolio","LeetCode","Codeforces","Career pathway"}
 CREST_IMAGES={"png","jpg","jpeg"}
+PROFILE_FIELDS = {"identity": IDENTITY_KEYS, "family": FAMILY_KEYS, "health": HEALTH_KEYS, "career": CAREER_KEYS}
+PROFILE_SECTIONS = (*PROFILE_FIELDS, "achievement", "resume")
+REQUIRED_IDENTITY = ("Full name", "Roll number", "PRN", "Program / branch", "Department",
+                     "Current year", "Division", "Personal email", "Mobile number")
+GUARDIANS = ("Father", "Mother", "Local guardian")
+OPEN_REQUESTS = {"Pending", "Needs information"}
+FILE_FIELDS = {"identity": "Profile photo", "achievement": "Achievement record", "resume": "Resume version"}
+
+
+def locked_sections(data):
+    stored = {"achievement": "achievements", "resume": "resumes"}
+    return [section for section in PROFILE_SECTIONS
+            if section in data.get("initialEntries", []) or bool(data.get(stored.get(section, section)))]
+
+
+def completion(identity_values, family):
+    contact = family.get("Emergency contact priority")
+    required = [("identity", name, bool(key(identity_values.get(name)))) for name in REQUIRED_IDENTITY]
+    required.extend(("family", name, filled) for name, filled in (
+        ("Permanent address", bool(key(family.get("Permanent address")))),
+        ("Emergency contact priority", contact in GUARDIANS),
+        ("Emergency contact name", contact in GUARDIANS and bool(key(family.get(contact + " name")))),
+        ("Emergency contact mobile", contact in GUARDIANS and bool(key(family.get(contact + " mobile")))),
+    ))
+    missing = [{"section": section, "label": name} for section, name, filled in required if not filled]
+    return {"total": len(required), "completed": len(required) - len(missing), "missing": missing}
 
 
 def learner(username):
     return AccountProfile.objects.filter(user__username=username,role="student",is_active=True).first()
 
 
-def base(person):
-    old = next((r for r in collection("campus/accounts") if r["id"]==person.user.username),{})
+def base(person, old=None):
+    if old is None:
+        old = next((r for r in collection("campus/accounts") if r["id"]==person.user.username),{})
     group = old.get("cohort","").split(" · ")
     year=old.get("year") or group[0]
     return {
@@ -50,6 +80,9 @@ def audience(profile, notice):
 
 
 def notice_access(profile, notice):
+    expires_on = notice.content.get("expiresOn")
+    if expires_on and expires_on < timezone.localdate().isoformat():
+        return False
     if profile.role=="student":
         return audience(profile,notice)
     department=notice.content["targets"].get("Department")
@@ -64,6 +97,59 @@ def teachers(person):
         Q(permission_addons__addon__in=("class_teacher","parent_teacher"))).distinct()
 
 
+def parent_teacher_contacts(student):
+    usernames = {row["facultyId"] for row in collection("campus/mentors")
+                 if row.get("active") and row["studentId"] == student.user.username}
+    profiles = AccountProfile.objects.filter(role="faculty", user__username__in=usernames, is_active=True,
+                                             user__is_active=True, permission_addons__addon="parent_teacher")
+    return [{"name": teacher.display_name, "phone": "+91 00000 00000", "email": "parent-teacher@example.org"}
+            for teacher in profiles]
+
+
+def request_value(section, field, student, data):
+    if field == FILE_FIELDS.get(section):
+        if section == "identity":
+            return "Photo on file" if data.get("identity", {}).get("photo") else "No photo on file"
+        storage = "achievements" if section == "achievement" else "resumes"
+        return f"{len(data.get(storage, []))} on file"
+    values = {**base(student), **data.get(section, {})} if section == "identity" else data.get(section, {})
+    return values.get(field, "")
+
+
+def handle_profile_request(student, profile, body, data, own, assigned):
+    requests = data.setdefault("changeRequests", [])
+    row = next((item for item in requests if item["id"] == body.get("id")), None)
+    now = timezone.now().isoformat()
+    if own and row:
+        reply = key(body.get("reply"))
+        check(row["status"] == "Needs information" and 0 < len(reply) <= 2000,
+              "This request is not waiting for a reply, or the reply is empty.")
+        row.setdefault("replies", []).append({"text": reply, "created": now})
+        row.update(status="Pending", updatedAt=now)
+    elif own:
+        section, field = body.get("section"), key(body.get("field"))
+        details, proposed = key(body.get("details")), key(body.get("proposed"))
+        check(section in PROFILE_SECTIONS, "Choose a profile section.")
+        file_field = field and field == FILE_FIELDS.get(section)
+        check(field in PROFILE_FIELDS.get(section, set()) or file_field, "Choose the field that needs to change.")
+        check(0 < len(details) <= 2000 and len(proposed) <= 4000 and (proposed or file_field or body.get("clear") is True),
+              "Describe the reason and provide the proposed value, or choose to clear the field.")
+        check(not any(item["section"] == section and item["status"] in OPEN_REQUESTS for item in requests),
+              "Finish the open request for this section before starting another.", 409)
+        requests.append({"id": str(uuid4()), "section": section, "field": field,
+                         "current": request_value(section, field, student, data),
+                         "proposed": "" if body.get("clear") is True else proposed,
+                         "clear": body.get("clear") is True, "details": details, "status": "Pending",
+                         "created": now, "updatedAt": now})
+    else:
+        permit(assigned)
+        decision, note = body.get("decision"), key(body.get("note"))
+        check(row and row["status"] in OPEN_REQUESTS, "This request is no longer open.", 409)
+        valid = (decision == "Resolved" and row.get("updated")) or (decision in ("Rejected", "Needs information") and note)
+        check(valid and len(note) <= 1000, "Save a correction to resolve, or provide a note for the student.")
+        row.update(status=decision, reviewedBy=profile.display_name, reviewed=now, updatedAt=now, note=note)
+
+
 @endpoint("GET","POST")
 @transaction.atomic
 def notices(request, profile, body):
@@ -74,13 +160,21 @@ def notices(request, profile, body):
     permit(profile.role!="student")
     title,category,priority=key(body.get("title")),body.get("category"),body.get("priority")
     check(title and category in ("Academic","Exam","NBA/Survey","General") and priority in ("Normal","Pinned","Urgent"),"Choose a title, category and priority.")
+    expires_on = key(body.get("expiresOn"))
+    if expires_on:
+        try:
+            expiry = date.fromisoformat(expires_on)
+        except ValueError:
+            expiry = None
+        check(expiry and expiry.isoformat() == expires_on and expiry >= timezone.localdate(),
+              "Choose an expiry date of today or later.")
     targets={k:v for k,v in (body.get("targets") or {}).items() if k in ("Department","Current year","Division","Lab sub-batch")}
     if profile.role=="faculty":
         targets["Department"]=profile.workspace_department
     doc=store_document(profile,body["file"],{"pdf"}) if body.get("file") else None
     StudentUpdate.objects.create(author=profile,document=doc,content={
         "title":title,"category":category,"priority":priority,"targets":targets,"body":key(body.get("body")),
-        "by":profile.display_name,"role":profile.get_role_display(),
+        "by":profile.display_name,"role":profile.get_role_display(),"expiresOn":expires_on,
     })
     return {}
 
@@ -88,7 +182,7 @@ def notices(request, profile, body):
 @endpoint("POST")
 def receipt(request, profile, body):
     notice=StudentUpdate.objects.filter(pk=body.get("id")).first()
-    permit(profile.role=="student" and notice and audience(profile,notice))
+    permit(profile.role=="student" and notice and notice_access(profile,notice))
     if body.get("read"):
         notice.acknowledged_by.add(profile)
     else:
@@ -104,7 +198,14 @@ def file(request, profile, body, document_id):
     if notice:
         permit(notice_access(profile,notice))
     else:
-        permit(doc.owner_id==profile.pk or is_admin(profile))
+        permitted = doc.owner_id == profile.pk or is_admin(profile)
+        if not permitted and doc.owner.user.username in assigned_students(profile):
+            data = WorkspaceStudentProfile.objects.filter(account_id=doc.owner_id).values_list("sections", flat=True).first() or {}
+            linked = [data.get("identity", {}).get("photo")]
+            linked.extend(row.get("proof") for row in data.get("achievements", []))
+            linked.extend(row.get("id") for row in data.get("resumes", []))
+            permitted = str(doc.pk) in linked
+        permit(permitted)
     return respond(doc,as_json=True)
 
 
@@ -112,25 +213,79 @@ def file(request, profile, body, document_id):
 @transaction.atomic
 def student_profile(request, profile, body, username, section=None):
     student=learner(username)
-    permit(student and (profile.pk==student.pk or is_admin(profile)))
+    own = bool(student and profile.pk == student.pk)
+    assigned = bool(student and username in assigned_students(profile))
+    permit(student and (own or assigned or is_admin(profile)))
     model,_=WorkspaceStudentProfile.objects.select_for_update().get_or_create(account=student)
     data=model.sections
+    requests = data.get("changeRequests", [])
+    locked = locked_sections(data)
     if request.method=="GET":
         from apps.clubs.workspace import profile_events
+        identity_values = {**base(student), **data.get("identity", {})}
         return {
-            "identity":{**base(student),**data.get("identity",{})},"family":data.get("family",{}),
+            "identity":identity_values,"family":data.get("family",{}),
             "health":data.get("health",{}),"career":data.get("career",{}),
+            "completion":completion(identity_values, data.get("family", {})),
+            "lockedSections":locked,"changeRequests":requests,"canReviewChanges":assigned,
+            "drafts": data.get("drafts", {}) if own else {},
+            "parentTeachers": parent_teacher_contacts(student) if own else [],
+            "corrections": [{"id": str(row.pk), "requestId": str(row.request_id),
+                             "section": row.section, "field": row.field, "changes": row.changes,
+                             "by": row.actor.display_name, "created": row.created_at.isoformat()}
+                            for row in model.corrections.select_related("actor")] if own or assigned else [],
             "mentors":[r.display_name for r in teachers(student)],"achievements":data.get("achievements",[]),
             "resumes":data.get("resumes",[]),"events":sorted(participant_events(username)+profile_events(student),
                        key=lambda e:e.get("date") or "",reverse=True),
         }
-    fields={"identity":IDENTITY_KEYS if is_admin(profile) else CONTACT_KEYS,"family":FAMILY_KEYS,
-            "health":HEALTH_KEYS,"career":CAREER_KEYS}.get(section)
+    if section == "change-request":
+        handle_profile_request(student, profile, body, data, own, assigned)
+        model.save(update_fields=["sections", "updated_at"])
+        return {}
+
+    pending = next((row for row in requests if row["section"] == section and row["status"] in OPEN_REQUESTS), None)
+    permit(own or (assigned and pending and pending["status"] == "Pending"))
+    if own:
+        check(section not in locked and pending is None, "This section is locked. Use Change requests to ask your Parent-Teacher.", 409)
+        check(not body.get("id") and not body.get("remove"), "Students may only submit new information.")
+    fields = CONTACT_KEYS if section == "identity" and own else PROFILE_FIELDS.get(section)
+    storage_key = {"achievement": "achievements", "resume": "resumes"}.get(section, section)
+    before = deepcopy(data.get(storage_key))
+    requested_field = pending.get("field") if not own else None
+    if body.get("draft"):
+        permit(own and fields is not None)
+        incoming = body.get("values")
+        check(isinstance(incoming, dict), "Provide valid draft information.")
+        drafts = data.setdefault("drafts", {})
+        draft = {k: key(v)[:4000] for k, v in incoming.items() if k in fields}
+        if section == "identity":
+            photo = drafts.get(section, {}).get("photo")
+            if body.get("file"):
+                photo = str(store_document(student, body["file"], CREST_IMAGES).pk)
+            if photo:
+                draft["photo"] = photo
+        drafts[section] = draft
+        model.save(update_fields=["sections", "updated_at"])
+        return {}
     if fields is not None:
         old=data.get(section,{})
-        values={k:key(v)[:4000] for k,v in body.get("values",{}).items() if k in fields}
+        incoming = body.get("values", {})
+        check(isinstance(incoming, dict), "Provide valid profile information.")
+        values={k:key(v)[:4000] for k,v in incoming.items() if k in fields}
+        if requested_field:
+            check(set(values) <= {requested_field} and (not body.get("file") or requested_field == "Profile photo"),
+                  "Only the requested field can be changed.", 403)
+        check(any(values.values()) or assigned or section == "identity" and body.get("file"), "Enter information before submitting this section.")
+        if own and section in ("identity", "family"):
+            identity_values = {**base(student), **old, **values} if section == "identity" else base(student)
+            missing = completion(identity_values, {**old, **values} if section == "family" else {})["missing"]
+            needed = [item["label"] for item in missing if item["section"] == section
+                      and (section == "family" or item["label"] in CONTACT_KEYS)]
+            check(not needed, "Fill in the required fields: " + ", ".join(needed) + ".")
         if section=="identity" and body.get("file"):
             values["photo"]=str(store_document(student,body["file"],CREST_IMAGES).pk)
+        elif section == "identity" and own and data.get("drafts", {}).get(section, {}).get("photo"):
+            values["photo"] = data["drafts"][section]["photo"]
         data[section]={**old,**values}
         if old!=data[section] and section in ("family","health"):
             ProfileNotification.objects.bulk_create([ProfileNotification(recipient=t,student=student,section=section) for t in teachers(student)])
@@ -166,8 +321,58 @@ def student_profile(request, profile, body, username, section=None):
             rows.insert(0,{"name":document.name,"id":str(document.pk),"uploaded":document.created_at.isoformat(),"active":not rows})
     else:
         check(False,"Unknown profile section.",404)
-    model.save(update_fields=["sections"])
+    if own:
+        data["initialEntries"] = list(dict.fromkeys([*locked, section]))
+        data.get("drafts", {}).pop(section, None)
+    elif data.get(storage_key) != before:
+        pending["updated"] = True
+        pending["updatedBy"] = profile.display_name
+        pending["updatedAt"] = timezone.now().isoformat()
+        data.get("drafts", {}).pop(section, None)
+        data["initialEntries"] = list(dict.fromkeys([*locked, section]))
+        after = data.get(storage_key)
+        if isinstance(after, dict):
+            previous = before or {}
+            if section == "identity":
+                previous = {**base(student), **previous}
+            changes = {name: {"before": previous.get(name), "after": value}
+                       for name, value in after.items() if (before or {}).get(name) != value}
+        else:
+            changes = {section: {"before": before or [], "after": after}}
+        ProfileCorrection.objects.create(student_profile=model, actor=profile, request_id=pending["id"],
+                                         section=section, field=requested_field or "", changes=changes)
+    model.save(update_fields=["sections", "updated_at"])
     return {}
+
+
+@endpoint("GET")
+def profile_change_queue(request, profile, body):
+    permit(profile.role == "faculty" and has(profile, "parent_teacher"))
+    students = AccountProfile.objects.filter(user__username__in=assigned_students(profile), role="student",
+                                             is_active=True, user__is_active=True).select_related("user")
+    profiles = {row.account_id: row.sections for row in WorkspaceStudentProfile.objects.filter(account__in=students)}
+    roster = {row["id"]: row for row in collection("campus/accounts")}
+    results, requests = [], []
+    for student in students:
+        username = student.user.username
+        data = profiles.get(student.pk, {})
+        identity_values = {**base(student, roster.get(username, {})), **data.get("identity", {})}
+        division = " · ".join(filter(None, (identity_values.get("Current year"), identity_values.get("Division")))) or "Unassigned"
+        items = [row for row in data.get("changeRequests", []) if row["status"] in OPEN_REQUESTS]
+        requests.extend({"student": username, "name": student.display_name, "division": division, **item} for item in items)
+        results.append({"student": username, "name": student.display_name, "division": division,
+                        "completion": completion(identity_values, data.get("family", {})), "openRequests": len(items)})
+    return {"students": results, "requests": sorted(requests, key=lambda item: item["created"])}
+
+
+@endpoint("GET")
+def profile_request_notifications(request, profile, body):
+    permit(profile.role == "student")
+    data = WorkspaceStudentProfile.objects.filter(account=profile).values_list("sections", flat=True).first() or {}
+    return [{"id": item["id"], "section": item["section"], "field": item.get("field"),
+             "status": item["status"], "note": item.get("note"), "date": item["reviewed"]}
+            for item in reversed(data.get("changeRequests", []))
+            if item.get("reviewed") and item["status"] != "Pending"][:10]
 
 
 @endpoint("GET")

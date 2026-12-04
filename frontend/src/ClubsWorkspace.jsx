@@ -10,6 +10,7 @@ import ClubCalendar, { clubColor } from './ClubCalendar'
 import ClubAttendance, { AttendanceTemplate } from './ClubAttendance'
 import { ClubPoster, eventPath } from './ClubMedia'
 import './clubs.css'
+import { overviewChoice } from './moduleDirectory'
 
 const statusLabels = {
   DRAFT: 'Draft',
@@ -28,7 +29,7 @@ function Status({ event }) {
 }
 export default function Clubs({ account, initialView = 'Discover', onCalendarChanged }) {
   const { data, pending, error, reload } = useRecords(account, 'clubs/overview', true)
-  const [view, setView] = useState(initialView)
+  const [view, setView] = useState(() => overviewChoice(['Discover', 'Calendar', 'My proposals', 'Approval queue'], initialView))
   const [filter, setFilter] = useState('')
   const [search, setSearch] = useState('')
   const [period, setPeriod] = useState('Upcoming')

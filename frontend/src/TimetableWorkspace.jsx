@@ -1,11 +1,13 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { Download, Plus, Redo2, Undo2 } from 'lucide-react'
+import { Check, Download, Pencil, Plus, Redo2, Undo2 } from 'lucide-react'
 import { Panel, Select } from './AcademicWorkspace'
 import { Field, OperationForm } from './OperationsUI'
 import { departments, terms, timetableConflicts } from './studentOperations'
 import { timetableActivityConflicts } from './activityOperations'
-import { dayNames, displayPeriods, divisionPeriods, durationOf, endAfter, getTimetableData, makePeriods, timetableThemes } from './timetableData'
+import { dayNames, displayPeriods, divisionPeriods, divisionWeek, durationOf, endAfter, getTimetableData,
+  makePeriods, studentTimetableDivision, timetableThemes } from './timetableData'
 import './timetable.css'
+import { overviewChoice } from './moduleDirectory'
 
 const emptyChoice = label => [['', label]]
 const timeLabel = period => period.start + '–' + period.end
@@ -117,8 +119,46 @@ function SubjectForm({ faculty, firstPeriod, save, close }) {
   </Panel>
 }
 
-export function Timetable({ data, update, account, accounts = [], activities = [], theme = 'classic' }) {
+function DivisionSchedule({ board, lessons, cohort, canEdit, begin, drag, drop }) {
+  const rows = divisionWeek(board, lessons, cohort)
+  return <div className="timetable-scroll timetable-week" tabIndex={0} role="region" aria-label={cohort + ' weekly schedule'}>
+    <table aria-label={cohort + ' timetable'} style={{ minWidth: 110 + board.days.length * 132 }}>
+      <thead><tr><th scope="col">Lecture hours</th>{board.days.map(day => <th key={day} scope="col">{day}</th>)}</tr></thead>
+      <tbody>{rows.map(({ period, slots }) => <tr key={period.start}>
+        <th scope="row">{timeLabel(period)}</th>
+        {period.label ? <td className="timetable-break" colSpan={board.days.length}
+          onDragOver={canEdit ? allowTimetableDrop : undefined}
+          onDrop={canEdit ? event => drop(event, board.days[0], cohort, period) : undefined}>{period.label}</td> :
+          slots.map((slot, index) => {
+            if (!slot) return null
+            const day = board.days[index]
+            const { item, span } = slot
+            const details = item && <>
+              <strong>{item.course}</strong>
+              <span>{item.instructor} · {item.room}</span>
+              <small>{item.kind || 'Lecture'} · {durationOf(item)} min{item.scope === 'all' && ' · All divisions'}</small>
+            </>
+            return <td key={day} rowSpan={span}
+              className={item ? 'timetable-filled' + (item.scope === 'all' ? ' timetable-shared' : '') : 'timetable-open'}
+              onDragOver={canEdit ? allowTimetableDrop : undefined}
+              onDrop={canEdit ? event => drop(event, day, cohort, period) : undefined}>
+              {canEdit ? <button type="button" draggable={Boolean(item)}
+                onDragStart={item ? event => drag(event, { lessonId: item.id }) : undefined}
+                aria-label={(item ? 'Edit ' + item.course : 'Assign lecture') + ', ' + day + ', ' + cohort + ', ' + timeLabel(item || period)}
+                onClick={() => begin(item || { ...period, day, cohort })}>{details || '+'}</button> :
+                details || <span className="timetable-empty" aria-label="No lesson">—</span>}
+            </td>
+          })}
+      </tr>)}</tbody>
+    </table>
+  </div>
+}
+
+export function Timetable({ data, update, account, canEdit, accounts = [], activities = [], theme = 'classic' }) {
   const [selectedId, setSelectedId] = useState('sample-TE')
+  const [view, setView] = useState(() => overviewChoice(['collective', 'division'], account.role === 'Student' ? 'division' : 'collective'))
+  const [selectedDivision, setSelectedDivision] = useState('')
+  const [editBoardId, setEditBoardId] = useState(null)
   const [editing, setEditing] = useState(null)
   const [feedback, setFeedback] = useState(null)
   const [exporting, setExporting] = useState(false)
@@ -130,20 +170,29 @@ export function Timetable({ data, update, account, accounts = [], activities = [
   const faculty = accounts.filter(person => person.active && person.role === 'Faculty').map(person => person.name)
   const { boards, schedule } = getTimetableData(data, faculty)
   const available = boards.filter(board => permitted(account, board.department))
-  const board = available.find(item => item.id === selectedId) || available[0]
+  const student = account.role === 'Student'
+  const selectable = student && view === 'division' ? available.filter(item => studentTimetableDivision(item, account)) : available
+  const board = selectable.find(item => item.id === selectedId) || selectable[0]
+  const isEditing = Boolean(canEdit && board && editBoardId === board.id)
+  const ownDivision = student ? studentTimetableDivision(board, account) : ''
+  const division = view === 'division' && (student ? ownDivision :
+    board?.divisions.find(item => item === selectedDivision) || board?.divisions[0])
   const lessons = schedule.filter(item => item.boardId === board?.id)
   const periods = board ? displayPeriods(board.periods, lessons) : []
   const palette = timetableThemes[theme] || timetableThemes.classic
-  const themeStyles = Object.fromEntries(Object.entries(palette).map(([key, value]) => ['--timetable-' + key, value]))
+  const themeStyles = Object.fromEntries(Object.entries(palette).map(([key, value]) =>
+    ['--timetable-' + key, theme === 'wadia-dark' ? `var(--dark-timetable-${key}, ${value})` : value]))
   const names = [...new Set([...faculty, ...schedule.map(item => item.instructor),
     ...(board?.subjects.map(item => item.instructor) || [])].filter(Boolean))].sort()
   const snapshot = { timetables: boards, schedule }
   function persist(timetables, next = schedule) {
+    if (!isEditing && !(canEdit && !board && editing === 'setup')) return
     setHistory(current => ({ past: [...current.past, snapshot], future: [] }))
     update({ ...data, timetables, schedule: next })
   }
 
   function applyHistory(redo) {
+    if (!isEditing) return
     const { past, future } = history
     const next = (redo ? future : past).at(-1)
     if (!next) return
@@ -156,7 +205,29 @@ export function Timetable({ data, update, account, accounts = [], activities = [
   }
   const replaceBoard = next => persist(boards.map(item => item.id === next.id ? next : item))
   const begin = draft => { setFeedback(null); setEditing(draft) }
-  const select = id => { setSelectedId(id); begin(null) }
+  function select(id) {
+    setSelectedId(id)
+    setSelectedDivision('')
+    setEditBoardId(null)
+    setHistory({ past: [], future: [] })
+    begin(null)
+  }
+  function toggleEditMode() {
+    if (!canEdit || !board) return
+    setEditBoardId(isEditing ? null : board.id)
+    begin(null)
+  }
+  const switchView = next => {
+    if (board) setSelectedId(board.id)
+    setView(next)
+    begin(null)
+  }
+  function openDivision(cohort) {
+    setSelectedId(board.id)
+    setSelectedDivision(cohort)
+    setView('division')
+    begin(null)
+  }
 
   function saveLecture(fields) {
     const { id, day, cohort, start, end, kind = 'Lecture', scope = 'single' } = fields
@@ -215,6 +286,7 @@ export function Timetable({ data, update, account, accounts = [], activities = [
   }
 
   useEffect(() => {
+    if (!isEditing) return
     function isOutsideDrop(event) {
       return event.dataTransfer?.types.includes(lectureDragType) &&
         event.target instanceof Element && !event.target.closest('.timetable-scroll')
@@ -255,6 +327,7 @@ export function Timetable({ data, update, account, accounts = [], activities = [
   })
 
   function drop(event, day, cohort, period) {
+    if (!isEditing) return
     event.preventDefault()
     try {
       const raw = event.dataTransfer.getData(timetableDragType)
@@ -278,8 +351,8 @@ export function Timetable({ data, update, account, accounts = [], activities = [
     setFeedback(null)
     try {
       const { createTimetablePdf } = await import('./timetablePdf')
-      const document = await createTimetablePdf(board, lessons, theme)
-      const filename = [board.name, board.term].join(' ').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
+      const document = await createTimetablePdf(board, lessons, theme, { division })
+      const filename = [board.name, division, board.term].filter(Boolean).join(' ').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
       document.save(filename + '.pdf')
     } catch {
       setFeedback({ error: true, text: 'Could not create the timetable PDF. Try exporting again.' })
@@ -290,22 +363,26 @@ export function Timetable({ data, update, account, accounts = [], activities = [
 
   const firstPeriod = board?.periods.find(period => !period.label)
   return <div className="workspace-content academic-workspace timetable-workspace" style={themeStyles}>
-    <div className="workspace-controls academic-controls">
-      {board && <Select label="Timetable" value={board.id} onChange={select}
-        choices={available.map(item => [item.id, item.name + ' · ' + item.term])}/>}
-      <button type="button" className="button button-outline" onClick={() => begin('setup')}><Plus size={15}/> New timetable</button>
-      <button type="button" className="button button-outline" disabled={!history.past.length}
-        aria-keyshortcuts="Control+Z Meta+Z" title="Undo (Ctrl+Z)" onClick={() => applyHistory(false)}><Undo2 size={15}/> Undo</button>
-      <button type="button" className="button button-outline" disabled={!history.future.length}
-        aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" title="Redo (Ctrl+Y)" onClick={() => applyHistory(true)}><Redo2 size={15}/> Redo</button>
-      {board && <>
-        <button type="button" className="button button-primary" onClick={() => begin({ ...firstPeriod, day: board.days[0], cohort: board.divisions[0] })}><Plus size={15}/> Assign lecture</button>
-        <button type="button" className="button button-outline" onClick={exportPdf} disabled={exporting}
-          title={'Download ' + board.name + ' · ' + board.term}><Download size={15}/> {exporting ? 'Exporting…' : 'Download timetable PDF'}</button>
-      </>}
+    <div className="workspace-controls academic-controls timetable-toolbar">
+      {(board || canEdit) && <div className="timetable-toolbar-row timetable-board-controls">
+        {board && <Select label="Timetable" value={board.id} onChange={select}
+          choices={selectable.map(item => [item.id, item.name + ' · ' + item.term])}/>}
+        {(isEditing || (canEdit && !board)) && <button type="button" className="button button-outline" onClick={() => begin('setup')}><Plus size={15}/> New timetable</button>}
+        {board && <button type="button" className="button button-outline" onClick={exportPdf} disabled={exporting}
+          title={'Download ' + board.name + ' · ' + (division || 'All divisions')}><Download size={15}/> {exporting ? 'Exporting…' : 'Download timetable PDF'}</button>}
+      </div>}
+      <div className="timetable-toolbar-row timetable-view-controls">
+        <div className="timetable-view-switch" role="group" aria-label="Timetable view">
+          <button type="button" className="button button-outline" aria-pressed={view === 'collective'} onClick={() => switchView('collective')}>Collective timetable</button>
+          <button type="button" className="button button-outline" aria-pressed={view === 'division'} onClick={() => switchView('division')}>{student ? 'My division' : 'Division timetable'}</button>
+        </div>
+        {division && !student && <Select label="Division" value={division} onChange={openDivision} choices={board.divisions}/>}
+      </div>
     </div>
+    {!board && <Panel title={student && view === 'division' ? 'No timetable for your division' : 'No timetable available'}
+      subtitle={student && view === 'division' ? 'No timetable matches your assigned division. You can still browse the collective timetable.' : 'No timetables are available for your department.'}/>}
     {feedback && !feedback.target && <p className={feedback.error ? 'operation-error' : 'academic-message'} role={feedback.error ? 'alert' : 'status'}>{feedback.text}</p>}
-    {editing && <div ref={editorRef} tabIndex={-1} aria-label="Timetable editor">
+    {editing && (isEditing || (canEdit && !board && editing === 'setup')) && <div ref={editorRef} tabIndex={-1} aria-label="Timetable editor">
     {editing === 'setup' && <Setup account={account} close={() => begin(null)} save={next => {
       persist([...boards, next])
       select(next.id)
@@ -320,20 +397,41 @@ export function Timetable({ data, update, account, accounts = [], activities = [
       board={board} initial={editing} faculty={names} save={saveLecture} close={() => begin(null)}
       remove={unschedule}/>}
     </div>}
-    {board && <div className="timetable-sheet">
-      <header><h2>{board.name}</h2><p>{board.department} · {board.term} · {board.divisions.length} divisions</p></header>
-      <div className="timetable-pool">
+    {board && <div className="timetable-sheet" id="timetable-editor">
+      <header className="timetable-sheet-heading">
+        <div><h2>{board.name}{division && ' · ' + division}</h2><p>{board.department} · {board.term}{!division && ' · ' + board.divisions.length + ' divisions'}</p></div>
+        {canEdit && <button type="button" className={'button button-' + (isEditing ? 'primary' : 'outline')} onClick={toggleEditMode}>
+          {isEditing ? <><Check size={15}/> Done editing</> : <><Pencil size={15}/> Edit timetable</>}
+        </button>}
+      </header>
+      {isEditing && firstPeriod &&
+        <div className="timetable-pool">
         <button type="button" className="button button-outline" onClick={() => begin('subject')}><Plus size={15}/> Add subject</button>
         {board.subjects.map(item => <button key={item.id} type="button" draggable
           onDragStart={event => drag(event, { subjectId: item.id })}
           onClick={() => begin({ ...item, id: undefined, ...firstPeriod, start: item.preferredStart || firstPeriod.start,
-            day: board.days[0], cohort: board.divisions[0] })}>
+            day: board.days[0], cohort: division || board.divisions[0] })}>
           <strong>{item.course}</strong><span>{item.instructor} · {item.room}</span>
           {item.duration && <span>{item.kind} · {item.duration} min{item.scope === 'all' ? ' · All divisions' : ''}</span>}
         </button>)}
-      </div>
-      <p className="timetable-help">Drag a lecture outside the grid to unschedule it. Use Ctrl+Z to undo or Ctrl+Y to redo.</p>
-      {board.days.map(day => <section key={day} className="timetable-day">
+        </div>
+      }
+      {isEditing && <div className="timetable-grid-toolbar">
+        {firstPeriod && <p className="timetable-help">Changes save as you edit. Drag a lecture outside the grid to unschedule it.</p>}
+        <div className="timetable-grid-actions" role="group" aria-label="Schedule editing">
+          <button type="button" className="button button-outline" disabled={!history.past.length}
+            aria-keyshortcuts="Control+Z Meta+Z" title="Undo (Ctrl+Z)" onClick={() => applyHistory(false)}><Undo2 size={15}/> Undo</button>
+          <button type="button" className="button button-outline" disabled={!history.future.length}
+            aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" title="Redo (Ctrl+Y)" onClick={() => applyHistory(true)}><Redo2 size={15}/> Redo</button>
+          {firstPeriod && <button type="button" className="button button-primary"
+            onClick={() => begin({ ...firstPeriod, day: board.days[0], cohort: division || board.divisions[0] })}><Plus size={15}/> Assign lecture</button>}
+        </div>
+      </div>}
+      {division ? <section className="timetable-day">
+        <h3>Weekly timetable</h3>
+        {feedback?.target?.boardId === board.id && <p className="timetable-drop-error" role="alert">{feedback.text}</p>}
+        <DivisionSchedule board={board} lessons={lessons} cohort={division} canEdit={isEditing} begin={begin} drag={drag} drop={drop}/>
+      </section> : board.days.map(day => <section key={day} className="timetable-day">
         <h3>{day}</h3>
         {feedback?.target?.boardId === board.id && feedback.target.day === day &&
           <p className="timetable-drop-error" role="alert">{feedback.text}</p>}
@@ -344,32 +442,39 @@ export function Timetable({ data, update, account, accounts = [], activities = [
             </tr></thead>
             <tbody>{board.divisions.map((cohort, index) => <Fragment key={cohort}>
               {['Subject', 'Faculty', 'Room'].map((detail, row) => <tr key={detail} className={index % 2 ? 'timetable-division-alt' : undefined}>
-                {row === 0 && <th rowSpan={3} className="timetable-division">{cohort}</th>}
+                {row === 0 && <th rowSpan={3} className="timetable-division">
+                  {(!student || cohort === ownDivision) ? <button type="button" className="timetable-division-link"
+                    onClick={() => openDivision(cohort)} aria-label={'Open ' + cohort + ' timetable'}>{cohort}</button> : cohort}
+                </th>}
                 <th scope="row">{detail}</th>
                 {divisionPeriods(periods, lessons, day, cohort).map(({ item, period, span }) => {
                   if (period.label) return index === 0 && row === 0 ?
                     <td key={period.start} className="timetable-break" rowSpan={board.divisions.length * 3}
-                      onDragOver={allowTimetableDrop} onDrop={event => drop(event, day, cohort, period)}>
+                      onDragOver={isEditing ? allowTimetableDrop : undefined} onDrop={isEditing ? event => drop(event, day, cohort, period) : undefined}>
                       {period.label}
                     </td> : null
-                  if (item?.scope === 'all') return index === 0 && row === 0 ?
+                  if (item?.scope === 'all') {
+                    const details = <><strong>{item.course}</strong>
+                      <span>All divisions · {item.kind || 'Lecture'} · {durationOf(item)} min</span>
+                      <span>{item.instructor} · {item.room}</span></>
+                    return index === 0 && row === 0 ?
                     <td key={period.start} className="timetable-filled timetable-shared" colSpan={span} rowSpan={board.divisions.length * 3}
-                      onDragOver={allowTimetableDrop} onDrop={event => drop(event, day, cohort, period)}>
-                      <button type="button" draggable onDragStart={event => drag(event, { lessonId: item.id })}
+                      onDragOver={isEditing ? allowTimetableDrop : undefined} onDrop={isEditing ? event => drop(event, day, cohort, period) : undefined}>
+                      {isEditing ? <button type="button" draggable onDragStart={event => drag(event, { lessonId: item.id })}
                         aria-label={'Edit ' + item.course + ', ' + day + ', all divisions, ' + timeLabel(item)} onClick={() => begin(item)}>
-                        <strong>{item.course}</strong>
-                        <span>All divisions · {item.kind} · {durationOf(item)} min</span>
-                        <span>{item.instructor} · {item.room}</span>
-                      </button>
+                        {details}
+                      </button> : details}
                     </td> : null
+                  }
+                  const subject = item && <>{item.course}
+                    {item.kind === 'Practical' && <small>Practical · {durationOf(item)} min</small>}</>
                   return <td key={period.start} colSpan={span} className={item ? 'timetable-filled' : ''}
-                    onDragOver={allowTimetableDrop} onDrop={event => drop(event, day, cohort, period)}>
-                    {row === 0 ? <button type="button" draggable={Boolean(item)}
+                    onDragOver={isEditing ? allowTimetableDrop : undefined} onDrop={isEditing ? event => drop(event, day, cohort, period) : undefined}>
+                    {row === 0 ? isEditing ? <button type="button" draggable={Boolean(item)}
                       onDragStart={item ? event => drag(event, { lessonId: item.id }) : undefined}
                       aria-label={(item ? 'Edit ' + item.course : 'Assign lecture') + ', ' + day + ', ' + cohort + ', ' + timeLabel(period)}
-                      onClick={() => begin(item || { ...period, day, cohort })}>{item?.course || '+'}
-                      {item?.kind === 'Practical' && <small>Practical · {durationOf(item)} min</small>}
-                    </button> :
+                      onClick={() => begin(item || { ...period, day, cohort })}>{subject || '+'}
+                    </button> : subject :
                       item?.[row === 1 ? 'instructor' : 'room']}
                   </td>
                 })}

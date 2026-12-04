@@ -4,7 +4,7 @@ export function standaloneProfile(data, studentId) {
   const student = data?.campus?.accounts?.find(
     (item) => item.id === studentId && item.role === 'Student',
   )
-  const saved = data?.profiles?.[studentId] || {}
+  const saved = data?.campus?.profiles?.[studentId] || data?.profiles?.[studentId] || {}
   const identity = {
     ...(student ? baseIdentity(student) : {}),
     ...(saved.identity || {}),

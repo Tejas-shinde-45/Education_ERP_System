@@ -32,13 +32,14 @@ export const REPORTED_NAVIGATION_LABELS = [
 ]
 
 export function navigationAllowed(label, account) {
-  const admin = account?.role === 'Super Admin'
+  const admin = ['Super Admin', 'System Admin'].includes(account?.role)
   const addons = account?.addons || []
   const campusPages = ['Academics', 'Examinations', 'Mentoring & student support', 'Activities & approvals', 'Users & audit']
   return admin || label === 'Overview' || label === 'Academic modules' ||
     (label === 'Manage notices' && ['Super Admin', 'Faculty'].includes(account?.role)) ||
     (label === 'Student profile' && account?.role === 'Student') ||
     (campusPages.includes(label) && label !== 'Users & audit') ||
+    (label === 'Timetable' && ['Student', 'Faculty'].includes(account?.role)) ||
     (label === 'Student clubs' && ['Student', 'Faculty'].includes(account?.role)) ||
     (addons.includes('HOD') && ['Timetable', 'NBA SAR Center', 'Reports & analytics'].includes(label))
 }

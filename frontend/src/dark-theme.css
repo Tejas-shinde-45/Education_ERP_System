@@ -1,0 +1,216 @@
+@media screen {
+  :root[data-color-scheme="dark"] {
+    --canvas: #17181a;
+    --panel: #222427;
+    --surface: #2c2e32;
+    --border: #42454b;
+    --field-border: #6b6e75;
+    --ink: #f2f2ef;
+    --muted: #bec0c5;
+    --accent: var(--wadia-yellow);
+    --blue: var(--accent);
+    --on-accent: #222017;
+    --accent-wash: #40371c;
+    --success: #9ce0b9;
+    --success-wash: #20382d;
+    --warning: #ffd197;
+    --warning-wash: #423223;
+    --danger: #ffb5b9;
+    --danger-wash: #442a30;
+    color: var(--ink);
+    background: var(--canvas);
+  }
+
+  [data-color-scheme="dark"] :is(.main-shell, .page-content) { color: var(--ink); }
+  [data-color-scheme="dark"] .main-shell { background: var(--canvas); }
+  [data-color-scheme="dark"] :is(.sidebar, .topbar) { background: #1d1e21; color: var(--ink); }
+  [data-color-scheme="dark"] :is(.term-card, .institution-switch, .nav-count) { background: var(--surface); }
+  [data-color-scheme="dark"] :is(.nav-link, .nav-section-label, .brand-lockup small, .term-heading, .term-card small) { color: var(--muted); }
+  [data-color-scheme="dark"] .nav-link:hover { background: #ffffff0e; color: var(--ink); }
+  [data-color-scheme="dark"] .nav-link.active { background: var(--accent); color: var(--on-accent); }
+  [data-color-scheme="dark"] .nav-link.active::before { content: none; }
+  [data-color-scheme="dark"] .nav-link.active > svg { color: currentColor; }
+  [data-color-scheme="dark"] .academic-nav[data-highlight] .nav-highlight { background: var(--accent); }
+  [data-color-scheme="dark"] .academic-nav[data-highlight] .nav-link.active { background: transparent; }
+
+  [data-color-scheme="dark"] :is(.panel, .metric-card, .workspace-controls, .table-wrap, .schema-drawer) {
+    background: var(--panel);
+    border-color: var(--border);
+  }
+  [data-color-scheme="dark"] :is(.breadcrumb, .breadcrumb svg, .topbar-actions, .system-status, .help-button, .notification-button) { color: var(--muted); }
+  [data-color-scheme="dark"] :is(.breadcrumb b, .page-heading h1, .panel-header h2, .workspace-toolbar h2,
+    .metric-value, .chart-summary strong, .attendance-stat strong, .donut-center strong,
+    .demographic-legend b, .schedule-time, .schedule-detail b, .finance-overview b,
+    .finance-progress-label b, .defaulter-strip b, .student-cell, .table-pagination b,
+    .checklist b, .marks-row > b, .ratio-row b, .ratio-legend b) { color: var(--ink); }
+  [data-color-scheme="dark"] .page-content :is(p, small, .eyebrow, .panel-tag, .metric-top > span:first-child,
+    .metric-bottom, .donut-center span, .demographic-legend > div, .panel-footnote,
+    .attendance-foot, .schedule-time span, .schedule-detail span, .schedule-status,
+    .finance-overview span, .finance-progress-label, .page-footer,
+    .chart-summary > span:nth-child(2), .chart-legend, .ratio-row, .ratio-legend > div,
+    .mini-bars > div, .mini-bars b, .table-id, .table-pagination, .marks-head,
+    .form-actions > span, .academic-message, .academic-sort, .table-sort button, .academic-faculty) { color: var(--muted); }
+  [data-color-scheme="dark"] :is(.panel-tag, .stepper span, .schedule-indicator, .finance-progress, .term-progress, .mini-bars > div > div, .ratio-bar) {
+    background: var(--surface);
+    color: var(--muted);
+  }
+  [data-color-scheme="dark"] :is(.eyebrow-line, .schedule-indicator.on, .finance-progress span, .term-progress span, .mini-bars i) { background: var(--accent); }
+  [data-color-scheme="dark"] :is(.button-primary, .stepper span.step-active, .pagination-current, .club-calendar [aria-current="date"]) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  [data-color-scheme="dark"] .button-primary:not(:disabled):hover { background: #ffdc4c; }
+  [data-color-scheme="dark"] :is(.button-outline, .pagination-button) {
+    background: var(--panel);
+    border-color: var(--field-border);
+    color: var(--ink);
+  }
+  [data-color-scheme="dark"] :is(.button-outline:hover, .button-outline[aria-pressed="true"]) {
+    background: var(--accent-wash);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  [data-color-scheme="dark"] :is(.button, .pagination-button):disabled { opacity: .58; cursor: default; }
+  [data-color-scheme="dark"] :is(.panel-link, .completion-table a, .page-content a:not([class])) { color: var(--accent); }
+  [data-color-scheme="dark"] .panel-link:hover { color: #ffe787; }
+  [data-color-scheme="dark"] :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  [data-color-scheme="dark"] :is(.select-wrap, .form-select, .search-field, .form-field > input,
+    .form-field textarea, .academic-workspace textarea, .completion-editor textarea, .completion-step input[type="text"],
+    .schema-filters :is(input, select), .subject-mobile select, .demo-account select, .institution-degree-select) {
+    background: var(--canvas);
+    border-color: var(--field-border);
+    color: var(--ink);
+  }
+  [data-color-scheme="dark"] .page-content :is(.form-field > span, .form-field > input, .form-field textarea,
+    .form-select select, .form-select option, .form-select svg, .select-wrap select, .search-field input, .marks-row input) { color: var(--ink); }
+  [data-color-scheme="dark"] .page-content :is(input, textarea)::placeholder { color: var(--muted); }
+  [data-color-scheme="dark"] :is(select option, .academic-reports .academic-controls .form-select option) { background: var(--canvas); color: var(--ink); }
+  [data-color-scheme="dark"] :is(input, progress) { accent-color: var(--accent); }
+  [data-color-scheme="dark"] .academic-reports { --report-text: var(--ink); }
+  [data-color-scheme="dark"] .academic-reports .academic-controls .form-select:focus-within { outline-color: var(--accent); }
+
+  [data-color-scheme="dark"] .page-content .table-wrap :is(th, td) { color: var(--ink); border-bottom-color: var(--border); }
+  [data-color-scheme="dark"] .table-wrap th { background: var(--surface); }
+  [data-color-scheme="dark"] .table-wrap tbody tr:hover { background: var(--surface); }
+  [data-color-scheme="dark"] :is(.student-cell .avatar, .metric-icon) { background: var(--surface); color: var(--accent); }
+  [data-color-scheme="dark"] :is(.metric-icon.teal, .page-footer svg, .metric-change.up, .finance-overview i, .checklist em) { color: var(--success); }
+  [data-color-scheme="dark"] :is(.metric-icon.violet, .student-cell .avatar-2) { color: #d0bff5; }
+  [data-color-scheme="dark"] :is(.metric-icon.amber, .metric-change.down, .finance-overview .finance-warning, .completion-blocker) { color: var(--warning); }
+
+  [data-color-scheme="dark"] .page-content :is(.club-status, .status-pill.upcoming, .sar-requirement-state,
+    .completion-pill) { background: var(--surface); color: var(--ink); }
+  [data-color-scheme="dark"] .page-content :is(.trend-pill, .status-live, .status-pill:not(.upcoming),
+    .sar-requirement-state[data-complete="true"], .completion-pill[data-status="done"], .club-approved_published, .club-completed) {
+    background: var(--success-wash);
+    color: var(--success);
+  }
+  [data-color-scheme="dark"] .page-content :is(.status-pill.pending, .club-pending_approval, .club-changes_requested,
+    .club-note, .file-ppt, .completion-pill[data-status="blocked"]) {
+    background: var(--warning-wash);
+    color: var(--warning);
+  }
+  [data-color-scheme="dark"] .page-content :is(.status-pill.at-risk, .status-pill.overdue, .club-rejected, .file-pdf) {
+    background: var(--danger-wash);
+    color: var(--danger);
+  }
+  [data-color-scheme="dark"] .page-content :is(.operation-error, .timetable-drop-error, .attendance-foot .defaulter b, .form-field > span i, .material-danger) { color: var(--danger); }
+  [data-color-scheme="dark"] .toast { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+
+  [data-color-scheme="dark"] .page-content .recharts-cartesian-axis-tick-value { fill: var(--muted); }
+  [data-color-scheme="dark"] .recharts-cartesian-grid line { stroke: var(--border); }
+  [data-color-scheme="dark"] .recharts-tooltip-cursor { fill: #ffffff10; stroke: var(--border); }
+  [data-color-scheme="dark"] .recharts-default-tooltip {
+    background: var(--surface) !important;
+    border-color: var(--border) !important;
+    color: var(--ink);
+  }
+  [data-color-scheme="dark"] .recharts-tooltip-item { color: var(--ink) !important; }
+  [data-color-scheme="dark"] :is(.legend-blue, .legend-line) { background: var(--accent); }
+
+  [data-color-scheme="dark"] :is(.academics-workspace, .club-workspace) {
+    --subject-surface: var(--panel);
+    --subject-tint: var(--surface);
+    --subject-border: var(--border);
+    --subject-ink: var(--ink);
+    --subject-muted: var(--muted);
+    --subject-active: var(--accent-wash);
+    --subject-focus: var(--accent);
+  }
+  [data-color-scheme="dark"] :is(.subject-chips b, .club-date-strip, .club-time-title, .club-calendar-cell.other-month) { background: var(--surface); }
+  [data-color-scheme="dark"] :is(.club-event-card, .club-calendar-cell, .club-calendar-dayname) { background: var(--panel); }
+  [data-color-scheme="dark"] .club-time-day { background: repeating-linear-gradient(var(--panel) 0 71px, var(--border) 71px 72px); }
+  [data-color-scheme="dark"] :is(.club-poster-empty, .club-calendar-event, .club-pill) {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  [data-color-scheme="dark"] :is(.club-calendar-event, .club-pill).rose { background: var(--danger-wash); }
+  [data-color-scheme="dark"] :is(.club-calendar-event, .club-pill).amber { background: var(--warning-wash); }
+  [data-color-scheme="dark"] :is(.club-calendar-event, .club-pill).green { background: var(--success-wash); }
+  [data-color-scheme="dark"] :is(.club-calendar-event, .club-pill).violet { background: #393046; }
+  [data-color-scheme="dark"] :is(.club-date-number, .club-hour-axis span, .club-event-summary > span) { color: var(--ink); }
+  [data-color-scheme="dark"] .club-workspace [aria-pressed="true"] {
+    background: var(--accent-wash);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  [data-color-scheme="dark"] .student-attendance-panel {
+    --attendance-series-1: #63c6b4;
+    --attendance-series-2: #b2a0ee;
+    --attendance-series-3: #edae75;
+    --attendance-series-4: #e59cc1;
+    --attendance-track: var(--border);
+  }
+  [data-color-scheme="dark"] :is(.attendance-chart-value, .student-attendance-legend strong, .student-attendance-subjects li) { color: var(--ink); }
+  [data-color-scheme="dark"] .sis-completion-ring { background: conic-gradient(var(--accent) var(--completion), var(--border) 0); }
+  [data-color-scheme="dark"] .sar-progress { --sar-upload: var(--accent); --sar-complete: #70c6a0; --sar-track: var(--border); }
+  [data-color-scheme="dark"] :is(.sar-progress-metrics > div, .module-overview-item > summary) { background: var(--surface); }
+
+  [data-color-scheme="dark"] .timetable-workspace {
+    --dark-timetable-navy: #34363b;
+    --dark-timetable-ink: var(--ink);
+    --dark-timetable-accent: var(--accent);
+    --dark-timetable-selection: var(--accent);
+    --dark-timetable-border: var(--border);
+    --dark-timetable-wash: var(--surface);
+    --dark-timetable-alternate: #26272a;
+    --timetable-heading-ink: var(--accent);
+    --timetable-selection-ink: var(--on-accent);
+  }
+  [data-color-scheme="dark"] .timetable-view-switch [aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  [data-color-scheme="dark"] .timetable-day :is(th, td) { border-color: var(--border); }
+  [data-color-scheme="dark"] .page-content .timetable-day td.timetable-shared small,
+  [data-color-scheme="dark"] .page-content .timetable-day td button:is(:hover, :focus-visible) small { color: var(--on-accent); }
+
+  [data-color-scheme="dark"] .erp-architecture { --architecture-accent: var(--accent); --architecture-surface: var(--surface); }
+  [data-color-scheme="dark"] .schema-inspector { --schema-tint: var(--surface); }
+  [data-color-scheme="dark"] :is(.schema-canvas, .schema-minimap) { background: var(--canvas); }
+  [data-color-scheme="dark"] .schema-domain-filters button { background: var(--panel); color: var(--ink); }
+  [data-color-scheme="dark"] .schema-domain-filters button[aria-pressed="true"] { background: var(--accent-wash); color: var(--accent); }
+  [data-color-scheme="dark"] .schema-graph > rect { fill: var(--canvas); }
+  [data-color-scheme="dark"] .schema-node > rect:first-of-type { fill: var(--panel); stroke: var(--field-border); }
+  [data-color-scheme="dark"] .schema-node:is([aria-pressed="true"], :focus-visible) > rect:first-of-type { stroke: var(--accent); }
+  [data-color-scheme="dark"] .schema-node path { stroke: var(--border); }
+  [data-color-scheme="dark"] .schema-node text:not([font-weight="600"]) { fill: var(--ink); }
+  [data-color-scheme="dark"] .schema-node g > rect { fill: var(--panel); }
+  [data-color-scheme="dark"] .schema-node g:nth-of-type(even) > rect { fill: var(--surface); }
+  [data-color-scheme="dark"] .schema-node g > rect[fill="#fff3c4"] { fill: var(--accent-wash); }
+  [data-color-scheme="dark"] .schema-graph > g > text[paint-order] { fill: var(--muted); stroke: var(--canvas); }
+  [data-color-scheme="dark"] .schema-graph > g > path[marker-end] { stroke: var(--muted); }
+  [data-color-scheme="dark"] .schema-graph marker path { fill: var(--muted); }
+
+  [data-color-scheme="dark"] .theme-option { border-color: var(--border); }
+  [data-color-scheme="dark"] .theme-option:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  [data-color-scheme="dark"] .theme-option input { accent-color: var(--accent); }
+  [data-color-scheme="dark"] .wadia-section-loader { color: var(--muted); }
+}

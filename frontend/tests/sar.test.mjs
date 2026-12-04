@@ -6,7 +6,7 @@ import { catalog, loadAcademicData } from '../src/academicData.js'
 import { upgradeEducation } from '../src/educationMigration.js'
 import { seedCampusScale } from '../src/educationSeed.js'
 import { activityRegister, approvalOptions, has, roster } from '../src/campusData.js'
-import { buildCriterionReport, buildSarPackage, sarHeaders } from '../src/sarPackage.js'
+import { buildCriterionReport, buildSarPackage, buildSarProgress, sarHeaders } from '../src/sarPackage.js'
 import { createReportPdf } from '../src/academicExports.js'
 import { createCriterionPdf } from '../src/criterionPdf.js'
 import { sarTableRecords, sarTables } from '../src/sarTemplates.js'
@@ -14,6 +14,33 @@ import { sarTableRecords, sarTables } from '../src/sarTemplates.js'
 const data = seedCampusScale(upgradeEducation(loadAcademicData()))
 const year = '2025–26'
 const department = 'Computer Science'
+
+test('SAR progress counts each requirement once across evidence states and scope', () => {
+  const entries = [
+    { section: '1', code: '1.1' }, { section: '1', code: '1.2' },
+    { section: '2', code: '2.1' }, { section: '2', code: '2.2' },
+    { section: '2', code: '2.3' }, { section: '2', code: '2.4' },
+  ]
+  const evidence = [
+    { criterion: '1:1.1', status: 'Verified' }, { criterion: '1:1.1', status: 'Submitted' },
+    { criterion: '1:1.2', status: 'Draft' },
+    { criterion: '2:2.1', status: 'Draft', link: 'https://example.test/evidence' },
+    { criterion: '2:2.2', status: 'Rejected' },
+    { criterion: '2:2.3', status: 'Verified', department: 'Other department' },
+    { criterion: '2:2.4', status: 'Submitted', year: 'Other year' },
+    { criterion: '3:3.1', status: 'Verified' },
+  ].map(record => ({ year, department, ...record }))
+  const { sections, summary } = buildSarProgress(entries, evidence, { year, department })
+  assert.deepEqual(summary, { required: 6, recorded: 4, uploaded: 3, complete: 1, records: 5,
+    uploads: 4, draftOnly: 1, missing: 2, awaitingEvidence: 3, remaining: 5 })
+  assert.deepEqual(sections.map(section => [section.summary.uploaded, section.summary.complete]), [[1, 1], [2, 0]])
+  assert.deepEqual(sections.flatMap(section => section.requirements.map(item => item.state)), [
+    'Complete', 'Draft only', 'Draft with evidence', 'Needs revision', 'Missing evidence', 'Missing evidence',
+  ])
+  const full = buildSarProgress(catalog, data.evidence, { year, department })
+  assert.equal(full.summary.required, buildSarPackage(catalog, data.evidence, { year, department }).summary.requirements)
+  assert.equal(full.summary.complete, full.sections.reduce((total, section) => total + section.summary.complete, 0))
+})
 
 function assertWadiaLetterhead(pdf) {
   const raw = pdf.output()

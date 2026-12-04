@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Action } from './OperationsUI'
+import { workspaceRequest } from './educationServices'
 
 export const eventPath = (id) => 'clubs/events/' + encodeURIComponent(id) + '/'
 export async function eventFile(account, path, signal) {
-  const response = await fetch('/api/workspace/' + path, {
-    credentials: 'same-origin',
-    signal,
-  })
-  if (!response.ok) throw new Error('This event file is unavailable.')
-  return response.blob()
+  const file = await workspaceRequest(path, undefined, { signal, account })
+  if (!(file instanceof Blob)) throw new Error('This event file is unavailable.')
+  return file
 }
 
 export function ClubPoster({ account, id, title, thumbnail, className = '' }) {

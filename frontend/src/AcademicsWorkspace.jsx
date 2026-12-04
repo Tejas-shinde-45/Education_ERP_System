@@ -15,6 +15,7 @@ import {
 } from './StudyMaterialDialogs'
 import { materialAction, readMaterial, subjectMaterialsPath } from './studyMaterialApi'
 import './academics.css'
+import { overviewChoice } from './moduleDirectory'
 
 const courseType = { THEORY: 'Theory', LAB: 'Lab', ELECTIVE: 'Elective', AUDIT: 'Audit' }
 const filters = [['all', 'All'], ...units.slice(1), ['ppt', 'PPTs'], ['pdf', 'PDFs'], ['lab', 'Lab manuals']]
@@ -86,7 +87,7 @@ function SubjectSelector({ subjects, selected, select, student }) {
 export default function AcademicsWorkspace({ campus, account, attendancePanel }) {
   const { data, pending, error, reload } = useRecords(account, 'academics/subjects')
   const [subjectId, select] = useState('')
-  const [view, setView] = useState('Subjects')
+  const [view, setView] = useState(() => overviewChoice(['Subjects', 'Attendance register'], 'Subjects'))
   const student = account.role === 'Student'
   const subjects = Array.isArray(data?.subjects) ? data.subjects.map((subject) => ({
     ...subject, faculty: Array.isArray(subject.faculty) ? subject.faculty : [],

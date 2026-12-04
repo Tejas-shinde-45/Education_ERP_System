@@ -13,6 +13,8 @@
 .academic-controls > .search-field { min-width: 170px; }
 .academic-controls .academic-select { min-width: 0; max-width: 100%; }
 .academic-select select { max-width: 100%; }
+.academic-workspace .roster-filters { align-items: end; }
+.roster-filters > .form-field:has(input[type="search"]) { flex: 1 1 225px; max-width: 380px; }
 .academic-workspace .academic-export {
   display: flex;
   flex-wrap: wrap;
@@ -101,6 +103,74 @@
 .sidebar .academic-nav { min-height: 0; overflow: auto; }
 .sidebar .academic-nav > .nav-link { flex: none; }
 .sidebar .academic-nav .tools-label { flex: none; }
+
+.sar-progress {
+  --sar-upload: #7cb8ea;
+  --sar-complete: #207657;
+  --sar-track: #e8eef5;
+  min-width: 0;
+}
+[data-theme="wadia-blue"] .sar-progress { --sar-upload: #4eb2fd; --sar-complete: #175738; }
+.sar-progress-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.sar-progress-metrics > div {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f4f8fc;
+}
+.sar-progress-metrics strong { font-size: 26px; line-height: 1.2; }
+.sar-progress-metrics span { font-weight: 600; }
+.sar-progress-track {
+  position: relative;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--sar-track);
+}
+.sar-progress-track > span { position: absolute; inset: 0 auto 0 0; }
+.sar-progress-uploaded { background: var(--sar-upload); }
+.sar-progress-complete { background: var(--sar-complete); }
+.sar-progress-overall { margin: 0 0 18px; }
+.sar-progress > h3 { margin: 0 0 8px; font-size: 16px; }
+.sar-progress-table table { min-width: 540px; }
+.sar-progress-table tbody th { white-space: normal; letter-spacing: normal; }
+.sar-progress-table tbody th small { display: block; font-weight: 400; }
+.sar-progress-table td small { display: block; }
+.sar-progress-table .sar-progress-track { min-width: 88px; }
+.sar-checklist-filters { margin-top: 12px; }
+.sar-checklist { list-style: none; padding: 0; margin: 12px 0 4px; }
+.sar-checklist > li { border-top: 1px solid var(--border); }
+.sar-checklist summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.sar-checklist summary > span:first-child { flex: 1 1 240px; }
+.sar-checklist summary strong { margin-right: 5px; }
+.sar-requirement-state {
+  padding: 3px 9px;
+  color: #27496f;
+  background: #e8f2fc;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.sar-requirement-state[data-complete="true"] { color: #164e35; background: #e0f4e8; }
+.sar-requirement-details { padding: 0 0 12px; }
+.sar-requirement-details p { margin: 0 0 6px; }
+.sar-existing-evidence { padding-left: 20px; margin: 0 0 10px; }
+.sar-existing-evidence small { display: block; }
 
 @media (max-width: 720px) {
   .academic-calculator-grid { grid-template-columns: 1fr; }

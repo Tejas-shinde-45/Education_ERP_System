@@ -10,7 +10,7 @@ These models are derived from the ERP frontend in `frontend/src`. The prior sche
 | `academics` | `Department`, `Program`, `AcademicYear`, `Term`, `Cohort`, `Course`, `CourseSection` | Academic master data and scheduled course sections |
 | `students` | `Student`, `Guardian`, `StudentGuardian`, `StudentAddress`, `PreviousEducation`, `CourseEnrollment` | Student identity/SIS details, onboarding profile details and course registration |
 | `admissions` | `Application`, `ApplicationDecision`, `EnrollmentDraft` | Applicant queue, decision history, and resumable admitted-student onboarding |
-| `faculty` | `FacultyProfile`, `CourseTeachingAssignment` | Faculty directory details and section teaching assignments |
+| `faculty` | `FacultyProfile`, `CourseTeachingAssignment`, `FacultyPortfolio`, `FacultyContribution` | Faculty directory, teaching assignments, and individual NBA evidence |
 | `attendance` | `AttendanceSession`, `AttendanceRecord`, `AttendanceImportBatch`, `AttendanceImportRecord` | Per-session attendance and separately imported semester totals with workbook provenance |
 | `examinations` | `Assessment`, `AssessmentMark`, `SemesterResult`, `ResultAttempt` | Assessment marks and versioned semester results with retained attempts |
 | `timetable` | `Room`, `TimetableEntry` | Reusable rooms and course schedule entries |
@@ -18,7 +18,7 @@ These models are derived from the ERP frontend in `frontend/src`. The prior sche
 | `mentoring` | `MentorAssignment`, `SupportRecord` | Mentor/student links and student support history |
 | `activities` | `Activity`, `ActivityCohort`, `ActivityOutcomeMapping`, `ActivityApproval`, `ActivityCompletion`, `ActivityParticipant`, `CompletionReview`, `ActivityAttachment` | Activity scheduling, cohort targets, staged review, completion and participation evidence |
 | `clubs` | `StudentClub`, `ClubMembership` | Student-owned clubs and their student memberships |
-| `quality` | `AcademicRegisterRecord`, `QualityEvidence` | The frontend's shared academic-register editor and NBA/SAR evidence records |
+| `quality` | `AcademicRegisterRecord`, `QualityEvidence`, `CompletionItem` | Academic registers, NBA/SAR evidence, and the module delivery tracker |
 
 No dashboard model was added. Dashboard cards, report rows, balances, attendance rates, GPA summaries, and SAR coverage are derived from the underlying records. Audit events remain in `accounts`; there is no separate audit app.
 
@@ -40,6 +40,7 @@ No dashboard model was added. Dashboard cards, report rows, balances, attendance
 - `StudentAddress` is one-to-one with a student. `PreviousEducation` is also one-to-one because the current onboarding wizard captures one previous qualification.
 - `CourseEnrollment` joins a student to a course section. Its student/section pair is unique; attendance and assessment records reference this enrollment instead of repeating student-course membership.
 - `FacultyProfile` optionally links one-to-one to an account and belongs to a department. `CourseTeachingAssignment` links faculty to sections and supports multiple faculty assignments while preventing duplicate faculty/section pairs.
+- `FacultyPortfolio` links one-to-one to an account and optionally to its profile photo. `FacultyContribution` stores dated, categorized evidence and optionally links to a PDF in `WorkspaceDocument`.
 
 ### Admissions and enrollment
 
@@ -61,11 +62,13 @@ No dashboard model was added. Dashboard cards, report rows, balances, attendance
 ### Mentoring, activities, clubs, and quality
 
 - `MentorAssignment` joins student, faculty, and academic year. `SupportRecord` belongs to a student and optionally records the account that authored the note.
+- The workspace's bulk Parent-Teacher assignment subtab saves dated academic-year assignments in the existing `WorkspaceState` collection `campus/mentors`. These rows also drive the Parent-Teacher's assigned student roster and access to student profile requests.
 - `Activity` belongs to a department, term, coordinator, and owner; program and club links are optional. Target cohorts are a many-to-many relationship through `ActivityCohort`; outcome codes/levels are separate `ActivityOutcomeMapping` rows.
 - Activity review history is stored as `ActivityApproval` rows. A completion report is one-to-one with its activity and owns student links, verification history, and attachment metadata.
 - `StudentClub.owner` references a student; club membership is a many-to-many relationship through `ClubMembership`.
 - `AcademicRegisterRecord` supports the frontend's 46-register UI, whose records share title, owner label, department, academic year, status, optional numeric metric and notes. The owner remains a text label because the frontend accepts free text rather than selecting a linked person.
 - `QualityEvidence` stores the criterion key, year, department, owner label, status, notes, and optional URL. It can optionally reference an activity, and a review can reference the account profile that performed it.
+- `CompletionItem` stores module delivery gaps and ideas, their acceptance checklist, status, and verification. Its optional `updated_by` references the last editor's `AccountProfile`. The `revision` detects concurrent edits, and `completion_module_status_idx` supports filtering by module and status.
 - The NBA catalog is static frontend JSON, and SAR/report totals are calculated from evidence and academic records; neither was duplicated as a database model.
 
 ## ER diagram
@@ -158,6 +161,7 @@ erDiagram
     ACADEMIC_YEAR ||--o{ QUALITY_EVIDENCE : scopes
     ACTIVITY o|--o{ QUALITY_EVIDENCE : supports
     ACCOUNT_PROFILE o|--o{ QUALITY_EVIDENCE : reviews
+    ACCOUNT_PROFILE o|--o{ COMPLETION_ITEM : updates
 ```
 
 ## Assumptions and unresolved frontend details

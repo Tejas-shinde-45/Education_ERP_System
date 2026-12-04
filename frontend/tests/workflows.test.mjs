@@ -4,6 +4,48 @@ import { activityConflicts, timetableActivityConflicts, deliveryState, proposalF
 import { enrollApplicant } from '../src/studentEnrollment.js'
 import { attendancePreview, parseAttendanceSheets } from '../src/attendanceImportData.js'
 import { gradeAttempt, gradeStats, publishResult, resultHistory } from '../src/semesterGrading.js'
+import { divisionWeek, makePeriods, studentTimetableDivision } from '../src/timetableData.js'
+import { createTimetablePdf } from '../src/timetablePdf.js'
+
+test('division timetable uses weekly hour rows, preserves shared lessons, and limits the PDF to one division', async () => {
+  const board = { name: 'Third Year', department: 'Engineering', term: 'Fall 2026',
+    divisions: ['TE-I', 'TE-II'], days: ['Monday', 'Tuesday'],
+    periods: makePeriods('09:00', '14:00', 60, [{ start: '11:00', end: '12:00', label: 'Lunch break' }]) }
+  const lessons = [
+    { course: 'Systems Lab', cohort: 'TE-I', day: 'Monday', start: '09:00', end: '11:00',
+      kind: 'Practical', room: 'Lab X', instructor: 'Faculty Alpha' },
+    { course: 'Shared Seminar', cohort: 'TE-I', cohorts: board.divisions, scope: 'all', day: 'Tuesday',
+      start: '12:00', end: '13:00', room: 'Hall', instructor: 'Faculty Shared' },
+    { course: 'Other Society', cohort: 'TE-II', day: 'Monday', start: '09:30', end: '10:30',
+      room: 'Room Y', instructor: 'Faculty Beta' },
+  ]
+  const first = divisionWeek(board, lessons, 'TE-I')
+  assert.equal(first.length, 5, 'other divisions do not split the hour rows')
+  assert.equal(first[0].slots[0].item.course, 'Systems Lab')
+  assert.equal(first[0].slots[0].span, 2)
+  assert.equal(first[1].slots[0], undefined)
+  assert.equal(first[2].period.label, 'Lunch break')
+  assert.equal(first[3].slots[1].item.course, 'Shared Seminar')
+  assert.equal(divisionWeek(board, lessons, 'TE-II').find(row => row.period.start === '12:00').slots[1].item.course, 'Shared Seminar')
+
+  const doc = await createTimetablePdf(board, lessons, 'wadia-blue', { division: 'TE-I' })
+  const pdf = doc.output()
+  assert.match(pdf, /Lecture hours/)
+  assert.match(pdf, /Monday/)
+  assert.match(pdf, /Systems Lab/)
+  assert.match(pdf, /Shared Seminar/)
+  assert.doesNotMatch(pdf, /Other Society|Faculty Beta/)
+})
+
+test('student division selection matches the SIS year and division in the same department', () => {
+  const board = { department: 'Engineering', divisions: ['TE-I', 'TE2', 'Year 4 · B'] }
+  const account = { department: 'Engineering', cohort: 'Year 3 · B' }
+  assert.equal(studentTimetableDivision(board, account), 'TE2')
+  assert.equal(studentTimetableDivision(board, { ...account, cohort: 'TE-I' }), 'TE-I')
+  assert.equal(studentTimetableDivision(board, { ...account, cohort: 'Year 2 · B' }), '')
+  assert.equal(studentTimetableDivision(board, { ...account, department: 'Computer Science' }), '')
+  assert.equal(studentTimetableDivision({ ...board, divisions: ['TE-II', 'TE2'] }, account), '')
+})
 
 test('activity checks both calendars, permits touching boundaries, and restarts review on reschedule', () => {
   const activity = { id: 'a1', title: 'Fictional workshop', notes: 'Demo', date: '2025-11-18', term: 'Fall 2025', start: '09:10',
