@@ -235,7 +235,7 @@ function Materials({ account, subject, changed }) {
           <h2 id="materials-heading">Study material</h2>
           <p>Notes, slides, lab manuals and references</p>
         </div>
-        {subject.uploadDivisions.length > 0 && (
+        {(subject.uploadDivisions || []).length > 0 && (
           <button className="button button-primary" onClick={() => setDialog({ type: 'upload' })}>
             <UploadCloud size={16} aria-hidden="true" /> Upload materials
           </button>
@@ -341,7 +341,7 @@ function MaterialRow({ row, student, busy, preview, download, edit, remove, book
           {row.uploaded_by_name && <span>{row.uploaded_by_name}</span>}
           {!student && (
             <>
-              {row.target_divisions.map((division) => (
+              {(row.target_divisions || []).map((division) => (
                 <span key={division}>Division {division}</span>
               ))}
               <span>{row.is_published ? 'Published' : 'Draft'}</span>

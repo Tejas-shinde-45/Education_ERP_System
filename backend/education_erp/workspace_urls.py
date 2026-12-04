@@ -6,6 +6,17 @@ from apps.activities import workspace as activities
 from apps.clubs.workspace import clubs
 from apps.quality.workspace import workspace
 from apps.students import workspace as students
+from apps.students.views import (
+    StudentAddressView,
+    StudentDetailView,
+    StudentEnrollmentDetailView,
+    StudentEnrollmentListCreateView,
+    StudentGuardianDetailView,
+    StudentGuardianListCreateView,
+    StudentListCreateView,
+    StudentPreviousEducationView,
+    StudentStatisticsView,
+)
 
 urlpatterns = [
     path("session", session),
@@ -18,6 +29,15 @@ urlpatterns = [
     path("emergency/<str:username>", students.emergency),
     path("profile/<str:username>", students.student_profile),
     path("profile/<str:username>/<str:section>", students.student_profile),
+    path("students", StudentListCreateView.as_view()),
+    path("students/stats", StudentStatisticsView.as_view()),
+    path("students/<uuid:student_id>", StudentDetailView.as_view()),
+    path("students/<uuid:student_id>/guardians", StudentGuardianListCreateView.as_view()),
+    path("students/<uuid:student_id>/guardians/<uuid:link_id>", StudentGuardianDetailView.as_view()),
+    path("students/<uuid:student_id>/address", StudentAddressView.as_view()),
+    path("students/<uuid:student_id>/previous-education", StudentPreviousEducationView.as_view()),
+    path("students/<uuid:student_id>/enrollments", StudentEnrollmentListCreateView.as_view()),
+    path("students/<uuid:student_id>/enrollments/<uuid:enrollment_id>", StudentEnrollmentDetailView.as_view()),
     path("file/<uuid:document_id>", students.file),
     path("audit", activities.audit_log),
     path("activity-photos", activities.upload_photo),

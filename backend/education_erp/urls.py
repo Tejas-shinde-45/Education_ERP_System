@@ -40,5 +40,9 @@ def health(request):
 urlpatterns = [
     path('healthz', health),
     path('admin/', admin.site.urls),
+    path('api/academics/', include('apps.academics.urls')),
+    path('api/admissions/', include('apps.admissions.urls')),
+    path('api/faculty/', include('apps.faculty.urls')),
+    path('api/students/', include('apps.students.urls')),
     path('api/workspace/', include('education_erp.workspace_urls')),
 ]

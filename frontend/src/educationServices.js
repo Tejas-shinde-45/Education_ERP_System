@@ -163,6 +163,8 @@ function standaloneResponse(path, body) {
     return { events: data.registers?.['activities-approvals'] || [] }
   }
   if (route === 'academics/subjects') {
+    const account = standaloneAccount(data)
+    const materials = data.campus?.materials || []
     return {
       academicYear: '2025–26', semesterLabel: 'Semester 1',
       subjects: (data.campus?.courses || []).map(course => ({
@@ -170,22 +172,48 @@ function standaloneResponse(path, body) {
         code: course.id,
         name: course.title,
         department: course.department,
-        course_type: 'lecture', semester: '1', faculty: [data.campus.accounts.find(person => person.id === course.facultyId)?.name || 'Faculty'],
+        course_type: 'THEORY', semester: '1', faculty: [data.campus.accounts.find(person => person.id === course.facultyId)?.name || 'Faculty'],
         lecture_hours: 3, tutorial_hours: 1, practical_hours: 0, credits: 4, divisions: ['A'],
+        uploadDivisions: account?.role === 'Student' ? [] : ['A'],
+        materialCount: materials.filter(item => item.subjectId === course.id).length,
       })),
     }
   }
   if (parts[0] === 'academics' && parts[1] === 'subjects' && parts[3] === 'materials') {
     const subjectId = decodeURIComponent(parts[2])
+    const account = standaloneAccount(data)
+    const materials = data.campus?.materials || []
     if (body) {
-      const material = { id: 'preview-material-' + crypto.randomUUID(), subjectId, title: body.title || body.name || body.file?.name || 'Course material',
-        description: body.description || '', category: body.category || 'Lecture notes', is_bookmarked: false, uploaded_at: now,
-        fileName: body.file?.name || '', mime: body.file?.mime || 'application/pdf' }
+      const fileName = body.file?.name || body.original_file_name || 'Course material.pdf'
+      const isPdf = (body.file?.mime || '').includes('pdf') || fileName.toLowerCase().endsWith('.pdf')
+      const material = {
+        id: 'preview-material-' + crypto.randomUUID(),
+        subjectId,
+        title: body.title || body.name || fileName || 'Course material',
+        description: body.description || '',
+        category: body.category || 'LECTURE_NOTES',
+        unit_number: Number(body.unit_number ?? 1),
+        file_type: isPdf ? 'PDF' : 'PPT',
+        original_file_name: fileName,
+        file_size_bytes: body.file?.size || 1024,
+        target_divisions: body.target_divisions || ['A'],
+        is_published: body.is_published ?? true,
+        is_bookmarked: false,
+        is_viewed: false,
+        view_count: 0,
+        download_count: 0,
+        can_manage: account?.role !== 'Student',
+        uploaded_by_name: accountName(data, account),
+        created_at: now,
+        uploaded_at: now,
+        fileName,
+        mime: body.file?.mime || 'application/pdf',
+      }
       if (body.file?.base64) previewFiles.set(material.id, { base64: body.file.base64, mime: material.mime })
       updatePreviewData(current => ({ ...current, campus: { ...current.campus, materials: [...(current.campus.materials || []), material] } }))
       return material
     }
-    return data.campus.materials.filter(item => item.subjectId === subjectId)
+    return materials.filter(item => item.subjectId === subjectId)
   }
   if (parts[0] === 'academics' && parts[1] === 'materials') {
     const id = decodeURIComponent(parts[2] || '')
@@ -206,9 +234,21 @@ function standaloneResponse(path, body) {
       materials: action === 'delete' ? current.campus.materials.filter(item => item.id !== id) : updated } }))
     return { ok: true }
   }
-  if (route === 'audit') return data.campus.audit.map(item => ({
-    audit_id: item.id, entity_type: item.area, actor_name: item.actor, target_user_or_club: item.target,
-    status_transition: item.action, actor_role: 'Preview account', remarks_or_reason: item.after?.notes || '', diff_snapshot: item.after || {},
+  if (route === 'audit') return (data.campus?.audit || []).map(item => ({
+    audit_id: item.id,
+    timestamp: item.date || item.timestamp || now,
+    action_type: item.action_type || item.action || 'UPDATED',
+    entity_type: item.entity_type || item.area || 'EVENT',
+    entity_title: item.entity_title || item.target || item.area || item.id,
+    actor_id: item.actorId || item.actor_id || '',
+    actor_name: item.actor || item.actor_name || 'System',
+    target_user_or_club: item.target || item.target_user_or_club || '',
+    department: item.department || '',
+    club: item.club || '',
+    status_transition: item.action || item.status_transition || '',
+    actor_role: item.actor_role || 'Preview account',
+    remarks_or_reason: item.after?.notes || item.remarks_or_reason || '',
+    diff_snapshot: item.after || item.diff_snapshot || {},
   }))
   if (route === 'notices') {
     if (body) {
